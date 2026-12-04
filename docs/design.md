@@ -1,7 +1,7 @@
 # Design: Chalk Garden
 
 **Status:** approved (2026-12-04): concept and all 16 screens.
-**Canvas:** [Brussels Sprouts — design directions](https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT) (A · Chalk Garden, A · Flows and the "All screens" boards are the chosen direction; B and C are rejected options kept for reference).
+**Canvas:** [Brussels Sprouts — design directions](https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT), sources versioned in [`design/canvas/`](design/canvas/) (A · Chalk Garden, A · Flows and the "All screens" boards are the chosen direction; B and C are rejected options kept for reference).
 
 ## 1. Idea
 

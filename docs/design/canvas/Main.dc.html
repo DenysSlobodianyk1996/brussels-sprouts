@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A · Chalk Garden</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B5E655}a:hover{color:#EEF2E6}
+</style>
+</helmet>
+<div style="width: 1360px; height: 800px; box-sizing: border-box; padding: 48px; background: #17211B; color: #EEF2E6; font-family: Rubik, system-ui, sans-serif; display: flex; gap: 48px">
+  <div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+    <div>
+      <div style="font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #A9B7A6">Direction A</div>
+      <h1 style="margin: 4px 0 0; font-family: Caveat, cursive; font-size: 64px; line-height: 1; color: #EEF2E6">Chalk Garden</h1>
+      <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: #C9D3C5">A slate chalkboard you draw on. Hand-drawn curves, two chalk colours for the two players, nothing else competing with the board.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <div><div style="height: 48px; border-radius: 10px; background: #1F2B24; border: 1px solid #3A4A40"></div><div style="font-size: 12px; margin-top: 6px">Slate</div><div style="font-size: 11px; color: #A9B7A6">#1F2B24 · board</div></div>
+      <div><div style="height: 48px; border-radius: 10px; background: #EEF2E6"></div><div style="font-size: 12px; margin-top: 6px">Chalk</div><div style="font-size: 11px; color: #A9B7A6">#EEF2E6 · text, crosses</div></div>
+      <div><div style="height: 48px; border-radius: 10px; background: #2A3830"></div><div style="font-size: 12px; margin-top: 6px">Moss</div><div style="font-size: 11px; color: #A9B7A6">#2A3830 · sheets</div></div>
+      <div><div style="height: 48px; border-radius: 10px; background: #B5E655"></div><div style="font-size: 12px; margin-top: 6px">Sprout lime</div><div style="font-size: 11px; color: #A9B7A6">#B5E655 · player 1</div></div>
+      <div><div style="height: 48px; border-radius: 10px; background: #F49AC1"></div><div style="font-size: 12px; margin-top: 6px">Chalk pink</div><div style="font-size: 11px; color: #A9B7A6">#F49AC1 · player 2</div></div>
+      <div><div style="height: 48px; border-radius: 10px; background: #F2C14E"></div><div style="font-size: 12px; margin-top: 6px">Amber</div><div style="font-size: 11px; color: #A9B7A6">#F2C14E · hint, warn</div></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 14px; background: #1F2B24; border: 1px solid #3A4A40">
+      <div style="font-family: Caveat, cursive; font-size: 34px; line-height: 1.1">Брюссельська капуста</div>
+      <div style="font-size: 13px; color: #C9D3C5">Caveat 700 for titles and scores · Rubik for UI · both Cyrillic</div>
+    </div>
+    <div style="font-size: 14px; line-height: 1.55; color: #C9D3C5">
+      <div style="color: #EEF2E6; font-weight: 500; margin-bottom: 4px">Structure</div>
+      The board is the whole screen. Settings rise as a bottom sheet over it. Info slides in from the right. History is an accordion at the foot of the sheet. Dark only, with a light "paper" theme later.
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 28px; align-items: flex-start">
+    <div style="display: flex; flex-direction: column; gap: 10px; align-items: center">
+      <div style="width: 270px; height: 584px; box-sizing: border-box; border-radius: 34px; border: 6px solid #0C120E; background: #1F2B24; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden">
+        <div style="display: flex; justify-content: flex-end">
+          <button aria-label="How to play" style="width: 40px; height: 40px; border-radius: 20px; border: 1.5px solid #EEF2E6; background: transparent; color: #EEF2E6; font-family: Caveat, cursive; font-size: 24px; line-height: 1">i</button>
+        </div>
+        <div style="font-family: Caveat, cursive; font-size: 46px; line-height: 0.95">Brussels<br>Sprouts</div>
+        <div style="font-size: 13px; line-height: 1.45; color: #C9D3C5">Join two free ends. Cross your line. Last one able to move wins.</div>
+        <svg viewBox="0 0 200 200" style="width: 100%; height: 210px" role="img" aria-label="Two crosses joined by chalk curves">
+          <path d="M72 100 C 90 60, 110 60, 128 100" fill="none" stroke="#B5E655" stroke-width="3.5" stroke-linecap="round"></path>
+          <path d="M60 88 C 55 40, 95 30, 100 60" fill="none" stroke="#F49AC1" stroke-width="3.5" stroke-linecap="round"></path>
+          <g stroke="#EEF2E6" stroke-width="3.5" stroke-linecap="round"><line x1="48" y1="100" x2="72" y2="100"></line><line x1="60" y1="88" x2="60" y2="112"></line><line x1="128" y1="100" x2="152" y2="100"></line><line x1="140" y1="88" x2="140" y2="112"></line><line x1="100" y1="60" x2="100" y2="80"></line><line x1="71.9" y1="35.7" x2="80.5" y2="53.8"></line></g>
+          <g fill="#F2C14E"><circle cx="48" cy="100" r="4"></circle><circle cx="60" cy="112" r="4"></circle><circle cx="152" cy="100" r="4"></circle><circle cx="140" cy="88" r="4"></circle><circle cx="140" cy="112" r="4"></circle><circle cx="100" cy="80" r="4"></circle><circle cx="71.9" cy="35.7" r="4"></circle><circle cx="80.5" cy="53.8" r="4"></circle></g>
+        </svg>
+        <a href="#" style="margin-top: auto; display: block; text-align: center; padding: 14px; border-radius: 999px; background: #B5E655; color: #17211B; font-weight: 700; font-size: 16px; text-decoration: none">Start</a>
+      </div>
+      <div style="font-size: 13px; color: #A9B7A6">Welcome</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; align-items: center">
+      <div style="width: 270px; height: 584px; box-sizing: border-box; border-radius: 34px; border: 6px solid #0C120E; background: #141C17; position: relative; overflow: hidden">
+        <svg viewBox="0 0 200 200" style="position: absolute; top: 30px; left: 35px; width: 200px; height: 200px; opacity: 0.35" aria-hidden="true">
+          <g stroke="#EEF2E6" stroke-width="3.5" stroke-linecap="round"><line x1="48" y1="100" x2="72" y2="100"></line><line x1="60" y1="88" x2="60" y2="112"></line><line x1="128" y1="100" x2="152" y2="100"></line><line x1="140" y1="88" x2="140" y2="112"></line></g>
+        </svg>
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 446px; box-sizing: border-box; background: #2A3830; border-radius: 24px 24px 0 0; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="width: 40px; height: 4px; border-radius: 2px; background: #5A6B5F; align-self: center"></div>
+          <div style="font-family: Caveat, cursive; font-size: 30px; line-height: 1">New game</div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 999px; background: #1F2B24">
+            <button style="padding: 9px 0; border-radius: 999px; border: 0; background: #EEF2E6; color: #17211B; font: 500 13px Rubik, sans-serif">2 players</button>
+            <button style="padding: 9px 0; border-radius: 999px; border: 0; background: transparent; color: #C9D3C5; font: 500 13px Rubik, sans-serif">vs computer</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px">
+            <span>Crosses</span>
+            <span style="display: flex; align-items: center; gap: 10px"><button aria-label="Fewer" style="width: 34px; height: 34px; border-radius: 17px; border: 1.5px solid #5A6B5F; background: transparent; color: #EEF2E6">−</button><span style="font-family: Caveat, cursive; font-size: 28px">2</span><button aria-label="More" style="width: 34px; height: 34px; border-radius: 17px; border: 1.5px solid #5A6B5F; background: transparent; color: #EEF2E6">+</button></span>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #C9D3C5">Player 1<input value="Olena" style="padding: 9px 12px; border-radius: 10px; border: 1.5px solid #B5E655; background: #1F2B24; color: #EEF2E6; font: 14px Rubik, sans-serif"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #C9D3C5">Player 2<input value="Taras" style="padding: 9px 12px; border-radius: 10px; border: 1.5px solid #F49AC1; background: #1F2B24; color: #EEF2E6; font: 14px Rubik, sans-serif"></label>
+          <button style="display: flex; justify-content: space-between; padding: 10px 2px; border: 0; border-top: 1px solid #3A4A40; background: transparent; color: #C9D3C5; font: 13px Rubik, sans-serif"><span>Recent games · 4</span><span aria-hidden="true">⌄</span></button>
+          <a href="#" style="margin-top: auto; display: block; text-align: center; padding: 13px; border-radius: 999px; background: #B5E655; color: #17211B; font-weight: 700; font-size: 15px; text-decoration: none">Play</a>
+        </div>
+      </div>
+      <div style="font-size: 13px; color: #A9B7A6">Settings · bottom sheet</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; align-items: center">
+      <div style="width: 270px; height: 584px; box-sizing: border-box; border-radius: 34px; border: 6px solid #0C120E; background: #1F2B24; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <button aria-label="Menu" style="width: 40px; height: 40px; border-radius: 20px; border: 0; background: #2A3830; color: #EEF2E6">≡</button>
+          <span style="font-size: 12px; color: #A9B7A6">Move 3 of 8</span>
+          <button aria-label="How to play" style="width: 40px; height: 40px; border-radius: 20px; border: 1.5px solid #EEF2E6; background: transparent; color: #EEF2E6; font-family: Caveat, cursive; font-size: 22px">i</button>
+        </div>
+        <svg viewBox="0 0 200 200" style="width: 100%; flex: 1" role="img" aria-label="Game board">
+          <path d="M72 100 C 90 60, 110 60, 128 100" fill="none" stroke="#B5E655" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M60 88 C 55 40, 95 30, 100 60" fill="none" stroke="#F49AC1" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M140 112 C 150 160, 70 170, 60 112" fill="none" stroke="#B5E655" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"></path>
+          <g stroke="#EEF2E6" stroke-width="3" stroke-linecap="round"><line x1="48" y1="100" x2="72" y2="100"></line><line x1="60" y1="88" x2="60" y2="112"></line><line x1="128" y1="100" x2="152" y2="100"></line><line x1="140" y1="88" x2="140" y2="112"></line><line x1="100" y1="60" x2="100" y2="80"></line><line x1="71.9" y1="35.7" x2="80.5" y2="53.8"></line></g>
+        </svg>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; background: #2A3830">
+          <span style="width: 12px; height: 12px; border-radius: 6px; background: #B5E655"></span>
+          <span style="font-family: Caveat, cursive; font-size: 24px; line-height: 1">Olena, your move</span>
+        </div>
+      </div>
+      <div style="font-size: 13px; color: #A9B7A6">Game · full-bleed board</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

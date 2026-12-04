@@ -13,6 +13,7 @@ Play against the computer (easy / strong / perfect in Sprouts) or a friend on th
 
 - Design canvas with all 16 approved screens: https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT
 - Tokens, screens and components: [`docs/design.md`](docs/design.md)
+- Canvas sources (versioned copy of the mockups): [`docs/design/canvas/`](docs/design/canvas/)
 
 ## Docs
 

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C · Night Signal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&amp;family=Onest:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C6FF3D}a:hover{color:#E8ECE9}
+</style>
+</helmet>
+<div style="width: 1360px; height: 800px; box-sizing: border-box; padding: 48px; background: #0A0D0B; color: #E8ECE9; font-family: Onest, system-ui, sans-serif; display: flex; gap: 48px">
+  <div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+    <div>
+      <div style="font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #9AA59E">Direction C</div>
+      <h1 style="margin: 4px 0 0; font-family: Unbounded, sans-serif; font-size: 44px; line-height: 1.05; font-weight: 800">Night Signal</h1>
+      <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: #C3CBC6">Glowing lines on a black field, built for the table: two players sit opposite, each with their own side of the phone.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <div><div style="height: 48px; border-radius: 4px; background: #0F1311; border: 1px solid #2B332E"></div><div style="font-size: 12px; margin-top: 6px">Void</div><div style="font-size: 11px; color: #9AA59E">#0F1311 · board</div></div>
+      <div><div style="height: 48px; border-radius: 4px; background: #E8ECE9"></div><div style="font-size: 12px; margin-top: 6px">Glow</div><div style="font-size: 11px; color: #9AA59E">#E8ECE9 · text, crosses</div></div>
+      <div><div style="height: 48px; border-radius: 4px; background: #1A201C"></div><div style="font-size: 12px; margin-top: 6px">Panel</div><div style="font-size: 11px; color: #9AA59E">#1A201C · surfaces</div></div>
+      <div><div style="height: 48px; border-radius: 4px; background: #C6FF3D"></div><div style="font-size: 12px; margin-top: 6px">Volt</div><div style="font-size: 11px; color: #9AA59E">#C6FF3D · player 1</div></div>
+      <div><div style="height: 48px; border-radius: 4px; background: #FF5C8A"></div><div style="font-size: 12px; margin-top: 6px">Flare</div><div style="font-size: 11px; color: #9AA59E">#FF5C8A · player 2</div></div>
+      <div><div style="height: 48px; border-radius: 4px; background: #5CE1E6"></div><div style="font-size: 12px; margin-top: 6px">Ion</div><div style="font-size: 11px; color: #9AA59E">#5CE1E6 · free ends</div></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 4px; background: #1A201C; border: 1px solid #2B332E">
+      <div style="font-family: Unbounded, sans-serif; font-size: 18px; line-height: 1.2; font-weight: 600">Брюссельська капуста</div>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C3CBC6">Unbounded · Onest · JetBrains Mono, all Cyrillic</div>
+    </div>
+    <div style="font-size: 14px; line-height: 1.55; color: #C3CBC6">
+      <div style="color: #E8ECE9; font-weight: 700; margin-bottom: 4px">Structure</div>
+      Tabletop first: in two-player games each player's name and turn signal faces them, top half rotated. Welcome teaches with three swipe cards. Settings is a "versus" screen; history is an accordion beneath it. Dark only.
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 28px; align-items: flex-start">
+    <div style="display: flex; flex-direction: column; gap: 10px; align-items: center">
+      <div style="width: 270px; height: 584px; box-sizing: border-box; border-radius: 34px; border: 6px solid #1A201C; background: #0F1311; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9AA59E">01 / 03</span>
+          <button aria-label="How to play" style="width: 40px; height: 40px; border-radius: 4px; border: 1px solid #2B332E; background: #1A201C; color: #E8ECE9; font: 700 15px Unbounded, sans-serif">?</button>
+        </div>
+        <div style="font-family: Unbounded, sans-serif; font-size: 30px; line-height: 1.05; font-weight: 800">BRUSSELS<br>SPROUTS</div>
+        <div style="padding: 14px; border-radius: 4px; background: #1A201C; border: 1px solid #2B332E; display: flex; flex-direction: column; gap: 8px">
+          <svg viewBox="40 50 120 80" style="width: 100%; height: 120px" role="img" aria-label="A glowing curve joins two crosses">
+            <path d="M72 100 C 90 60, 110 60, 128 100" fill="none" stroke="#C6FF3D" stroke-width="3" stroke-linecap="round"></path>
+            <g stroke="#E8ECE9" stroke-width="3" stroke-linecap="round"><line x1="48" y1="100" x2="72" y2="100"></line><line x1="60" y1="88" x2="60" y2="112"></line><line x1="128" y1="100" x2="152" y2="100"></line><line x1="140" y1="88" x2="140" y2="112"></line><line x1="100" y1="60" x2="100" y2="80"></line></g>
+            <g fill="#5CE1E6"><circle cx="48" cy="100" r="3.5"></circle><circle cx="152" cy="100" r="3.5"></circle><circle cx="100" cy="80" r="3.5"></circle></g>
+          </svg>
+          <div style="font-weight: 700; font-size: 15px">Join two free ends</div>
+          <div style="font-size: 13px; line-height: 1.45; color: #C3CBC6">Draw one line between any two glowing ends. It can't cross another line.</div>
+        </div>
+        <div style="display: flex; gap: 6px; justify-content: center"><span style="width: 18px; height: 4px; background: #C6FF3D"></span><span style="width: 8px; height: 4px; background: #2B332E"></span><span style="width: 8px; height: 4px; background: #2B332E"></span></div>
+        <a href="#" style="margin-top: auto; display: block; text-align: center; padding: 14px; border-radius: 4px; background: #C6FF3D; color: #0A0D0B; font: 800 14px Unbounded, sans-serif; letter-spacing: 0.06em; text-decoration: none">START</a>
+      </div>
+      <div style="font-size: 13px; color: #9AA59E">Welcome · swipe cards</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; align-items: center">
+      <div style="width: 270px; height: 584px; box-sizing: border-box; border-radius: 34px; border: 6px solid #1A201C; background: #0F1311; display: flex; flex-direction: column; overflow: hidden">
+        <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; justify-content: center; gap: 8px; transform: rotate(180deg); border-bottom: 2px solid #FF5C8A">
+          <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #9AA59E">Player 2</div>
+          <input value="Taras" aria-label="Player 2 name" style="padding: 9px 10px; border-radius: 4px; border: 1px solid #FF5C8A; background: #1A201C; color: #E8ECE9; font: 700 16px Onest, sans-serif">
+          <button style="padding: 8px; border-radius: 4px; border: 1px solid #2B332E; background: transparent; color: #C3CBC6; font: 13px Onest, sans-serif">Swap for computer</button>
+        </div>
+        <div style="padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; background: #1A201C">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">Crosses</span>
+          <span style="display: flex; gap: 4px"><button style="width: 36px; height: 36px; border-radius: 4px; border: 1px solid #2B332E; background: transparent; color: #E8ECE9; font: 500 14px 'JetBrains Mono', monospace">1</button><button style="width: 36px; height: 36px; border-radius: 4px; border: 0; background: #E8ECE9; color: #0A0D0B; font: 500 14px 'JetBrains Mono', monospace">2</button><button style="width: 36px; height: 36px; border-radius: 4px; border: 1px solid #2B332E; background: transparent; color: #E8ECE9; font: 500 14px 'JetBrains Mono', monospace">3</button><button style="width: 36px; height: 36px; border-radius: 4px; border: 1px solid #2B332E; background: transparent; color: #E8ECE9; font: 500 14px 'JetBrains Mono', monospace">4</button></span>
+        </div>
+        <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; justify-content: center; gap: 8px; border-top: 2px solid #C6FF3D">
+          <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #9AA59E">Player 1</div>
+          <input value="Olena" aria-label="Player 1 name" style="padding: 9px 10px; border-radius: 4px; border: 1px solid #C6FF3D; background: #1A201C; color: #E8ECE9; font: 700 16px Onest, sans-serif">
+          <a href="#" style="display: block; text-align: center; padding: 12px; border-radius: 4px; background: #C6FF3D; color: #0A0D0B; font: 800 13px Unbounded, sans-serif; letter-spacing: 0.06em; text-decoration: none">PLAY</a>
+          <button style="display: flex; justify-content: space-between; padding: 8px 0 0; border: 0; border-top: 1px solid #2B332E; background: transparent; color: #9AA59E; font: 12px Onest, sans-serif"><span>History · 4 games</span><span aria-hidden="true">⌄</span></button>
+        </div>
+      </div>
+      <div style="font-size: 13px; color: #9AA59E">Settings · versus, face to face</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; align-items: center">
+      <div style="width: 270px; height: 584px; box-sizing: border-box; border-radius: 34px; border: 6px solid #1A201C; background: #0F1311; display: flex; flex-direction: column; overflow: hidden">
+        <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; transform: rotate(180deg); border-bottom: 1px solid #2B332E">
+          <span style="font-weight: 700; color: #FF5C8A">Taras</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9AA59E">waiting</span>
+        </div>
+        <svg viewBox="0 0 200 200" style="width: 100%; flex: 1" role="img" aria-label="Game board">
+          <path d="M72 100 C 90 60, 110 60, 128 100" fill="none" stroke="#C6FF3D" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M60 88 C 55 40, 95 30, 100 60" fill="none" stroke="#FF5C8A" stroke-width="3" stroke-linecap="round"></path>
+          <g stroke="#E8ECE9" stroke-width="3" stroke-linecap="round"><line x1="48" y1="100" x2="72" y2="100"></line><line x1="60" y1="88" x2="60" y2="112"></line><line x1="128" y1="100" x2="152" y2="100"></line><line x1="140" y1="88" x2="140" y2="112"></line><line x1="100" y1="60" x2="100" y2="80"></line><line x1="71.9" y1="35.7" x2="80.5" y2="53.8"></line></g>
+          <g fill="#5CE1E6"><circle cx="48" cy="100" r="3.5"></circle><circle cx="60" cy="112" r="3.5"></circle><circle cx="152" cy="100" r="3.5"></circle><circle cx="140" cy="88" r="3.5"></circle><circle cx="140" cy="112" r="3.5"></circle><circle cx="100" cy="80" r="3.5"></circle><circle cx="71.9" cy="35.7" r="3.5"></circle><circle cx="80.5" cy="53.8" r="3.5"></circle></g>
+        </svg>
+        <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; background: #1A201C; border-top: 2px solid #C6FF3D">
+          <span style="font-weight: 700; color: #C6FF3D">Olena · your move</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C3CBC6">3/8</span>
+        </div>
+      </div>
+      <div style="font-size: 13px; color: #9AA59E">Game · tabletop, top half rotated</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
