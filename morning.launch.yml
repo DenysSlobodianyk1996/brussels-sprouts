@@ -1,8 +1,0 @@
-# morning.launch.yml — how Morning runs this project (services, ports, deps).
-# Canonical source: edit here or in Morning's Launch tab (both stay in sync).
-# Schema: services[] with id, label, command, cwd?, port?, type, envFile?,
-# dependsOn?, waitForPorts?, buildCommand?, urlTemplate?, enabled?,
-# targets? (['main'|'task'] — which launch targets run this service; absent =
-# all. Mark a prebuilt-image stack ['main'] and source-run services ['task']
-# so task-worktree launches serve the branch's code).
-services: []

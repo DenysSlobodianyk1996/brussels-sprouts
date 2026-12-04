@@ -2,17 +2,18 @@
 
 ## 1. Vision
 
-brussels-sprouts is a project whose product definition has not yet been established. The repository currently contains no application code, README, or manifests, so no value proposition can be derived from it. This section must be written by the project owner before design or planning begins.
+brussels-sprouts is an offline digital version of *Brussels Sprouts*, the pencil-and-paper topological game: players take turns drawing curves between crosses on a board, and the last player able to move wins. It runs on the web and on Android from one codebase.
+
+_The owner still needs to sharpen this (why this game, why now). Use `/grill-with-docs`._
 
 ## 2. Problem & Audience
 
-Not yet defined. The repository gives no evidence of a target user or problem. To fill this in, name one specific person (their role and context) and the concrete job they are trying to get done that existing tools handle poorly.
+_Not yet defined by the owner._ Name one specific person (role, context) and what they want from this game that pen and paper or existing apps don't give them.
 
 ## 3. Core Product & Scope
 
-No product capabilities exist in the codebase today. The only content is a `.gitignore` that excludes scratch directories used by an automated agent workflow (`.morning-*`, `.kanban-*`: worktrees, artifacts, temp files). This is development tooling, not product functionality. Once the vision is set, list the few load-bearing capabilities here in priority order.
+**Approved scope** (roadmap, in rough build order):
 
-**Approved scope (from roadmap):**
 - Offline app shell with Android build
 - Brussels Sprouts rules engine
 - Game page with drawing interaction
@@ -22,12 +23,14 @@ No product capabilities exist in the codebase today. The only content is a `.git
 - Welcome page with visual rules
 - English and Ukrainian localization
 
+Each item goes through the main flow (`/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement`) before it is built.
+
 ## 4. Principles & Non-goals
 
-Principles: to be defined by the owner.
+**Non-goals** (from [ADR-0002](docs/adr/0002-offline-react-app-with-capacitor-android.md)): no backend, accounts, sync, online multiplayer or telemetry; no iOS; no Play Store release build.
 
-Non-goals: to be defined by the owner. Until then, the one safe stance is that nothing is in scope. Do not infer features from the project name.
+Principles: _to be defined by the owner._ Do not infer features from the project name.
 
 ## 5. Success Signals
 
-Not yet defined. Once the audience and problem are named, describe observable behaviors or outcomes that would show the product delivers value. Avoid specific numbers unless they come from real data.
+_Not yet defined by the owner._ Describe observable behaviours that would show the product delivers value; avoid numbers that don't come from real data.
