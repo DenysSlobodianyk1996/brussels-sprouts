@@ -1,62 +1,56 @@
-# Architecture: Modular Monolith (provisional, pre-product)
+# Architecture: Offline React + TypeScript app, Capacitor Android shell
 
 ## Overview
-brussels-sprouts has no application code, manifests, or product definition yet (see PRODUCT.md, which is empty of decisions). This document therefore fixes only the structural rules that are safe to commit to before the product is defined. It does not choose features or domain boundaries. Anything marked **TBD** must be decided by the owner and recorded in the Decision Record before implementation starts.
+brussels-sprouts is an offline game of Brussels Sprouts (see PRODUCT.md for the approved scope). This document holds the structural rules every change must follow; the reasoning behind them lives in the ADRs.
 
-The system ships two client surfaces: **web (primary)** and **Android**. Both are in scope. The working assumption is one backend that owns all business logic, exposed through a single versioned API, with a web client and an Android client as thin consumers. If the product turns out to be offline-first, or to need no backend, revisit this document.
+The system ships two client surfaces: **web (primary)** and **Android**. There is no backend. One React + TypeScript codebase (`apps/web`) owns all logic and UI and runs in the browser; `apps/android` wraps that same build in a Capacitor shell (ADR-0002).
 
 ## Tech Stack
-- **Language:** TBD. Proposed: TypeScript for backend and web, Kotlin for Android.
-- **Framework:** TBD. Proposed: a mainstream Node.js HTTP framework for the API, a React-based web app, and native Android with Jetpack Compose.
-- **Database:** TBD. Proposed: PostgreSQL, but only if the product needs persistent server-side data.
-- **Also:** An API contract (OpenAPI) as the single source of truth shared by both clients. It is generated, never hand-duplicated.
-- **Deployment:** TBD. Web and API as containers; Android as a signed APK/AAB. Agent scratch dirs (`.morning-*`, `.kanban-*`) are git-ignored and never part of a build.
+- **Language:** TypeScript (strict) everywhere. No Kotlin application code; the generated Capacitor Android host is the only native code.
+- **Framework:** React + Vite + React Router (`HashRouter`) for `apps/web`; Capacitor (`@capacitor/core`, `@capacitor/app`) wrapping the web build in `apps/android`. Tests: Vitest + React Testing Library.
+- **Database:** None. No server. Last-used settings persist in `localStorage` behind a typed, versioned store.
+- **Also:** Fonts (Inter, JetBrains Mono) are bundled locally; no CDN, no network calls. The OpenAPI contract and `apps/api` are dropped (ADR-0002) and return only if a backend is ever approved.
+- **Deployment:** Web: static `dist/` bundle. Android: debug APK built from that bundle via Capacitor + Gradle. Play Store signing, iOS and any backend are out of scope.
 
 ## Project Structure
 ```
 brussels-sprouts/
 ├── PRODUCT.md              # product definition (owner-maintained)
 ├── ARCHITECTURE.md         # this contract
+├── package.json            # npm workspaces: apps/*, packages/*
 ├── apps/
-│   ├── api/                # backend: modules/<feature>/{domain,app,infra,http}
-│   ├── web/                # web client (primary surface)
-│   └── android/            # Android client
-├── packages/
-│   └── api-contract/       # OpenAPI spec + generated client types
+│   ├── web/                # React + TS app (primary surface, all UI + logic)
+│   │   └── src/{app,features,platform,styles,copy}/
+│   └── android/            # Capacitor host: capacitor.config.ts + generated android/ project
+├── packages/               # created when the rules engine lands (packages/game-engine: pure TS)
 └── .gitignore
 ```
-Create directories only when the first real code needs them. This layout is a target, not scaffolding to generate up front.
+Create directories only when the first real code needs them. `apps/api` and `packages/api-contract` are removed from the target layout (ADR-0002).
 
 ## Conventions & Rules
 ```mermaid
 flowchart LR
-  web --> contract[api-contract]
-  android --> contract
-  contract --> api
-  api --> http --> app --> domain
-  app --> infra
-  infra --> domain
+  main[main.tsx] --> app
+  app --> features
+  features --> platform
+  features --> copy
+  features --> styles
+  features -.-> engine[packages/game-engine]
+  android[apps/android host] -. wraps dist .-> main
 ```
-- ✅ All business rules live in `apps/api` domain/app code. Clients only render state and send intents.
-- ✅ Each backend feature is a module with an explicit public interface. Modules talk to each other only through that interface.
-- ✅ Web and Android consume the backend only via `packages/api-contract`. Any API change updates the contract in the same change.
-- ❌ No business logic in controllers/handlers, UI components, or Android ViewModels beyond presentation state.
-- ❌ `domain` must not import from `infra`, `http`, or any framework.
-- ❌ Modules must not read each other's database tables or internal files.
-- ❌ No feature work before PRODUCT.md sections 1–4 are filled in. Do not infer features from the project name.
-- ✅ Any feature must state its effect on both web and Android, or explicitly record why one is excluded.
-- ✅ Secrets come from the environment and are never committed. Builds must be reproducible from a clean checkout.
+- ✅ One codebase: all UI and business rules live in `apps/web`. `apps/android` holds only Capacitor config + the generated native host; it contains no app logic.
+- ✅ Features (`src/features/<name>/`) expose a public `index.ts`; other features import only from it, never from internal files.
+- ✅ Anything native or browser-environment specific (Capacitor plugins, `localStorage`, back button) is wrapped in `src/platform/` behind a small typed interface, no-op on plain web (`Capacitor.isNativePlatform()`), and mocked in tests.
+- ✅ Persisted state goes through a typed, versioned store (key `sprouts.settings.v1`): validate on read, fall back to defaults on missing/corrupt/unavailable storage, keep a slot for the language preference.
+- ✅ Routing is `HashRouter` with Vite `base: './'` so the bundle works from the Capacitor WebView with no server. Android hardware back = `navigate(-1)` when router history index > 0 (`window.history.state.idx`), otherwise `App.exitApp()`. Do not rely on the event's `canGoBack`.
+- ✅ Styling uses only DESIGN.md tokens, defined once in `src/styles/tokens.css` (`--bg --fg --accent --surface --muted --accent-2 --accent-3`, `--space-4…--space-48`, radii, motion). Fonts are bundled via `@fontsource*`; touch targets ≥ 48dp.
+- ✅ The rules engine, when it lands, is pure TypeScript in `packages/game-engine` (no React, DOM or Capacitor imports); UI renders state and sends intents.
+- ❌ No network access: no `fetch`/XHR/WebSocket, CDN links, analytics or remote fonts. The Android manifest must not declare `INTERNET`.
+- ❌ No business logic in React components beyond presentation state.
+- ❌ No secrets or machine paths committed (`local.properties`, signing keys, `.env`). Builds reproduce from a clean checkout: `npm ci` → `build:web` → `cap sync` → `gradlew assembleDebug`.
+- ✅ Any feature must state its effect on both web and Android, or record why one is excluded.
+- ✅ Scope guard: feature work follows the approved scope list in PRODUCT.md (sections 1–4 remain owner-owned); do not infer features from the project name.
 
-## Decision Record
-<!-- ADR-style: Context / Decision / Consequences. Append new records below; never rewrite history. -->
-- **Status:** accepted (2026-12-04), provisional on stack choice
-- **Context:** The repo is empty and the product is undefined. Two platforms (web primary, Android) are declared, so the main risk is duplicated or divergent logic across clients.
-- **Decision:** Modular monolith with a single backend, a contract-first API, and thin web and Android clients. Language, framework, database and hosting are deliberately left TBD, with proposals above, pending the owner's product definition and team familiarity.
-- **Consequences (accepted tradeoffs):**
-  - Provisional rules may be partly revised once the product is defined.
-  - Contract-first adds upfront discipline in exchange for consistency across two clients.
-  - Native Android means two UI codebases rather than one shared one.
-- **Rejected alternatives:**
-  - Microservices: no team or scale to justify the operational cost.
-  - Cross-platform single UI codebase (e.g. React Native or Flutter): not ruled out, but not chosen without knowing the product's native-capability needs.
-  - Full-stack lock-in now: premature with no product definition.
+## Decisions
+
+Architectural decisions live as ADRs in [`docs/adr/`](docs/adr/). Current: [ADR-0002 Offline React app with Capacitor Android](docs/adr/0002-offline-react-app-with-capacitor-android.md) (supersedes ADR-0001).
