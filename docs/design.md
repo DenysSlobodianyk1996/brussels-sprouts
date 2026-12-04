@@ -1,6 +1,6 @@
 # Design: Chalk Garden
 
-**Status:** approved (2026-12-04): concept and all 15 screens.
+**Status:** approved (2026-12-04): concept and screens 1–15. Screen 16 (History page) awaiting approval.
 **Canvas:** [Brussels Sprouts — design directions](https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT) (A · Chalk Garden, A · Flows and the "All screens" boards are the chosen direction; B and C are rejected options kept for reference).
 
 ## 1. Idea
@@ -46,7 +46,7 @@ Dark theme only for v1. A light "paper" theme is a later item.
 
 ## 3. Screens & structure
 
-Flow: **Welcome → New game sheet → Game → Result sheet**. A returning player with a game in progress lands on Welcome with Resume; otherwise Start goes straight to New game.
+Flow: **Welcome → New game sheet → Game → Result sheet**. Pages: `/` Welcome, `/new` New game sheet (over an empty board), `/game`, `/history`, `/rules`; the info panel, language menu and dialogs are overlays. Android back closes an overlay first, then the sheet or page; on Welcome it exits. A returning player with a game in progress lands on Welcome with Resume; otherwise Start goes straight to New game.
 
 Numbers match the canvas's "All screens" boards.
 
@@ -65,6 +65,7 @@ Numbers match the canvas's "All screens" boards.
 13. **Language menu:** six languages by native name; applies immediately.
 14. **Game menu + leave confirmation:** New game, Language, How to play, Leave game; leaving always asks "Leave this game?" and warns that unfinished games don't go into history.
 15. **Tablet / landscape:** board left, 300 px rail right with turn pill, players and an always-open How to play.
+16. **History:** the New game sheet's accordion shows only the last 3 games and an "All games" link to the `/history` page, which lists all 20 newest first; entries open to the final board, game, n, moves, opponent/difficulty, date.
 
 ## 4. Components
 
