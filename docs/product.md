@@ -16,8 +16,8 @@ Casual players of classic pen-and-paper games, on a phone or in a browser, with 
 - Rules engine for both games (Sprouts and Brussels Sprouts)
 - Game page with freehand drawing
 - Two players on one device
-- Play vs computer: a real, search-based opponent in Sprouts; any legal move in Brussels Sprouts
-- Settings sheet: game, opponent, names, chalk colours, starting dots/crosses
+- Play vs computer (the default opponent): a search-based opponent in Sprouts with difficulty easy / strong / perfect; any legal move in Brussels Sprouts
+- Settings sheet: game (Sprouts default), opponent, difficulty, names, chalk colours, starting dots/crosses
 - History: last 20 finished games with their final board
 - Welcome page and info panel with the animated How to play; full rules page
 - Localization: English, Ukrainian, German, French, Italian, Spanish

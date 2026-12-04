@@ -11,8 +11,12 @@ One of the two rule sets the app offers: **Sprouts** (the default, a real contes
 _Avoid_: Mode, variant, level
 
 **Opponent**:
-Who player 1 plays against: a **Friend** on the same device, or the **Computer**.
+Who player 1 plays against: the **Computer** (default) or a **Friend** on the same device.
 _Avoid_: Mode, AI, bot, CPU
+
+**Difficulty**:
+How hard the **Computer** plays in Sprouts: easy, strong (default) or perfect. Brussels Sprouts has none.
+_Avoid_: Level, skill
 
 **Player**:
 One of the two sides in a game, with a name and a chalk colour.

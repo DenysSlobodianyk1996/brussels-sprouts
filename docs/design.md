@@ -1,6 +1,6 @@
 # Design: Chalk Garden
 
-**Status:** concept approved (2026-12-04). Screens drawn, awaiting approval: nothing is implemented until every screen is approved.
+**Status:** approved (2026-12-04): concept and all 15 screens.
 **Canvas:** [Brussels Sprouts — design directions](https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT) (A · Chalk Garden, A · Flows and the "All screens" boards are the chosen direction; B and C are rejected options kept for reference).
 
 ## 1. Idea
@@ -53,7 +53,7 @@ Numbers match the canvas's "All screens" boards.
 1. **Welcome, first visit:** title, pitch, How to play (Sprouts), Start; language button top-right.
 2. **Welcome, returning:** the unfinished game as a card with Resume; New game below.
 3. **New game sheet, two players:** Game toggle (Sprouts / Brussels Sprouts), Opponent toggle (Friend / Computer), names with chalk colours, starting dots/crosses stepper, Play; History accordion at the foot.
-4. **New game sheet, vs computer:** player 2 becomes a fixed "Computer" row; Brussels Sprouts shows a one-line teaser about the trick.
+4. **New game sheet, vs computer** (the default opponent): player 2 becomes a fixed "Computer" row. In Sprouts a Difficulty toggle (easy / strong / perfect, default strong) sits under it; in Brussels Sprouts it is hidden and a one-line teaser about the trick shows instead.
 5. **History open:** last 20 finished games, newest first; an opened entry shows the final board, game, n, moves, who started, date. No clear button.
 6. **Game, your turn:** full-bleed board, top bar (menu, "Sprouts · move 3", info), free dots ringed in `--hint`, turn pill. The first move shows a coin-toss note ("Olena goes first").
 7. **Game, drawing (legal):** dashed line follows the finger in the player's colour; valid targets ringed.
@@ -63,7 +63,7 @@ Numbers match the canvas's "All screens" boards.
 11. **Info panel:** slides in from the right; Game tabs; the How to play component; link to full rules.
 12. **Full rules:** one scrolling page per game, from `docs/brussels-sprouts/rules.md`.
 13. **Language menu:** six languages by native name; applies immediately.
-14. **Game menu + leave confirmation:** New game, Language, How to play, Leave game; leaving warns that unfinished games don't go into history.
+14. **Game menu + leave confirmation:** New game, Language, How to play, Leave game; leaving always asks "Leave this game?" and warns that unfinished games don't go into history.
 15. **Tablet / landscape:** board left, 300 px rail right with turn pill, players and an always-open How to play.
 
 ## 4. Components
