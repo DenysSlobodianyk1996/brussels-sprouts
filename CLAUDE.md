@@ -1,8 +1,9 @@
 # brussels-sprouts
 
-An offline game of Brussels Sprouts for web and Android: one React + TypeScript codebase, wrapped for Android with Capacitor. No backend.
+An offline game of Brussels Sprouts: an Angular 22 PWA for the web, wrapped for Android with Capacitor 9. One codebase, no backend (ADR-0003).
 
 - **What & scope:** `docs/product.md`
+- **Game rules:** `docs/brussels-sprouts/rules.md` (terms: `GLOSSARY.md`)
 - **Visual design & tokens:** `docs/design.md`
 - **Research notes:** `docs/research/`
 

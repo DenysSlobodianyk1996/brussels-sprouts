@@ -2,13 +2,13 @@
 
 ## 1. Vision
 
-brussels-sprouts is an offline digital version of *Brussels Sprouts*, the pencil-and-paper topological game: players take turns drawing curves between crosses on a board, and the last player able to move wins. It runs on the web and on Android from one codebase.
+brussels-sprouts is an offline digital version of *Brussels Sprouts*, the pencil-and-paper topology game. Players take turns joining two free arms with a curve that crosses no existing line, then drawing a short stroke across it to make a new cross; the last player able to move wins. Every game lasts exactly 5n − 2 moves (n = starting crosses), so the winner depends only on n. Full rules: [`brussels-sprouts/rules.md`](brussels-sprouts/rules.md). It runs on the web and on Android from one codebase.
 
 _The owner still needs to sharpen this (why this game, why now). Use `/grill-with-docs`._
 
 ## 2. Problem & Audience
 
-_Not yet defined by the owner._ Name one specific person (role, context) and what they want from this game that pen and paper or existing apps don't give them.
+Casual players of classic pen-and-paper games, on a phone or in a browser, with no account and no network. Two ways to play: two people taking turns on one device, or one person against the computer.
 
 ## 3. Core Product & Scope
 
