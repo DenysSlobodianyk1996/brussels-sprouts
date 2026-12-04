@@ -4,7 +4,7 @@ An offline game of Brussels Sprouts: an Angular 22 PWA for the web, wrapped for 
 
 - **What & scope:** `docs/product.md`
 - **Game rules:** `docs/brussels-sprouts/rules.md` (terms: `GLOSSARY.md`)
-- **Visual design & tokens:** `docs/design.md`
+- **Visual design & tokens:** `docs/design.md` (canvas: https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT)
 - **Research notes:** `docs/research/`
 
 ## Agent skills
