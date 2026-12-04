@@ -1,6 +1,6 @@
 # 2. Offline React + TypeScript app, Capacitor Android shell
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0003](0003-angular-pwa-with-capacitor-android.md) for framework, layout, routing and settings storage
 - **Date:** 2026-12-04
 - **Supersedes:** [ADR-0001](0001-modular-monolith-with-backend.md) (backend, contract-first API, native Android)
 

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screens · tablet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B5E655}a:hover{color:#EEF2E6}
+</style>
+</helmet>
+<div style="width: 1520px; height: 860px; box-sizing: border-box; padding: 48px; background: #17211B; color: #EEF2E6; font-family: Rubik, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: baseline; gap: 16px">
+  <h1 style="margin: 0; font-family: Caveat, cursive; font-size: 52px; line-height: 1">Landscape game</h1>
+  <span style="font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #A9B7A6">Screens · tablet</span>
+</div><div style="display: flex; gap: 32px; align-items: flex-start"><div style="width: 1100px; height: 640px; box-sizing: border-box; border-radius: 28px; border: 8px solid #0C120E; background: #1F2B24; display: flex; overflow: hidden">
+  <div style="flex: 1; display: flex; flex-direction: column; padding: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+  <button aria-label="Menu" style="width: 40px; height: 40px; border-radius: 20px; border: 0; background: #2A3830; color: #EEF2E6; font: 22px Caveat, cursive; line-height: 1">≡</button>
+  <span style="font-size: 12px; color: #A9B7A6">Sprouts · move 3 · Olena vs Taras</span>
+  <button aria-label="How to play" style="width: 40px; height: 40px; border-radius: 20px; border: 1.5px solid #EEF2E6; background: transparent; color: #EEF2E6; font: 22px Caveat, cursive; line-height: 1">i</button>
+</div>
+    <svg viewBox="0 0 200 200" style="width: 100%; flex: 1" role="img" aria-label="Board, landscape"><path d="M55 95 C 70 40, 130 40, 145 95" fill="none" stroke="#B5E655" stroke-width="3" stroke-linecap="round"></path><path d="M145 95 C 160 140, 130 160, 100 150" fill="none" stroke="#F49AC1" stroke-width="3" stroke-linecap="round"></path><circle cx="55" cy="95" r="5" fill="#1F2B24" stroke="#EEF2E6" stroke-width="2.5"></circle><circle cx="145" cy="95" r="5" fill="#1F2B24" stroke="#EEF2E6" stroke-width="2.5"></circle><circle cx="100" cy="150" r="5" fill="#1F2B24" stroke="#EEF2E6" stroke-width="2.5"></circle><circle cx="100" cy="54" r="5" fill="#1F2B24" stroke="#EEF2E6" stroke-width="2.5"></circle><circle cx="139" cy="143" r="5" fill="#1F2B24" stroke="#EEF2E6" stroke-width="2.5"></circle><circle cx="55" cy="95" r="10" fill="none" stroke="#F2C14E" stroke-width="2"></circle><circle cx="100" cy="150" r="10" fill="none" stroke="#F2C14E" stroke-width="2"></circle><circle cx="100" cy="54" r="10" fill="none" stroke="#F2C14E" stroke-width="2"></circle></svg>
+  </div>
+  <div style="width: 300px; box-sizing: border-box; background: #17211B; border-left: 1px solid #3A4A40; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; background: #2A3830">
+  <span style="width: 12px; height: 12px; border-radius: 6px; background: #B5E655; flex-shrink: 0"></span>
+  <span style="font-family: Caveat, cursive; font-size: 24px; line-height: 1">Olena, your move</span>
+</div>
+    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+      <div style="display: flex; justify-content: space-between"><span style="color: #B5E655">Olena</span><span style="color: #A9B7A6">2 lines</span></div>
+      <div style="display: flex; justify-content: space-between"><span style="color: #F49AC1">Taras</span><span style="color: #A9B7A6">2 lines</span></div>
+    </div>
+    <div style="font-family: Caveat, cursive; font-size: 24px">How to play</div>
+    <dc-import name="HowTo" variant="sprouts" hint-size="238px,380px"></dc-import>
+  </div>
+</div><div style="font-size: 14px; line-height: 1.55; color: #C9D3C5; max-width: 280px">15 · Tablet and wide screens: the board takes the left, a 300px rail on the right holds the turn, the players and the always-open How to play. Phones in landscape use the same layout with the rail collapsed to the turn pill.</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1520,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

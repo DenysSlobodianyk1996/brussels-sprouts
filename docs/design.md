@@ -1,114 +1,83 @@
-## 1. Vision & Voice
+# Design: Chalk Garden
 
-- **Product type:** other
-- **Visual direction:** Sprout Signal
-- **Personality:** vivid, quick, a little cheeky — never corporate
-- **Audience:** People who want to get things done fast and feel a small hit of progress each time; they should feel brisk and rewarded, not managed.
-- **Voice:** Short, second-person sentences with no exclamation marks except on completion; lowercase-friendly verbs, zero jargon.
-- **Sounds like:**
-  - CTA: "Plant it"
-  - Error: "That didn't take. Check your connection and try again."
-  - Empty: "Nothing growing yet. Add the first one."
-- **Signature moves:** A 4px leaf-green left rule on any active or selected row, card or list item; Status chips are solid-filled saturated pills (green = done, coral = needs attention, yellow = pending) with dark text o; A sprout glyph that grows through three stages as the progress indicator, replacing generic bars; Large 40px numerals in JetBrains Mono for key counts
-- **Never:** No purple or blue gradients, no gradient backgrounds at all; No mascots or cartoon illustration; No exclamation-mark cheerleading in error or neutral copy; No full-screen color fills; saturation only on signals
+**Status:** approved (2026-12-04): concept and all 16 screens.
+**Canvas:** [Brussels Sprouts — design directions](https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT), sources versioned in [`design/canvas/`](design/canvas/) (A · Chalk Garden, A · Flows and the "All screens" boards are the chosen direction; B and C are rejected options kept for reference).
+
+## 1. Idea
+
+A slate chalkboard you draw on. Hand-drawn curves in two chalk colours, one per player; nothing competes with the board. Calm, a little playful, never cute: no mascots, no confetti, no gradients.
+
+- **Voice:** short second-person sentences, plain words. "Olena, your move." "That line crosses another one." No exclamation marks except on the win line.
+- **Must feel different from the Dots and Boxes app:** dark board, handwritten titles, board-first screens, bottom sheets instead of form pages.
 
 ## 2. Tokens
 
-### 2.1 Palette
+### 2.1 Colour
 
-| Token | Value |
-|-------|-------|
-| `bg` | `#F7FAF4` |
-| `fg` | `#14210F` |
-| `accent` | `#1E8E3E` |
-| `surface` | `#FFFFFF` |
-| `muted` | `#5B6B52` |
-| `accent-2` | `#FF5A4F` |
-| `accent-3` | `#FFC83D` |
-- Usage: accent: Primary actions, selected state and 'done' status · accent-2: Needs-attention states, errors and destructive confirmations · accent-3: Pending, in-progress and highlight-of-the-day states only
+| Token | Value | Use |
+|---|---|---|
+| `--ground` | `#17211B` | app background, side panel |
+| `--board` | `#1F2B24` | drawing surface, cards |
+| `--sheet` | `#2A3830` | bottom sheet, pills, selected step |
+| `--line` | `#3A4A40` | dividers, borders |
+| `--chalk` | `#EEF2E6` | text, crosses, strokes |
+| `--chalk-dim` | `#C9D3C5` | secondary text |
+| `--muted` | `#A9B7A6` | captions, labels |
+| `--hint` | `#F2C14E` | free-end markers, hints |
+| `--error` | `#FF8A7A` | illegal-curve preview, errors |
 
-### 2.2 Typography
+**Player colours** (each player picks one; the other player's pick is disabled): Sprout lime `#B5E655` (default player 1), Chalk pink `#F49AC1` (default player 2), Sky `#8FD3F4`, Lilac `#C3A6F2`, Peach `#F7B58A`, Mint `#7FE0C2`, Lemon `#F5E663`, Coral `#FF8A7A`. All are light chalks on the dark board; players are also told apart by name labels, never by colour alone. The computer is drawn in `--chalk-dim`.
 
-- Families: `Inter, system-ui, sans-serif`; `JetBrains Mono, monospace`
-- Scale: compact (14px body, 12px meta, 20/28/40 headings)
+Dark theme only for v1. A light "paper" theme is a later item.
 
-### 2.3 Spacing & Layout
+### 2.2 Type
 
-- Unit: 8px
-- Scale: 4, 8, 16, 24, 32, 48
+- **Caveat** 600/700: titles, player names in the turn pill, step numbers, counts.
+- **Rubik** 400/500/700: all UI text.
+- Both cover Latin and Cyrillic (all six languages). Self-hosted woff2, no CDN.
+- Scale: 12 meta · 14 body · 16 buttons · 24/30/36 Caveat headings · 46+ Caveat hero.
 
-### 2.4 Radii
+### 2.3 Space, shape, motion
 
-- Default: 10px
-- Chip: 6px
-- Round: 9999px
+- Spacing unit 8 px; scale 4, 8, 12, 16, 24, 32, 48.
+- Radius: 10 px inputs, 12 px cards, 24 px sheet top, pill (999 px) buttons and toggles.
+- Touch targets ≥ 44 px (colour swatches: 26 px visual inside a 44 px hit area).
+- Motion: 100 / 180 / 280 ms, `cubic-bezier(0.3, 0, 0.1, 1)`. Curves "draw in" with a stroke-dash animation. Everything respects `prefers-reduced-motion`.
 
-### 2.5 Motion
+## 3. Screens & structure
 
-- Durations (ms): 100, 180, 280
-- Easings: `cubic-bezier(0.3, 0, 0.1, 1)`; `ease-out`
+Flow: **Welcome → New game sheet → Game → Result sheet**. Pages: `/` Welcome, `/new` New game sheet (over an empty board), `/game`, `/history`, `/rules`; the info panel, language menu and dialogs are overlays. Android back closes an overlay first, then the sheet or page; on Welcome it exits. A returning player with a game in progress lands on Welcome with Resume; otherwise Start goes straight to New game.
 
-### 2.6 Shadows
+Numbers match the canvas's "All screens" boards.
 
-_Not yet defined — set in the Design tab._
+1. **Welcome, first visit:** title, pitch, How to play (Sprouts), Start; language button top-right.
+2. **Welcome, returning:** the unfinished game as a card with Resume; New game below.
+3. **New game sheet, two players:** Game toggle (Sprouts / Brussels Sprouts), Opponent toggle (Friend / Computer), names with chalk colours, starting dots/crosses stepper, Play; History accordion at the foot.
+4. **New game sheet, vs computer** (the default opponent): player 2 becomes a fixed "Computer" row. In Sprouts a Difficulty toggle (easy / strong / perfect, default strong) sits under it; in Brussels Sprouts it is hidden and a one-line teaser about the trick shows instead.
+5. **History open:** last 20 finished games, newest first; an opened entry shows the final board, game, n, moves, who started, date. No clear button.
+6. **Game, your turn:** full-bleed board, top bar (menu, "Sprouts · move 3", info), free dots ringed in `--hint`, turn pill. The first move shows a coin-toss note ("Olena goes first").
+7. **Game, drawing (legal):** dashed line follows the finger in the player's colour; valid targets ringed.
+8. **Game, drawing (illegal):** the line turns `--error`, a status line says why, nothing is placed.
+9. **Game, computer thinking:** board locked, computer's line drawn in `--chalk-dim`, pill "Computer is thinking…".
+10. **Result sheet:** winner in their colour (the one exclamation mark the voice allows), how it ended, Rematch, Change settings. Brussels Sprouts adds the reveal of the trick.
+11. **Info panel:** slides in from the right; Game tabs; the How to play component; link to full rules.
+12. **Full rules:** one scrolling page per game, from `docs/brussels-sprouts/rules.md`.
+13. **Language menu:** six languages by native name; applies immediately.
+14. **Game menu + leave confirmation:** New game, Language, How to play, Leave game; leaving always asks "Leave this game?" and warns that unfinished games don't go into history.
+15. **Tablet / landscape:** board left, 300 px rail right with turn pill, players and an always-open How to play.
+16. **History:** the New game sheet's accordion shows only the last 3 games and an "All games" link to the `/history` page, which lists all 20 newest first; entries open to the final board, game, n, moves, opponent/difficulty, date.
 
-## 3. Component Library
+## 4. Components
 
-<!-- constructor-seed: Sprout Signal -->
-**Direction: Sprout Signal**
-Inspired by Duolingo's saturated, playful color confidence, Linear's disciplined information density, and Notion Calendar's crisp chips. It takes the product name literally as a bold, green-forward identity: a vivid chartreuse-to-leaf green system with a hot coral and a sunny yellow as supporting hues, so the product reads as alive and energetic on both web and Android. What makes it NOT Duolingo is that the saturation is confined to signals (status, progress, actions) on a near-white, cool-tinted canvas with tight, tool-like density, instead of mascots and whole-screen color fills. Since the product is undefined, the palette and voice stay domain-neutral and work for any task-or-content tool.
+- **How to play:** animated board stepping through five rules of the selected game (Sprouts: dots and lives, joining, the new dot, no crossing, last mover wins; Brussels Sprouts: the same with crosses and strokes), with the numbered steps listed beside it. Auto-plays; tapping a step or prev/next takes control. One component, used on Welcome and in the info panel.
+- **Bottom sheet:** handle, Caveat title, content; drags down to dismiss.
+- **History accordion:** last 20 finished games: players (in their colours) and winner; an opened entry shows the final board, game, n, moves, who started, date and time. No clear button.
+- **Turn pill:** player colour dot + Caveat line.
+- **Colour swatch row:** eight chalk dots, radio-group semantics.
 
-Precedents: Duolingo, Linear, Notion Calendar
+## 5. Never
 
-### 3.1 Primitives
-
-_To be filled in as the project evolves._
-
-### 3.2 Composites
-
-_To be filled in as the project evolves._
-
-## 4. Screens & Patterns
-
-<!-- constructor-composition: Sprout Signal -->
-**Composition**
-- Web page grid: 12 columns, max width 1200px, 24px gutters, left-aligned text throughout
-- Hero is a split 7/5: copy and single CTA left, framed product screenshot right; never centered
-- Section rhythm: image alternates sides each section; exactly one full-bleed green band (--accent) per page for the closing CTA
-- Media is real product screenshots in a 10px-radius frame with a 1px border; no illustration
-- Lists render as cards below 5 rows and flip to a dense table at 5 or more rows
-- Forms are single column, labels above fields, max width 420px, primary action left-aligned
-- Web app chrome: 240px left sidebar collapsing to icons under 1024px; Android uses a bottom nav with 4 items max
-- Centered layout only for single-action empty states
-- Detail views use a main column plus a 320px right rail for metadata
-- Android mirrors web spacing on the 8px unit; touch targets minimum 48dp
-
-- Welcome (hero)
-- Rules walkthrough (steps)
-- Settings
-- Game (board)
-- Game result (sheet)
-- Language switcher
-
-## 5. Principles & Do/Don't
-
-**Principles**
-
-- Color means state, never decoration
-- Dense by default, airy only at moments of completion
-- Same rules on web and Android: one token set, two surfaces
-
-**Do / Don't**
-
-- Don't: No purple or blue gradients, no gradient backgrounds at all
-- Don't: No mascots or cartoon illustration
-- Don't: No exclamation-mark cheerleading in error or neutral copy
-- Don't: No full-screen color fills; saturation only on signals
-
-## 6. Roadmap Status
-
-### Designed
-
-### Implemented
-
-### Shipped
+- Gradients, glows, full-screen colour fills.
+- Mascots, cartoon illustration, emoji.
+- Exclamation marks in errors or neutral copy.
+- Anything that copies the Dots and Boxes app's cream/coral/teal palette or icon-heavy header.
