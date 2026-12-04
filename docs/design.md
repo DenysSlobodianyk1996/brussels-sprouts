@@ -1,7 +1,7 @@
 # Design: Chalk Garden
 
-**Status:** draft, awaiting owner approval. Nothing is implemented until this is approved.
-**Canvas:** [Brussels Sprouts — design directions](https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT) (A · Chalk Garden and A · Flows are the chosen direction; B and C are rejected options kept for reference).
+**Status:** concept approved (2026-12-04). Screens drawn, awaiting approval: nothing is implemented until every screen is approved.
+**Canvas:** [Brussels Sprouts — design directions](https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT) (A · Chalk Garden, A · Flows and the "All screens" boards are the chosen direction; B and C are rejected options kept for reference).
 
 ## 1. Idea
 
@@ -46,19 +46,31 @@ Dark theme only for v1. A light "paper" theme is a later item.
 
 ## 3. Screens & structure
 
-Flow: **Welcome → Settings → Game**, with returning players skipping Welcome and a saved game resuming.
+Flow: **Welcome → New game sheet → Game → Result sheet**. A returning player with a game in progress lands on Welcome with Resume; otherwise Start goes straight to New game.
 
-- **Welcome:** title, one-line pitch, the **How to play** component, Start.
-- **Settings (bottom sheet over the board):** mode toggle (2 players / vs computer), player names, colour swatches per player, starting crosses stepper, Play. **History** is an accordion at the foot of the sheet.
-- **Game:** full-bleed board. Top: menu and info buttons, "Move 3 of 8". Bottom: turn pill in the current player's colour ("Olena, your move").
-- **Info panel:** slides in from the right over any screen; contains the same How to play component plus a link to the full rules.
-- **Game result:** to be designed (sheet over the finished board: winner, Rematch, Settings).
+Numbers match the canvas's "All screens" boards.
+
+1. **Welcome, first visit:** title, pitch, How to play (Sprouts), Start; language button top-right.
+2. **Welcome, returning:** the unfinished game as a card with Resume; New game below.
+3. **New game sheet, two players:** Game toggle (Sprouts / Brussels Sprouts), Opponent toggle (Friend / Computer), names with chalk colours, starting dots/crosses stepper, Play; History accordion at the foot.
+4. **New game sheet, vs computer:** player 2 becomes a fixed "Computer" row; Brussels Sprouts shows a one-line teaser about the trick.
+5. **History open:** last 20 finished games, newest first; an opened entry shows the final board, game, n, moves, who started, date. No clear button.
+6. **Game, your turn:** full-bleed board, top bar (menu, "Sprouts · move 3", info), free dots ringed in `--hint`, turn pill. The first move shows a coin-toss note ("Olena goes first").
+7. **Game, drawing (legal):** dashed line follows the finger in the player's colour; valid targets ringed.
+8. **Game, drawing (illegal):** the line turns `--error`, a status line says why, nothing is placed.
+9. **Game, computer thinking:** board locked, computer's line drawn in `--chalk-dim`, pill "Computer is thinking…".
+10. **Result sheet:** winner in their colour (the one exclamation mark the voice allows), how it ended, Rematch, Change settings. Brussels Sprouts adds the reveal of the trick.
+11. **Info panel:** slides in from the right; Game tabs; the How to play component; link to full rules.
+12. **Full rules:** one scrolling page per game, from `docs/brussels-sprouts/rules.md`.
+13. **Language menu:** six languages by native name; applies immediately.
+14. **Game menu + leave confirmation:** New game, Language, How to play, Leave game; leaving warns that unfinished games don't go into history.
+15. **Tablet / landscape:** board left, 300 px rail right with turn pill, players and an always-open How to play.
 
 ## 4. Components
 
-- **How to play:** animated board stepping through five rules (crosses and arms, joining ends, the stroke, no crossing, last mover wins), with the numbered steps listed beside it. Auto-plays; tapping a step or prev/next takes control. One component, used on Welcome and in the info panel.
+- **How to play:** animated board stepping through five rules of the selected game (Sprouts: dots and lives, joining, the new dot, no crossing, last mover wins; Brussels Sprouts: the same with crosses and strokes), with the numbered steps listed beside it. Auto-plays; tapping a step or prev/next takes control. One component, used on Welcome and in the info panel.
 - **Bottom sheet:** handle, Caveat title, content; drags down to dismiss.
-- **History accordion:** one entry per finished game: players (in their colours), winner, crosses, moves, who started, date and time. Entries expand for detail; "Clear history" at the end.
+- **History accordion:** last 20 finished games: players (in their colours) and winner; an opened entry shows the final board, game, n, moves, who started, date and time. No clear button.
 - **Turn pill:** player colour dot + Caveat line.
 - **Colour swatch row:** eight chalk dots, radio-group semantics.
 
