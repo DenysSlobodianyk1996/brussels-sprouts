@@ -6,7 +6,7 @@
 
 ## Context
 
-The approved scope (PRODUCT.md) defines a fully offline game on web and Android. ADR-0001 assumed a backend with a contract-first API and native Kotlin clients, which conflicts with that: there is no server, no accounts, and one shared UI is wanted.
+The approved scope ([product](../product.md)) defines a fully offline game on web and Android. ADR-0001 assumed a backend with a contract-first API and native Kotlin clients, which conflicts with that: there is no server, no accounts, and one shared UI is wanted.
 
 ## Decision
 
@@ -28,5 +28,5 @@ The approved scope (PRODUCT.md) defines a fully offline game on web and Android.
 
 - Native Kotlin + backend (ADR-0001): contradicts the offline, single-codebase brief.
 - Capacitor config inside `apps/web`: violates the `apps/android` requirement.
-- Ionic React: opinionated styling conflicts with DESIGN.md tokens.
+- Ionic React: opinionated styling conflicts with the [design](../design.md) tokens.
 - React Native / Flutter: not needed once a web build is primary.

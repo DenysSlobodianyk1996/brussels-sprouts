@@ -2,9 +2,9 @@
 
 An offline game of Brussels Sprouts for web and Android: one React + TypeScript codebase, wrapped for Android with Capacitor. No backend.
 
-- **What & scope:** `PRODUCT.md`
-- **Structural rules:** `ARCHITECTURE.md` (decisions behind them: `docs/adr/`)
-- **Visual design & tokens:** `DESIGN.md`
+- **What & scope:** `docs/product.md`
+- **Coding standards (enforced by `/code-review`):** `CODING_STANDARDS.md` (decisions behind them: `docs/adr/`)
+- **Visual design & tokens:** `docs/design.md`
 - **Research notes:** `docs/research/`
 
 ## Agent skills
