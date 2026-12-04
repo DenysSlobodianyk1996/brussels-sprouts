@@ -27,7 +27,7 @@ Each item goes through the main flow (`/grill-with-docs` → `/to-spec` → `/to
 
 ## 4. Principles & Non-goals
 
-**Non-goals** (from [ADR-0002](docs/adr/0002-offline-react-app-with-capacitor-android.md)): no backend, accounts, sync, online multiplayer or telemetry; no iOS; no Play Store release build.
+**Non-goals** (from [ADR-0002](adr/0002-offline-react-app-with-capacitor-android.md)): no backend, accounts, sync, online multiplayer or telemetry; no iOS; no Play Store release build.
 
 Principles: _to be defined by the owner._ Do not infer features from the project name.
 
