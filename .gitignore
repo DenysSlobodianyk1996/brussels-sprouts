@@ -1,0 +1,19 @@
+
+# morning runtime scratch (worktrees, artifact buffers, stray-write recovery; incl. legacy .kanban names)
+.morning-worktrees/
+.morning-artifacts/
+.morning-stray/
+.morning-tmp/
+.morning-refs/
+.kanban-worktrees/
+.kanban-artifacts/
+.kanban-stray/
+.kanban-tmp/
+
+# morning stack baseline (added once on first worktree)
+node_modules/
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
