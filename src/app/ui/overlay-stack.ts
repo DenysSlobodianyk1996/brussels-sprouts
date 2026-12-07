@@ -82,6 +82,18 @@ export class OverlayStack {
     }
   }
 
+  /**
+   * Swaps an open overlay for another one (e.g. a menu item opening the language menu): `next`
+   * takes its place and its opener, so closing `next` returns focus to the original control.
+   */
+  replace(id: OverlayId, next: OverlayId): void {
+    const replaced = this.open_().find((overlay) => overlay.id === id);
+    this.open_.update((open) => [
+      ...open.filter((overlay) => overlay !== replaced && overlay.id !== next),
+      { id: next, opener: replaced?.opener ?? null },
+    ]);
+  }
+
   /** Closes the top overlay. Returns false when none is open, so the caller can do something else. */
   closeTop(): boolean {
     const top = this.top();
