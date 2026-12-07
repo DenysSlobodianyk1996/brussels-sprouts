@@ -60,6 +60,20 @@ export const de: Translations = {
     turn: '{{name}}, du bist dran',
     yourTurn: 'Du bist dran',
   },
+  gameMenu: {
+    button: 'Menü',
+    menu: 'Menü',
+    newGame: 'Neues Spiel',
+    language: 'Sprache',
+    howToPlay: 'So wird gespielt',
+    leave: 'Spiel verlassen',
+  },
+  leave: {
+    title: 'Dieses Spiel verlassen?',
+    warning: 'Nicht beendete Spiele kommen nicht in den Verlauf.',
+    keep: 'Weiterspielen',
+    confirm: 'Spiel verlassen',
+  },
   info: {
     close: 'Schließen',
     fullRules: 'Alle Regeln',

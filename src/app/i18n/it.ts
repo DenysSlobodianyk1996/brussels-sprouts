@@ -60,6 +60,20 @@ export const it: Translations = {
     turn: '{{name}}, tocca a te',
     yourTurn: 'Tocca a te',
   },
+  gameMenu: {
+    button: 'Menu',
+    menu: 'Menu',
+    newGame: 'Nuova partita',
+    language: 'Lingua',
+    howToPlay: 'Come si gioca',
+    leave: 'Esci dalla partita',
+  },
+  leave: {
+    title: 'Uscire da questa partita?',
+    warning: 'Le partite non finite non entrano nella cronologia.',
+    keep: 'Continua a giocare',
+    confirm: 'Esci dalla partita',
+  },
   info: {
     close: 'Chiudi',
     fullRules: 'Regole complete',

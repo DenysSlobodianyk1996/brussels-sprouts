@@ -60,6 +60,20 @@ export const uk: Translations = {
     turn: '{{name}}, ваш хід',
     yourTurn: 'Ваш хід',
   },
+  gameMenu: {
+    button: 'Меню',
+    menu: 'Меню',
+    newGame: 'Нова гра',
+    language: 'Мова',
+    howToPlay: 'Як грати',
+    leave: 'Вийти з гри',
+  },
+  leave: {
+    title: 'Вийти з цієї гри?',
+    warning: 'Незавершені ігри не потрапляють в історію.',
+    keep: 'Грати далі',
+    confirm: 'Вийти з гри',
+  },
   info: {
     close: 'Закрити',
     fullRules: 'Повні правила',

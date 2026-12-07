@@ -58,6 +58,20 @@ export const en = {
     turn: '{{name}}, your move',
     yourTurn: 'Your move',
   },
+  gameMenu: {
+    button: 'Menu',
+    menu: 'Menu',
+    newGame: 'New game',
+    language: 'Language',
+    howToPlay: 'How to play',
+    leave: 'Leave game',
+  },
+  leave: {
+    title: 'Leave this game?',
+    warning: "Unfinished games don't go into history.",
+    keep: 'Keep playing',
+    confirm: 'Leave game',
+  },
   info: {
     close: 'Close',
     fullRules: 'Full rules',

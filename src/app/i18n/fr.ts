@@ -60,6 +60,20 @@ export const fr: Translations = {
     turn: '{{name}}, à vous de jouer',
     yourTurn: 'À vous de jouer',
   },
+  gameMenu: {
+    button: 'Menu',
+    menu: 'Menu',
+    newGame: 'Nouvelle partie',
+    language: 'Langue',
+    howToPlay: 'Comment jouer',
+    leave: 'Quitter la partie',
+  },
+  leave: {
+    title: 'Quitter cette partie ?',
+    warning: "Les parties non terminées n'entrent pas dans l'historique.",
+    keep: 'Continuer à jouer',
+    confirm: 'Quitter la partie',
+  },
   info: {
     close: 'Fermer',
     fullRules: 'Règles complètes',

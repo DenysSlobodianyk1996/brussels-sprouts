@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { NewGameSettings } from '../../settings/new-game-settings';
 import { ChalkBoard } from '../../ui/chalk-board';
+import { GameMenuButton } from '../../ui/game-menu';
 import { InfoButton } from '../../ui/info-panel';
 import { TurnPill } from '../../ui/turn-pill';
 
@@ -12,11 +13,14 @@ import { TurnPill } from '../../ui/turn-pill';
  */
 @Component({
   selector: 'app-game-page',
-  imports: [ChalkBoard, InfoButton, TranslatePipe, TurnPill],
+  imports: [ChalkBoard, GameMenuButton, InfoButton, TranslatePipe, TurnPill],
   template: `
     @let name = firstPlayerName() || ('newGame.player1' | translate);
     <main class="fixed inset-0">
       <app-chalk-board class="size-full" [label]="'game.board' | translate" />
+      <app-game-menu-button
+        class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] left-3"
+      />
       <app-info-button
         class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] right-3"
         [game]="settings.game()"
