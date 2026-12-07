@@ -1,0 +1,22 @@
+{
+  "name": "Brussels Sprouts",
+  "short_name": "Sprouts",
+  "description": "Sprouts and Brussels Sprouts, the pencil-and-paper games, offline on a chalk board.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#17211B",
+  "background_color": "#17211B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
