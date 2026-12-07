@@ -99,16 +99,93 @@ export class AppDriver {
     return this.findControl(name)?.getAttribute('aria-checked') === 'true';
   }
 
+  /** Whether a choice group (ARIA radiogroup) with this name is on screen, e.g. `Difficulty`. */
+  hasChoice(group: string): boolean {
+    return this.findGroup(group) !== null;
+  }
+
+  /** The option currently chosen in a choice group, e.g. `Sprouts` in `Game`; '' when none. */
+  chosen(group: string): string {
+    const option = this.options(group).find((el) => el.getAttribute('aria-checked') === 'true');
+    return option ? this.accessibleName(option) : '';
+  }
+
+  /** Names of the options in a choice group that can be picked (not disabled), in order. */
+  available(group: string): string[] {
+    return this.options(group)
+      .filter((el) => !(el as HTMLButtonElement).disabled)
+      .map((el) => this.accessibleName(el));
+  }
+
+  /** Picks an option in a choice group, e.g. `choose('Game', 'Brussels Sprouts')`. */
+  async choose(group: string, option: string): Promise<void> {
+    const control = this.options(group).find((el) => this.accessibleName(el) === option);
+    if (!control) {
+      throw new Error(`No option "${option}" in "${group}" on ${this.path}`);
+    }
+    await this.tapElement(control);
+  }
+
+  /** Whether a text field with this label is on screen. */
+  hasField(label: string): boolean {
+    return this.findField(label) !== null;
+  }
+
+  /** What a text field or counter with this label currently shows, e.g. `Player 1` or `Dots`. */
+  valueOf(label: string): string {
+    const field = this.findField(label);
+    if (field) {
+      return field.value;
+    }
+    const counter = [...this.root.querySelectorAll('output')].find(
+      (el) => this.accessibleName(el) === label,
+    );
+    if (!counter) {
+      throw new Error(`No field or counter "${label}" on ${this.path}`);
+    }
+    return this.text(counter);
+  }
+
+  /** Replaces what is typed in the text field with this label. */
+  async type(label: string, text: string): Promise<void> {
+    const field = this.findField(label);
+    if (!field) {
+      throw new Error(`No text field "${label}" on ${this.path}`);
+    }
+    field.focus();
+    field.value = text;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await this.settle();
+  }
+
+  /** Whether the button with this name is on screen and can be pressed. */
+  isEnabled(name: string): boolean {
+    const control = this.findControl(name);
+    return !!control && !(control as HTMLButtonElement).disabled;
+  }
+
+  /** Whether this text is shown anywhere on the page. */
+  shows(text: string): boolean {
+    return this.text(this.root).includes(text);
+  }
+
+  /** The turn pill: whose move it reads and the chalk colour of its dot (e.g. `lime`). */
+  get turn(): { text: string; colour: string } | null {
+    const pill = this.root.querySelector<HTMLElement>('[data-turn-pill]');
+    if (!pill) {
+      return null;
+    }
+    const dot = pill.querySelector<HTMLElement>('[data-chalk]');
+    return { text: this.text(pill), colour: dot?.dataset['chalk'] ?? '' };
+  }
+
   /** Taps the button or link with this accessible name and waits for the app to settle. */
   async tap(name: string): Promise<void> {
     const control = this.findControl(name);
     if (!control) {
       throw new Error(`No button or link named "${name}" on ${this.path}`);
     }
-    this.pointAt(control);
-    control.focus();
-    control.click();
-    await this.settle();
+    await this.tapElement(control);
   }
 
   /** Taps an empty spot of the page, outside any control or overlay. */
@@ -140,6 +217,42 @@ export class AppDriver {
   /** A finger or mouse going down on the element, as happens before every tap. */
   private pointAt(el: Element): void {
     el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  }
+
+  private async tapElement(control: HTMLElement): Promise<void> {
+    this.pointAt(control);
+    control.focus();
+    control.click();
+    await this.settle();
+  }
+
+  private findGroup(group: string): Element | null {
+    return (
+      [...this.root.querySelectorAll('[role="radiogroup"]')].find(
+        (el) => this.accessibleName(el) === group,
+      ) ?? null
+    );
+  }
+
+  private options(group: string): HTMLElement[] {
+    const container = this.findGroup(group);
+    if (!container) {
+      throw new Error(`No choice "${group}" on ${this.path}`);
+    }
+    return [...container.querySelectorAll<HTMLElement>('[role="radio"]')];
+  }
+
+  /** A text field found by its visible label (`<label>` wrapping it) or aria-label. */
+  private findField(label: string): HTMLInputElement | null {
+    const inputs = this.root.querySelectorAll<HTMLInputElement>('input');
+    return (
+      [...inputs].find((input) => {
+        const own = input.getAttribute('aria-label')?.trim();
+        const wrapping = input.closest('label');
+        const labelText = wrapping ? this.text(wrapping) : '';
+        return (own || labelText) === label;
+      }) ?? null
+    );
   }
 
   private get root(): HTMLElement {
