@@ -55,7 +55,12 @@ export class GameMenuButton {
         <button type="button" role="menuitem" class="menu-item text-chalk" (click)="howToPlay()">
           {{ 'gameMenu.howToPlay' | translate }}
         </button>
-        <button type="button" role="menuitem" class="menu-item text-error">
+        <button
+          type="button"
+          role="menuitem"
+          class="menu-item text-error"
+          (click)="overlays.replace('menu', 'leave')"
+        >
           {{ 'gameMenu.leave' | translate }}
         </button>
       </div>
