@@ -113,6 +113,11 @@
     @apply block min-h-11 w-full rounded-pill bg-lime px-4 py-3 text-center text-button font-bold text-ground transition-colors duration-base ease-chalk hover:bg-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk;
   }
 
+  /* The quieter choice beside a primary button: chalk text in a line-coloured ring. */
+  .btn-secondary {
+    @apply block min-h-11 w-full rounded-pill border-[1.5px] border-line px-4 py-3 text-center text-button font-medium text-chalk transition-colors duration-base ease-chalk hover:border-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk;
+  }
+
   /* A player's name: short label, then the field ringed in the player's chalk (set inline). */
   .name-field {
     @apply flex items-center gap-2 text-meta text-chalk-dim;

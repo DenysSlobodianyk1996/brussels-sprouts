@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
+import { GameInProgress } from '../game-in-progress/game-in-progress';
+
 const RETURNING_KEY = 'returningPlayer';
 
 /** Remembers whether the player has pressed Start before, so later launches skip the introduction. */
@@ -25,11 +27,15 @@ export class ReturningPlayer {
 
 /**
  * Launch rules for Welcome (spec #5): only the navigation that opens the app is redirected, so going
- * back to Welcome from inside the app always shows it. A returning player opens on New game.
+ * back to Welcome from inside the app always shows it. A game in progress opens on Welcome (Resume);
+ * otherwise a returning player opens on New game.
  */
 export const launchGuard: CanActivateFn = () => {
   const router = inject(Router);
   if (router.navigated) {
+    return true;
+  }
+  if (inject(GameInProgress).record()) {
     return true;
   }
   return inject(ReturningPlayer).isReturning ? router.parseUrl('/new') : true;

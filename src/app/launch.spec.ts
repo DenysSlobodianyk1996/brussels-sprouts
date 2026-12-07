@@ -1,4 +1,9 @@
 import { AppDriver } from '../testing/app-driver';
+import {
+  OLENA_VS_TARAS,
+  seedGameInProgress,
+  seedRawGameInProgress,
+} from '../testing/game-in-progress';
 
 describe('Launch', () => {
   beforeEach(() => localStorage.clear());
@@ -28,5 +33,96 @@ describe('Launch', () => {
 
     expect(app.path).toBe('/');
     expect(app.hasControl('Start')).toBe(true);
+  });
+
+  describe('with a game in progress', () => {
+    it('shows Welcome back with the game as a card, Resume and New game', async () => {
+      seedGameInProgress();
+
+      const app = await AppDriver.boot();
+
+      expect(app.path).toBe('/');
+      expect(app.heading).toBe('Welcome back');
+      expect(app.shows('Sprouts · Olena vs Taras · move 5')).toBe(true);
+      expect(app.hasRole('img', 'Unfinished game')).toBe(true);
+      expect(app.hasControl('Resume')).toBe(true);
+      expect(app.hasControl('New game')).toBe(true);
+      expect(app.hasControl('Start')).toBe(false);
+    });
+
+    it('opens on Welcome even for a returning player', async () => {
+      let app = await AppDriver.boot();
+      await app.tap('Start');
+      seedGameInProgress();
+
+      app = await app.reload({ url: '/' });
+
+      expect(app.path).toBe('/');
+      expect(app.hasControl('Resume')).toBe(true);
+    });
+
+    it('Resume opens the Game screen', async () => {
+      seedGameInProgress();
+      const app = await AppDriver.boot();
+
+      await app.tap('Resume');
+
+      expect(app.path).toBe('/game');
+      expect(app.hasRole('img', 'Game board')).toBe(true);
+    });
+
+    it('New game opens the New game sheet', async () => {
+      seedGameInProgress();
+      const app = await AppDriver.boot();
+
+      await app.tap('New game');
+
+      expect(app.path).toBe('/new');
+      expect(app.heading).toBe('New game');
+    });
+
+    it('names a nameless player against the Computer "You"', async () => {
+      seedGameInProgress({
+        game: 'brussels',
+        player1: { name: '', chalk: 'sky' },
+        player2: { computer: 'strong' },
+        starting: 2,
+        moves: 0,
+        board: null,
+      });
+
+      const app = await AppDriver.boot();
+
+      expect(app.shows('Brussels Sprouts · You vs Computer · move 1')).toBe(true);
+    });
+
+    it('speaks the chosen language on the card', async () => {
+      localStorage.setItem('language', 'de');
+      seedGameInProgress();
+
+      const app = await AppDriver.boot();
+
+      expect(app.hasControl('Fortsetzen')).toBe(true);
+      expect(app.shows('Olena gegen Taras · Zug 5')).toBe(true);
+    });
+  });
+
+  describe('treats an unreadable game in progress as none', () => {
+    it.each([
+      ['broken JSON', '{"game": "sprouts", '],
+      ['not an object', '42'],
+      ['an unknown Game', JSON.stringify({ ...OLENA_VS_TARAS, game: 'chess' })],
+      ['a missing player', JSON.stringify({ ...OLENA_VS_TARAS, player2: undefined })],
+      ['a player without a chalk', JSON.stringify({ ...OLENA_VS_TARAS, player1: { name: 'A' } })],
+      ['negative moves', JSON.stringify({ ...OLENA_VS_TARAS, moves: -1 })],
+      ['fractional starting marks', JSON.stringify({ ...OLENA_VS_TARAS, starting: 2.5 })],
+    ])('%s', async (_, raw) => {
+      seedRawGameInProgress(raw);
+
+      const app = await AppDriver.boot();
+
+      expect(app.hasControl('Resume')).toBe(false);
+      expect(app.hasControl('Start')).toBe(true);
+    });
   });
 });
