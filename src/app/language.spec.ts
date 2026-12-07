@@ -48,4 +48,38 @@ describe('Language', () => {
     await app.tap('Langue');
     expect(app.isChecked('Français')).toBe(true);
   });
+
+  describe('first visit', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    const deviceSpeaks = (...languages: string[]) =>
+      vi.spyOn(navigator, 'languages', 'get').mockReturnValue(languages);
+
+    it('opens in the device language when it is one of the six', async () => {
+      deviceSpeaks('de-AT', 'en-US');
+
+      const app = await AppDriver.boot();
+
+      expect(app.hasControl('Starten')).toBe(true);
+    });
+
+    it('opens in English when the device language is not one of the six', async () => {
+      deviceSpeaks('pl-PL', 'ja');
+
+      const app = await AppDriver.boot();
+
+      expect(app.hasControl('Start')).toBe(true);
+    });
+
+    it('a remembered choice wins over the device language', async () => {
+      deviceSpeaks('es-ES');
+      const first = await AppDriver.boot();
+      await first.tap('Idioma');
+      await first.tap('Italiano');
+
+      const app = await first.reload();
+
+      expect(app.hasControl('Inizia')).toBe(true);
+    });
+  });
 });

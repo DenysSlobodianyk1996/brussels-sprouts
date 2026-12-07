@@ -16,9 +16,9 @@ export class AppLanguage {
   /** The current language. */
   readonly current = () => (this.translate.currentLang() as Language | null) ?? DEFAULT_LANGUAGE;
 
-  /** Opens the app in the remembered language. Runs once at startup. */
+  /** Opens the app in the remembered language, else the device language if supported, else English. */
   start(): void {
-    this.translate.use(remembered() ?? DEFAULT_LANGUAGE);
+    this.translate.use(remembered() ?? fromDevice() ?? DEFAULT_LANGUAGE);
   }
 
   choose(language: Language): void {
@@ -37,6 +37,18 @@ function remembered(): Language | null {
   } catch {
     return null;
   }
+}
+
+/** The first of the device's preferred languages that the app speaks, e.g. `de-AT` gives `de`. */
+function fromDevice(): Language | null {
+  const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const tag of preferred) {
+    const language = supported(tag?.split('-')[0].toLowerCase() ?? null);
+    if (language) {
+      return language;
+    }
+  }
+  return null;
 }
 
 function supported(code: string | null): Language | null {
