@@ -20,7 +20,7 @@ describe('Launch', () => {
     await app.tap('Start');
     await app.tap('Play');
 
-    app = await app.reload({ url: '/' });
+    app = await app.visit('/');
 
     expect(app.path).toBe('/new');
     expect(app.heading).toBe('New game');
@@ -55,7 +55,7 @@ describe('Launch', () => {
       await app.tap('Start');
       seedGameInProgress();
 
-      app = await app.reload({ url: '/' });
+      app = await app.visit('/');
 
       expect(app.path).toBe('/');
       expect(app.hasControl('Resume')).toBe(true);
@@ -87,7 +87,7 @@ describe('Launch', () => {
       await app.tap('New game');
       await app.tap('Play');
 
-      app = await app.reload({ url: '/' });
+      app = await app.visit('/');
 
       expect(app.hasControl('Resume')).toBe(false);
     });

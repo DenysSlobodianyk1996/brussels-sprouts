@@ -1,10 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { GameInProgress } from '../../game-in-progress/game-in-progress';
 import { ReturningPlayer } from '../../launch/launch';
+import { NewGameSettings } from '../../settings/new-game-settings';
 import { ChalkBoard } from '../../ui/chalk-board';
+import { HowToPlay } from '../../ui/how-to-play';
+import { InfoButton } from '../../ui/info-panel';
 import { LanguageButton } from '../../ui/language-button';
 
 /**
@@ -13,14 +16,15 @@ import { LanguageButton } from '../../ui/language-button';
  */
 @Component({
   selector: 'app-welcome-page',
-  imports: [ChalkBoard, LanguageButton, RouterLink, TranslatePipe],
+  imports: [ChalkBoard, HowToPlay, InfoButton, LanguageButton, RouterLink, TranslatePipe],
   template: `
     <main class="safe-area relative mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 pt-6 pb-4">
-      <app-language-button
-        class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] right-3"
-      />
+      <div class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] right-3 flex gap-2">
+        <app-language-button />
+        <app-info-button [game]="infoGame()" />
+      </div>
       @if (inProgress.record(); as saved) {
-        <h1 class="pr-12 font-hand text-hero leading-[0.95] font-bold">
+        <h1 class="pr-24 font-hand text-hero leading-[0.95] font-bold">
           {{ 'welcome.back' | translate }}
         </h1>
         <section class="flex flex-col gap-2 rounded-card bg-board p-3">
@@ -45,10 +49,11 @@ import { LanguageButton } from '../../ui/language-button';
         </section>
         <a routerLink="/new" class="btn-secondary">{{ 'welcome.newGame' | translate }}</a>
       } @else {
-        <h1 class="pr-12 font-hand text-hero leading-[0.95] font-bold">
+        <h1 class="pr-24 font-hand text-hero leading-[0.95] font-bold">
           {{ 'welcome.title' | translate }}
         </h1>
         <p class="text-body text-chalk-dim">{{ 'welcome.pitch' | translate }}</p>
+        <app-how-to-play game="sprouts" />
         <a routerLink="/new" class="btn-primary mt-auto" (click)="returning.markReturning()">{{
           'welcome.start' | translate
         }}</a>
@@ -59,4 +64,10 @@ import { LanguageButton } from '../../ui/language-button';
 export class WelcomePage {
   protected readonly returning = inject(ReturningPlayer);
   protected readonly inProgress = inject(GameInProgress);
+  private readonly selectedGame = inject(NewGameSettings).game;
+
+  /** The info panel opens on the game in progress, else on the Game selected for New game. */
+  protected readonly infoGame = computed(
+    () => this.inProgress.record()?.game ?? this.selectedGame(),
+  );
 }
