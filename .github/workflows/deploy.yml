@@ -1,0 +1,61 @@
+name: Deploy to GitHub Pages
+
+# Deploys the web app when app code lands on main. Docs-only changes
+# (docs/, *.md, CLAUDE.md, GLOSSARY.md, ...) never match these paths, so they never deploy.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'angular.json'
+      - 'ngsw-config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - '.postcssrc.json'
+      - '.nvmrc'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Test
+        run: npm test
+      - name: Build for Pages (repo base path, 404 fallback)
+        run: npm run build:pages
+      - name: Offline, installable, deep links
+        run: npm run check:pages
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/brussels-sprouts/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
