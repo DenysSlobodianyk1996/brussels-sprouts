@@ -27,7 +27,10 @@ export class AppDriver {
     });
     const fixture = TestBed.createComponent(App);
     const driver = new AppDriver(fixture);
-    await TestBed.inject(Router).navigateByUrl(options.url ?? '/');
+    const router = TestBed.inject(Router);
+    // As app bootstrap does: follow history moves (Back), so `Location.back()` changes the page.
+    router.setUpLocationChangeListener();
+    await router.navigateByUrl(options.url ?? '/');
     await driver.settle();
     return driver;
   }
@@ -37,7 +40,11 @@ export class AppDriver {
    * memory is gone, localStorage stays. Pass the same `providers` the first boot had, if any.
    */
   async reload(options: Omit<BootOptions, 'url'> = {}): Promise<AppDriver> {
-    const url = this.path;
+    return this.visit(this.path, options);
+  }
+
+  /** Types an address into the browser: the app opens afresh at `url`, localStorage stays. */
+  async visit(url: string, options: Omit<BootOptions, 'url'> = {}): Promise<AppDriver> {
     this.fixture.destroy();
     TestBed.resetTestingModule();
     return AppDriver.boot({ ...options, url });
@@ -130,6 +137,41 @@ export class AppDriver {
   /** Whether the control with this accessible name is marked as the current choice. */
   isChecked(name: string): boolean {
     return this.findControl(name)?.getAttribute('aria-checked') === 'true';
+  }
+
+  /** Whether the control with this accessible name is marked as the current one (e.g. the current step). */
+  isCurrent(name: string): boolean {
+    const current = this.findControl(name)?.getAttribute('aria-current');
+    return !!current && current !== 'false';
+  }
+
+  /** Whether the tab with this accessible name is the selected one. */
+  isSelected(name: string): boolean {
+    return this.findControl(name)?.getAttribute('aria-selected') === 'true';
+  }
+
+  /** Text of the main content: headings and paragraphs, whitespace collapsed. */
+  get pageText(): string {
+    return this.text(this.root.querySelector('main'));
+  }
+
+  /** The rows of the table with this caption, each as its cells' text (header row first). */
+  table(caption: string): string[][] {
+    const table = [...this.root.querySelectorAll('table')].find(
+      (el) => this.text(el.querySelector('caption')) === caption,
+    );
+    return [...(table?.querySelectorAll('tr') ?? [])].map((row) =>
+      [...row.querySelectorAll('th, td')].map((cell) => this.text(cell)),
+    );
+  }
+
+  /**
+   * Lets time pass without touching anything. Needs `vi.useFakeTimers({ toFake: ['setInterval',
+   * 'clearInterval'] })` in the spec (only intervals, so Angular's own timeouts stay real).
+   */
+  async wait(ms: number): Promise<void> {
+    vi.advanceTimersByTime(ms);
+    await this.settle();
   }
 
   /** Whether a choice group (ARIA radiogroup) with this name is on screen, e.g. `Difficulty`. */
@@ -244,6 +286,9 @@ export class AppDriver {
   }
 
   async settle(): Promise<void> {
+    await this.fixture.whenStable();
+    // A history move (Back) reaches the router as a popstate on a later task, as in a browser.
+    await new Promise((resolve) => setTimeout(resolve));
     await this.fixture.whenStable();
   }
 

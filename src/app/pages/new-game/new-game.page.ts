@@ -9,6 +9,7 @@ import {
   Opponent,
   PlayerNumber,
 } from '../../settings/new-game-settings';
+import { GameInProgress } from '../../game-in-progress/game-in-progress';
 import { ChalkBoard } from '../../ui/chalk-board';
 import { ChalkSwatches } from '../../ui/chalk-swatches';
 import { ChoiceOption, ChoiceToggle } from '../../ui/choice-toggle';
@@ -142,13 +143,17 @@ const DIFFICULTY_OPTIONS: ChoiceOption[] = [
         </span>
       </div>
 
-      <a routerLink="/game" class="btn-primary mt-3">{{ 'newGame.play' | translate }}</a>
+      <a routerLink="/game" class="btn-primary mt-3" (click)="inProgress.clear()">{{
+        'newGame.play' | translate
+      }}</a>
       <app-recent-games />
     </main>
   `,
 })
 export class NewGamePage {
   protected readonly settings = inject(NewGameSettings);
+  /** Play starts a new game, so any unfinished one is given up. */
+  protected readonly inProgress = inject(GameInProgress);
   protected readonly gameOptions = GAME_OPTIONS;
   protected readonly opponentOptions = OPPONENT_OPTIONS;
   protected readonly difficultyOptions = DIFFICULTY_OPTIONS;

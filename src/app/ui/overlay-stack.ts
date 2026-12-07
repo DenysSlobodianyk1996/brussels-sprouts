@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 
 /** Every overlay the app can show. Overlays are not pages: they sit above whatever page is open. */
-export type OverlayId = 'language';
+export type OverlayId = 'language' | 'info';
 
 const FOCUSABLE =
   'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), ' +
