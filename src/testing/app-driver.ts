@@ -118,6 +118,39 @@ export class AppDriver {
     );
   }
 
+  /** Text of each item in the list with this accessible name, in order; [] when there is no such list. */
+  itemsIn(list: string): string[] {
+    return this.listItems(list).map((item) => this.text(item));
+  }
+
+  /** Opens (or closes) the item at `index` in the list with this accessible name, e.g. a History entry. */
+  async openItem(list: string, index: number): Promise<void> {
+    const control = this.listItems(list)[index]?.querySelector<HTMLElement>('button, a');
+    if (!control) {
+      throw new Error(`No item ${index} to open in list "${list}" on ${this.path}`);
+    }
+    await this.tapElement(control);
+  }
+
+  /**
+   * What a drawn board image with this name shows: how many marks (dots or crosses), and the chalk of
+   * each curve in drawing order (`dim` for the Computer). Null when there is no such image.
+   */
+  drawing(name: string): { marks: number; curves: string[] } | null {
+    const image = [...this.root.querySelectorAll('[role="img"]')].find(
+      (el) => this.accessibleName(el) === name,
+    );
+    if (!image) {
+      return null;
+    }
+    return {
+      marks: image.querySelectorAll('[data-mark]').length,
+      curves: [...image.querySelectorAll<SVGElement>('[data-curve]')].map(
+        (curve) => curve.dataset['curve'] ?? '',
+      ),
+    };
+  }
+
   /** Whether the control with this accessible name is marked as the current choice. */
   isChecked(name: string): boolean {
     return this.findControl(name)?.getAttribute('aria-checked') === 'true';
@@ -305,6 +338,13 @@ export class AppDriver {
         (el) => this.accessibleName(el) === group,
       ) ?? null
     );
+  }
+
+  private listItems(list: string): Element[] {
+    const container = [...this.root.querySelectorAll('ul, ol, [role="list"]')].find(
+      (el) => this.accessibleName(el) === list,
+    );
+    return container ? [...container.children].filter((el) => el.matches('li')) : [];
   }
 
   private options(group: string): HTMLElement[] {
