@@ -98,6 +98,19 @@ describe('Android back button', () => {
     expect(android.exited).toBe(true);
   });
 
+  it('counts the page the app opened on: back from the next page returns to it', async () => {
+    seedGameInProgress();
+    const app = await boot('/game');
+    await app.tap('How to play');
+    await app.tap('Full rules');
+    expect(app.heading).toBe('Rules');
+
+    await app.pressBack();
+
+    expect(app.path).toBe('/game');
+    expect(app.hasRole('img', 'Game board')).toBe(true);
+  });
+
   it('on Welcome closes the app', async () => {
     const app = await boot('/');
 

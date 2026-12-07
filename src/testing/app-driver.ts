@@ -43,7 +43,8 @@ export class AppDriver {
     const router = TestBed.inject(Router);
     // As app bootstrap does: follow history moves (Back), so `Location.back()` changes the page.
     router.setUpLocationChangeListener();
-    await router.navigateByUrl(options.url ?? '/');
+    // The first navigation replaces the browser's entry, as Router.initialNavigation() does.
+    await router.navigateByUrl(options.url ?? '/', { replaceUrl: true });
     await driver.settle();
     return driver;
   }

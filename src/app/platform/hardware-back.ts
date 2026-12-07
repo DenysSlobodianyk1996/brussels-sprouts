@@ -28,7 +28,7 @@ export class HardwareBack {
    * How many app pages lie behind the open one in the WebView's history. At 0, `Location.back()`
    * would leave the app (or do nothing), so back goes to the page's parent instead.
    */
-  private pagesBehind = -1;
+  private pagesBehind = 0;
 
   /** Starts listening; called once at app start, before the first navigation. */
   start(): void {
@@ -44,9 +44,12 @@ export class HardwareBack {
 
   private countPage(): void {
     const navigation = this.router.lastSuccessfulNavigation();
-    if (navigation?.trigger === 'popstate') {
+    if (!navigation?.previousNavigation) {
+      // The page the app opened on (its first navigation replaces the WebView's entry): none behind.
+      this.pagesBehind = 0;
+    } else if (navigation.trigger === 'popstate') {
       this.pagesBehind = Math.max(0, this.pagesBehind - 1);
-    } else if (!navigation?.extras.replaceUrl && !navigation?.extras.skipLocationChange) {
+    } else if (!navigation.extras.replaceUrl && !navigation.extras.skipLocationChange) {
       this.pagesBehind++;
     }
   }
