@@ -96,4 +96,144 @@ describe('History', () => {
       expect(vsFriend).toMatch(/^Player 1 vs Player 2, Player 2 won, Brussels Sprouts · /);
     });
   });
+
+  describe('an opened entry', () => {
+    it('shows the final board drawn from the stored form, and the details', async () => {
+      seedHistory([finishedGame({ starting: 2, moves: 2, startedBy: 1, winner: 0 })]);
+      const app = await AppDriver.boot({ url: '/history' });
+      expect(app.drawing('Final board')).toBeNull();
+
+      await app.openItem('History', 0);
+
+      expect(app.drawing('Final board')).toEqual({ marks: 4, curves: ['lime', 'dim'] });
+      expect(app.shows('Dots: 2')).toBe(true);
+      expect(app.shows('Moves: 2')).toBe(true);
+      expect(app.shows('Computer started')).toBe(true);
+      expect(app.shows('Computer: Strong')).toBe(true);
+    });
+
+    it('a Brussels Sprouts game between Friends shows crosses, and no Difficulty', async () => {
+      seedHistory([
+        friendsGame('2026-12-01T10:00:00.000Z', {
+          game: 'brussels',
+          starting: 1,
+          moves: 3,
+          board: {
+            width: 200,
+            height: 100,
+            marks: [{ x: 100, y: 50, angle: 45 }],
+            curves: [
+              {
+                player: 1,
+                points: [
+                  [90, 50],
+                  [100, 20],
+                  [110, 50],
+                ],
+              },
+              {
+                player: 0,
+                points: [
+                  [100, 60],
+                  [100, 90],
+                ],
+              },
+              {
+                player: 1,
+                points: [
+                  [95, 55],
+                  [60, 80],
+                ],
+              },
+            ],
+          },
+        }),
+      ]);
+      const app = await AppDriver.boot({ url: '/history' });
+
+      await app.openItem('History', 0);
+
+      expect(app.drawing('Final board')).toEqual({ marks: 1, curves: ['pink', 'lime', 'pink'] });
+      expect(app.shows('Crosses: 1')).toBe(true);
+      expect(app.shows('Moves: 3')).toBe(true);
+      expect(app.shows('Olena started')).toBe(true);
+      expect(app.shows('Computer:')).toBe(false);
+    });
+
+    it('opens in the New game sheet too, and closes again', async () => {
+      seedHistory([finishedGame()]);
+      const app = await AppDriver.boot({ url: '/new' });
+      await app.tap('Recent games');
+
+      await app.openItem('Recent games', 0);
+      expect(app.drawing('Final board')).not.toBeNull();
+
+      await app.openItem('Recent games', 0);
+      expect(app.drawing('Final board')).toBeNull();
+    });
+  });
+
+  describe('unreadable stored history', () => {
+    it.each([
+      ['not JSON', '{oops'],
+      ['not a list', JSON.stringify({ games: [] })],
+      ['a list of junk', JSON.stringify([1, 'game', null, { players: [] }])],
+    ])('counts as empty when it is %s', async (_, stored) => {
+      localStorage.setItem('history', stored);
+      const app = await AppDriver.boot({ url: '/new' });
+
+      await app.tap('Recent games');
+      expect(app.shows('No finished games yet.')).toBe(true);
+      expect(app.hasControl('All games (0)')).toBe(true);
+
+      await app.tap('All games (0)');
+      expect(app.shows('No finished games yet.')).toBe(true);
+    });
+
+    it('leaves out a malformed entry and keeps the rest', async () => {
+      seedHistory([
+        finishedGame({ finishedAt: 'yesterday' }),
+        finishedGame({
+          board: { width: 100, height: 100, marks: [], curves: [{ player: 2, points: [] }] },
+        } as never),
+        { ...finishedGame(), game: 'chess' },
+        friendsGame('2026-12-01T10:00:00.000Z'),
+      ]);
+      const app = await AppDriver.boot({ url: '/history' });
+
+      expect(app.itemsIn('History')).toHaveLength(1);
+      expect(app.itemsIn('History')[0]).toMatch(/^Olena vs Taras/);
+    });
+  });
+
+  describe('the History page', () => {
+    it('Back returns to the New game sheet it was opened from', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+      await app.tap('Recent games');
+      await app.tap('All games (0)');
+
+      await app.tap('Back');
+
+      expect(app.path).toBe('/new');
+    });
+
+    it('Back leads to the New game sheet when History was opened directly', async () => {
+      const app = await AppDriver.boot({ url: '/history' });
+
+      await app.tap('Back');
+
+      expect(app.path).toBe('/new');
+    });
+
+    it('speaks the chosen language', async () => {
+      localStorage.setItem('language', 'uk');
+      seedHistory([finishedGame()]);
+      const app = await AppDriver.boot({ url: '/history' });
+
+      expect(app.heading).toBe('Історія');
+      expect(app.itemsIn('Історія')[0]).toMatch(
+        /^Olena проти Комп.ютер, Перемога: Olena, Паростки · /,
+      );
+    });
+  });
 });

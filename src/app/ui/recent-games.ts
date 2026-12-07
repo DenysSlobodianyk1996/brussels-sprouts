@@ -16,7 +16,7 @@ import { HistoryList } from './history-list';
     <button
       type="button"
       class="flex min-h-11 w-full items-center justify-between border-t border-line px-0.5 text-body font-medium text-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk"
-      aria-controls="recent-games"
+      [attr.aria-controls]="open() ? 'recent-games' : null"
       [attr.aria-expanded]="open()"
       (click)="open.set(!open())"
     >
