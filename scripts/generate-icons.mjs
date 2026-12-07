@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Draws the app icons (a chalk Cross with a lime and a pink dot on the dark
+// Draws the app icons and favicons (a chalk Cross with a lime and a pink dot on the dark
 // ground, Chalk Garden colours) as PNGs into public/icons/ and the Android
 // launcher icons into android/app/src/main/res/mipmap-*/.
 // Run by hand after changing the drawing: `node scripts/generate-icons.mjs`.
@@ -18,6 +18,9 @@ writeFileSync(`${out}/icon-192.png`, draw(192, { scale: 1, rounded: true }));
 writeFileSync(`${out}/icon-512.png`, draw(512, { scale: 1, rounded: true }));
 // Maskable: full-bleed ground, drawing kept inside the central 80% safe zone.
 writeFileSync(`${out}/icon-maskable-512.png`, draw(512, { scale: 0.72, rounded: false }));
+// Browser-tab favicons: the same rounded board, small.
+writeFileSync(`${out}/favicon-32.png`, draw(32, { scale: 1, rounded: true }));
+writeFileSync(`${out}/favicon-48.png`, draw(48, { scale: 1, rounded: true }));
 // Android launcher icons. Legacy (pre-8.0) icons are the rounded board; the adaptive icon is a
 // transparent foreground (drawing inside the central 66 of 108 dp) on the ground colour
 // (res/values/ic_launcher_background.xml).
