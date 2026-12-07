@@ -10,3 +10,9 @@ dist/
 .claude/worktrees/
 .claude/settings.local.json
 __pycache__/
+
+# Angular
+/out-tsc
+/.angular/
+/coverage
+__screenshots__/

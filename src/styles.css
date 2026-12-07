@@ -1,0 +1,133 @@
+@import 'tailwindcss';
+
+/*
+ * Chalk Garden tokens (docs/design.md §2). Defined once here as CSS variables;
+ * the @theme block below exposes them to Tailwind (bg-board, text-chalk,
+ * rounded-card, ease-chalk, font-hand ...). Never hard-code these values elsewhere.
+ */
+:root {
+  /* Colour */
+  --ground: #17211b;
+  --board: #1f2b24;
+  --sheet: #2a3830;
+  --line: #3a4a40;
+  --chalk: #eef2e6;
+  --chalk-dim: #c9d3c5;
+  --muted: #a9b7a6;
+  --hint: #f2c14e;
+  --error: #ff8a7a;
+  --handle: #5a6b5f;
+
+  /* Player chalks (each player picks one; default lime vs pink) */
+  --chalk-lime: #b5e655;
+  --chalk-pink: #f49ac1;
+  --chalk-sky: #8fd3f4;
+  --chalk-lilac: #c3a6f2;
+  --chalk-peach: #f7b58a;
+  --chalk-mint: #7fe0c2;
+  --chalk-lemon: #f5e663;
+  --chalk-coral: #ff8a7a;
+
+  /* Space: 8 px unit, scale 4 8 12 16 24 32 48 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Motion */
+  --motion-fast: 100ms;
+  --motion-base: 180ms;
+  --motion-slow: 280ms;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-board: var(--board);
+  --color-sheet: var(--sheet);
+  --color-line: var(--line);
+  --color-chalk: var(--chalk);
+  --color-chalk-dim: var(--chalk-dim);
+  --color-muted: var(--muted);
+  --color-hint: var(--hint);
+  --color-error: var(--error);
+  --color-handle: var(--handle);
+  --color-lime: var(--chalk-lime);
+  --color-pink: var(--chalk-pink);
+  --color-sky: var(--chalk-sky);
+  --color-lilac: var(--chalk-lilac);
+  --color-peach: var(--chalk-peach);
+  --color-mint: var(--chalk-mint);
+  --color-lemon: var(--chalk-lemon);
+  --color-coral: var(--chalk-coral);
+}
+
+/* Shape, motion curve and type: Tailwind emits these as CSS variables too. */
+@theme {
+  /* Tailwind's numeric spacing (p-1, gap-3, ...) is 4 px steps, so p-2 = --space-2 */
+  --spacing: 4px;
+
+  --radius-input: 10px;
+  --radius-card: 12px;
+  --radius-sheet: 24px;
+  --radius-pill: 999px;
+
+  --ease-chalk: cubic-bezier(0.3, 0, 0.1, 1);
+
+  --font-hand: Caveat, cursive;
+  --font-ui: Rubik, system-ui, sans-serif;
+
+  --text-meta: 12px;
+  --text-body: 14px;
+  --text-button: 16px;
+  --text-h3: 24px;
+  --text-h2: 30px;
+  --text-h1: 36px;
+  --text-hero: 46px;
+}
+
+@utility duration-fast {
+  transition-duration: var(--motion-fast);
+}
+@utility duration-base {
+  transition-duration: var(--motion-base);
+}
+@utility duration-slow {
+  transition-duration: var(--motion-slow);
+}
+
+/* Keeps content clear of status and navigation bars on edge-to-edge devices. */
+@utility safe-area {
+  padding-top: max(var(--space-4), env(safe-area-inset-top));
+  padding-right: max(var(--space-4), env(safe-area-inset-right));
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  padding-left: max(var(--space-4), env(safe-area-inset-left));
+}
+
+@layer components {
+  .btn-primary {
+    @apply block min-h-11 w-full rounded-pill bg-lime px-4 py-3 text-center text-button font-bold text-ground transition-colors duration-base ease-chalk hover:bg-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--chalk);
+  font-family: var(--font-ui);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
