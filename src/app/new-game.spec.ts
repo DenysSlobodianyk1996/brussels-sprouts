@@ -127,4 +127,99 @@ describe('New game sheet', () => {
       expect(app.valueOf('Dots')).toBe('4');
     });
   });
+
+  describe('remembered choices', () => {
+    it('survive a reload', async () => {
+      let app = await AppDriver.boot({ url: '/new' });
+      await app.choose('Difficulty', 'Easy');
+      await app.tap('More dots');
+      await app.choose('Opponent', 'Friend');
+      await app.choose('Game', 'Brussels Sprouts');
+      await app.tap('More crosses');
+      await app.type('Player 1', 'Olena');
+      await app.type('Player 2', 'Taras');
+      await app.choose('Player 1 colour', 'Mint');
+      await app.choose('Player 2 colour', 'Coral');
+
+      app = await app.reload();
+
+      expect(app.chosen('Game')).toBe('Brussels Sprouts');
+      expect(app.chosen('Opponent')).toBe('Friend');
+      expect(app.valueOf('Player 1')).toBe('Olena');
+      expect(app.valueOf('Player 2')).toBe('Taras');
+      expect(app.chosen('Player 1 colour')).toBe('Mint');
+      expect(app.chosen('Player 2 colour')).toBe('Coral');
+      expect(app.valueOf('Crosses')).toBe('3');
+      await app.choose('Game', 'Sprouts');
+      expect(app.valueOf('Dots')).toBe('4');
+      await app.choose('Opponent', 'Computer');
+      expect(app.chosen('Difficulty')).toBe('Easy');
+    });
+
+    it('each live under their own key', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+      await app.choose('Opponent', 'Friend');
+      await app.type('Player 2', 'Taras');
+      await app.tap('More dots');
+
+      expect(localStorage.getItem('opponent')).toBe('friend');
+      expect(localStorage.getItem('player2Name')).toBe('Taras');
+      expect(localStorage.getItem('startingDots')).toBe('4');
+    });
+
+    it('fall back to the defaults when unreadable', async () => {
+      Object.entries({
+        game: 'chess',
+        opponent: '',
+        difficulty: 'impossible',
+        player1Colour: 'black',
+        player2Colour: '{"x":1}',
+        startingDots: '99',
+        startingCrosses: '2.5',
+      }).forEach(([key, value]) => localStorage.setItem(key, value));
+
+      const app = await AppDriver.boot({ url: '/new' });
+
+      expect(app.chosen('Game')).toBe('Sprouts');
+      expect(app.chosen('Opponent')).toBe('Computer');
+      expect(app.chosen('Difficulty')).toBe('Strong');
+      expect(app.valueOf('Dots')).toBe('3');
+      expect(app.chosen('Your colour')).toBe('Sprout lime');
+      await app.choose('Game', 'Brussels Sprouts');
+      expect(app.valueOf('Crosses')).toBe('2');
+      await app.choose('Opponent', 'Friend');
+      expect(app.chosen('Player 2 colour')).toBe('Chalk pink');
+    });
+
+    it('never come back as two equal colours', async () => {
+      localStorage.setItem('opponent', 'friend');
+      localStorage.setItem('player1Colour', 'sky');
+      localStorage.setItem('player2Colour', 'sky');
+
+      const app = await AppDriver.boot({ url: '/new' });
+
+      expect(app.chosen('Player 1 colour')).toBe('Sky');
+      expect(app.chosen('Player 2 colour')).toBe('Chalk pink');
+    });
+
+    it('fall back to the defaults when storage can’t be read at all', async () => {
+      const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('SecurityError');
+      });
+      const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('QuotaExceededError');
+      });
+
+      try {
+        const app = await AppDriver.boot({ url: '/new' });
+
+        expect(app.chosen('Game')).toBe('Sprouts');
+        await app.tap('More dots');
+        expect(app.valueOf('Dots')).toBe('4');
+      } finally {
+        getItem.mockRestore();
+        setItem.mockRestore();
+      }
+    });
+  });
 });
