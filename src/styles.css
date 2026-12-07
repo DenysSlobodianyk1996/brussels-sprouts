@@ -134,6 +134,16 @@
   }
 }
 
+/* Side panels (the info panel) slide in from the right. */
+.slide-in-right {
+  animation: slide-in-right var(--motion-slow) var(--ease-chalk);
+}
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
 html,
 body {
   margin: 0;

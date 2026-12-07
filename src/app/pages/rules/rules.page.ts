@@ -1,0 +1,125 @@
+import { Location } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs';
+
+import { GameId, toGame } from '../../games';
+import { GameTabs } from '../../ui/game-tabs';
+
+/** Sections of each Game's full rules, in order (docs/brussels-sprouts/rules.md). */
+const SECTIONS: Record<GameId, readonly string[]> = {
+  sprouts: ['setup', 'move', 'mark', 'end', 'length'],
+  brussels: ['setup', 'move', 'mark', 'end', 'trick'],
+};
+
+/** Brussels Sprouts: every game lasts 5n − 2 moves, so n alone decides the winner (rule B4). */
+const TRICK_TABLE = [1, 2, 3, 4, 5].map((n) => ({
+  n,
+  moves: 5 * n - 2,
+  winner: n % 2 === 1 ? 'first' : 'second',
+}));
+
+/** The full rules of one Game, chosen with tabs (`/rules?game=brussels`). */
+@Component({
+  selector: 'app-rules-page',
+  imports: [GameTabs, TranslatePipe],
+  template: `
+    <main class="safe-area mx-auto flex min-h-dvh max-w-xl flex-col gap-3 px-4 pt-4 pb-6">
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="btn-round"
+          [attr.aria-label]="'rules.back' | translate"
+          (click)="back()"
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
+        <h1 class="font-hand text-h2 leading-none font-bold">{{ 'rules.title' | translate }}</h1>
+      </div>
+      <app-game-tabs
+        idPrefix="rules-tab"
+        panelId="rules-tabpanel"
+        [game]="game()"
+        (gameChange)="choose($event)"
+      />
+      <div
+        id="rules-tabpanel"
+        role="tabpanel"
+        [attr.aria-labelledby]="'rules-tab-' + game()"
+        class="flex flex-col gap-3"
+      >
+        @for (section of sections(); track section) {
+          <section>
+            <h2 class="font-hand text-h3 leading-tight font-bold">
+              {{ 'rules.' + game() + '.' + section + 'Title' | translate }}
+            </h2>
+            <p class="text-body leading-normal text-chalk-dim">
+              {{ 'rules.' + game() + '.' + section | translate }}
+            </p>
+          </section>
+        }
+        @if (game() === 'brussels') {
+          <table class="w-full border-collapse text-left text-body text-chalk-dim">
+            <caption class="pb-1 text-left text-meta text-muted">
+              {{
+                'rules.brussels.table' | translate
+              }}
+            </caption>
+            <thead>
+              <tr class="border-b border-line text-chalk">
+                <th scope="col" class="py-1.5 pr-2 font-medium">
+                  {{ 'rules.brussels.crosses' | translate }}
+                </th>
+                <th scope="col" class="py-1.5 pr-2 font-medium">
+                  {{ 'rules.brussels.moves' | translate }}
+                </th>
+                <th scope="col" class="py-1.5 font-medium">
+                  {{ 'rules.brussels.winner' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of trickTable; track row.n) {
+                <tr class="border-b border-line">
+                  <td class="py-1.5 pr-2">{{ row.n }}</td>
+                  <td class="py-1.5 pr-2">{{ row.moves }}</td>
+                  <td class="py-1.5">{{ 'rules.brussels.' + row.winner | translate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </main>
+  `,
+})
+export class RulesPage {
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+
+  protected readonly game = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => toGame(params.get('game')))),
+    { requireSync: true },
+  );
+  protected readonly sections = computed(() => SECTIONS[this.game()]);
+  protected readonly trickTable = TRICK_TABLE;
+
+  /** Whether the player came here from another page of the app (else Back goes to Welcome). */
+  private readonly cameFromApp = !!(
+    this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation()
+  )?.previousNavigation;
+
+  protected choose(game: GameId): void {
+    void this.router.navigate([], { queryParams: { game }, replaceUrl: true });
+  }
+
+  protected back(): void {
+    if (this.cameFromApp) {
+      this.location.back();
+    } else {
+      void this.router.navigateByUrl('/');
+    }
+  }
+}
