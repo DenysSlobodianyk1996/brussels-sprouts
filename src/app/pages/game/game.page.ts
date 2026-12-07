@@ -28,10 +28,10 @@ export const RAIL_BREAKPOINT = '(min-width: 640px)';
       <div class="relative min-w-0 flex-1">
         <app-chalk-board class="size-full" [label]="'game.board' | translate" />
         <app-game-menu-button
-          class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] left-3"
+          class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] left-[max(var(--space-3),env(safe-area-inset-left))]"
         />
         <app-info-button
-          class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] right-3"
+          class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] right-[max(var(--space-3),env(safe-area-inset-right))]"
           [game]="settings.game()"
         />
         @if (!wide()) {

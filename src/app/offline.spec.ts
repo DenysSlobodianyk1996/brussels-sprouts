@@ -1,4 +1,5 @@
 import { AppDriver } from '../testing/app-driver';
+import { FakePlatform } from '../testing/fake-platform';
 import { SERVICE_WORKER_ENABLED } from './offline/service-worker';
 
 describe('Offline web app', () => {
@@ -24,6 +25,14 @@ describe('Offline web app', () => {
 
   it('does not register the service worker when the switch is off', async () => {
     await AppDriver.boot({ providers: [{ provide: SERVICE_WORKER_ENABLED, useValue: false }] });
+
+    expect(register).not.toHaveBeenCalled();
+  });
+
+  it('does not register the service worker inside the Android app, whose assets ship in the APK', async () => {
+    await AppDriver.boot({
+      providers: [{ provide: SERVICE_WORKER_ENABLED, useValue: true }, new FakePlatform().provider],
+    });
 
     expect(register).not.toHaveBeenCalled();
   });

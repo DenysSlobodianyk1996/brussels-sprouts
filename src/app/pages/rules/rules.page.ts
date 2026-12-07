@@ -26,7 +26,9 @@ const TRICK_TABLE = [1, 2, 3, 4, 5].map((n) => ({
   selector: 'app-rules-page',
   imports: [GameTabs, TranslatePipe],
   template: `
-    <main class="safe-area mx-auto flex min-h-dvh max-w-xl flex-col gap-3 px-4 pt-4 pb-6">
+    <main
+      class="safe-area mx-auto flex min-h-dvh max-w-xl flex-col gap-3 pb-[max(var(--space-6),env(safe-area-inset-bottom))]"
+    >
       <div class="flex items-center gap-2">
         <button
           type="button"

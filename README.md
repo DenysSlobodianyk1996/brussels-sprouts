@@ -30,6 +30,18 @@ Play against the computer (easy / strong / perfect in Sprouts) or a friend on th
 
 Angular 22 PWA, wrapped for Android with Capacitor 9; Tailwind, ngx-translate, Vitest. See [ADR-0003](docs/adr/0003-angular-pwa-with-capacitor-android.md).
 
+## Android debug APK
+
+Needs Node 24, JDK 21 and the Android SDK (platform 37), with `ANDROID_HOME` set (or `android/local.properties` with `sdk.dir=...`, which is gitignored).
+
+```sh
+npm ci
+npm run android:apk   # web build → cap sync android → gradlew assembleDebug
+# → android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+In CI, start the **Android debug APK** workflow by hand (Actions → Run workflow); it uploads the APK as an artifact. It never runs on its own.
+
 ## Status
 
 Design and rules approved; the app-shell spec is [issue #5](https://github.com/DenysSlobodianyk1996/brussels-sprouts/issues/5). No code yet.

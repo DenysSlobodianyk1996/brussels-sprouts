@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
+import { PlatformAdapter } from '../app/platform/platform-adapter';
+import { FakePlatform } from './fake-platform';
 import { FakeScreen } from './fake-screen';
 
 export interface BootOptions {
@@ -313,6 +315,16 @@ export class AppDriver {
     const page = this.root.querySelector('main') ?? this.root;
     this.pointAt(page);
     page.click();
+    await this.settle();
+  }
+
+  /** Presses Android's hardware back button. Needs a `FakePlatform` in the boot `providers`. */
+  async pressBack(): Promise<void> {
+    const platform = TestBed.inject(PlatformAdapter);
+    if (!(platform instanceof FakePlatform)) {
+      throw new Error('pressBack() needs a FakePlatform: boot with providers: [fake.provider]');
+    }
+    platform.pressBack();
     await this.settle();
   }
 
