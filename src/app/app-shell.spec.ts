@@ -18,4 +18,15 @@ describe('App shell', () => {
     expect(app.heading).toBe('New game');
     expect(app.hasControl('Play')).toBe(true);
   });
+
+  it('walks Welcome → Start → Play to the Game screen with an empty board', async () => {
+    const app = await AppDriver.boot();
+
+    await app.tap('Start');
+    await app.tap('Play');
+
+    expect(app.path).toBe('/game');
+    expect(app.hasRole('img', 'Game board')).toBe(true);
+    expect(app.hasControl('Play')).toBe(false);
+  });
 });

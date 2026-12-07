@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ChalkBoard } from '../../ui/chalk-board';
@@ -6,7 +7,7 @@ import { ChalkBoard } from '../../ui/chalk-board';
 /** New game sheet over an empty board. Placeholder: the settings arrive with their own ticket. */
 @Component({
   selector: 'app-new-game-page',
-  imports: [ChalkBoard, TranslatePipe],
+  imports: [ChalkBoard, RouterLink, TranslatePipe],
   template: `
     <app-chalk-board class="fixed inset-0 opacity-60" />
     <main
@@ -14,9 +15,7 @@ import { ChalkBoard } from '../../ui/chalk-board';
     >
       <div class="h-1 w-10 self-center rounded-pill bg-handle" aria-hidden="true"></div>
       <h1 class="font-hand text-h1 leading-none font-bold">{{ 'newGame.title' | translate }}</h1>
-      <button type="button" class="btn-primary mt-3">
-        {{ 'newGame.play' | translate }}
-      </button>
+      <a routerLink="/game" class="btn-primary mt-3">{{ 'newGame.play' | translate }}</a>
     </main>
   `,
 })
