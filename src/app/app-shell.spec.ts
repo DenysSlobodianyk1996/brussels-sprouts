@@ -1,6 +1,8 @@
 import { AppDriver } from '../testing/app-driver';
 
 describe('App shell', () => {
+  beforeEach(() => localStorage.clear());
+
   it('opens on Welcome with a Start button', async () => {
     const app = await AppDriver.boot();
 

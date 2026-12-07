@@ -11,6 +11,11 @@ export const uk: Translations = {
     title: 'Паростки та Брюссельська капуста',
     pitch: 'Дві гри олівцем. Одне поле, жодного везіння.',
     start: 'Почати',
+    back: 'З поверненням',
+    resume: 'Продовжити',
+    newGame: 'Нова гра',
+    unfinished: 'Незавершена гра',
+    inProgress: '{{game}} · {{player1}} проти {{player2}} · хід {{move}}',
   },
   newGame: {
     title: 'Нова гра',

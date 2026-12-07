@@ -10,6 +10,11 @@ export const en = {
     title: 'Sprouts & Brussels Sprouts',
     pitch: 'Two pencil games. One board, no luck.',
     start: 'Start',
+    back: 'Welcome back',
+    resume: 'Resume',
+    newGame: 'New game',
+    unfinished: 'Unfinished game',
+    inProgress: '{{game}} · {{player1}} vs {{player2}} · move {{move}}',
   },
   newGame: {
     title: 'New game',

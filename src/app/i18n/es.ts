@@ -11,6 +11,11 @@ export const es: Translations = {
     title: 'Sprouts y Brussels Sprouts',
     pitch: 'Dos juegos de lápiz. Un tablero, sin suerte.',
     start: 'Empezar',
+    back: 'Hola de nuevo',
+    resume: 'Reanudar',
+    newGame: 'Nueva partida',
+    unfinished: 'Partida sin terminar',
+    inProgress: '{{game}} · {{player1}} contra {{player2}} · jugada {{move}}',
   },
   newGame: {
     title: 'Nueva partida',
