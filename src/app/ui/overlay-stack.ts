@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { DOCUMENT, DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
 /** Every overlay the app can show. Overlays are not pages: they sit above whatever page is open. */
 export type OverlayId = 'language';
@@ -13,6 +13,13 @@ export class OverlayStack {
 
   readonly top = computed(() => this.open_().at(-1) ?? null);
 
+  constructor() {
+    const document = inject(DOCUMENT);
+    const onKeydown = (event: KeyboardEvent) => this.onKeydown(event);
+    document.addEventListener('keydown', onKeydown);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('keydown', onKeydown));
+  }
+
   isOpen(id: OverlayId): boolean {
     return this.open_().includes(id);
   }
@@ -25,5 +32,20 @@ export class OverlayStack {
 
   close(id: OverlayId): void {
     this.open_.update((ids) => ids.filter((open) => open !== id));
+  }
+
+  /** Closes the top overlay. Returns false when none is open, so the caller can do something else. */
+  closeTop(): boolean {
+    const top = this.top();
+    if (top) {
+      this.close(top);
+    }
+    return top !== null;
+  }
+
+  private onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.closeTop()) {
+      event.preventDefault();
+    }
   }
 }

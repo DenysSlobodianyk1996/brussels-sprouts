@@ -103,6 +103,20 @@ export class AppDriver {
     await this.settle();
   }
 
+  /** Presses a key on the focused element (or the page), e.g. `Escape` or `Tab`. */
+  async press(key: string, modifiers: { shift?: boolean } = {}): Promise<void> {
+    const target = document.activeElement ?? document.body;
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key,
+        shiftKey: !!modifiers.shift,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await this.settle();
+  }
+
   async settle(): Promise<void> {
     await this.fixture.whenStable();
   }
