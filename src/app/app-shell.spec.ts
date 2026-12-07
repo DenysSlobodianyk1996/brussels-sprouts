@@ -29,4 +29,14 @@ describe('App shell', () => {
     expect(app.hasRole('img', 'Game board')).toBe(true);
     expect(app.hasControl('Play')).toBe(false);
   });
+
+  it.each(['/nowhere', '/game/extra', '/new/1'])(
+    'sends the unknown path %s to Welcome',
+    async (url) => {
+      const app = await AppDriver.boot({ url });
+
+      expect(app.path).toBe('/');
+      expect(app.hasControl('Start')).toBe(true);
+    },
+  );
 });

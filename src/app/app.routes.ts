@@ -8,4 +8,5 @@ export const routes: Routes = [
   { path: '', component: WelcomePage },
   { path: 'new', component: NewGamePage },
   { path: 'game', component: GamePage },
+  { path: '**', redirectTo: '' },
 ];
