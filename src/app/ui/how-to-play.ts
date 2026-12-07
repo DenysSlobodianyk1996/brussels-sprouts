@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { GameId } from '../games';
+import { Game } from '../settings/new-game-settings';
 
 const STEPS = [1, 2, 3, 4, 5] as const;
 
@@ -182,7 +182,7 @@ function prefersReducedMotion(): boolean {
 })
 export class HowToPlay {
   /** Which Game's rules to show. */
-  readonly game = input.required<GameId>();
+  readonly game = input.required<Game>();
 
   protected readonly steps = STEPS;
   protected readonly current = signal(1);

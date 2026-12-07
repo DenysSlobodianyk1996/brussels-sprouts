@@ -33,6 +33,15 @@ describe('Full rules', () => {
     expect(app.pageText).not.toContain('Start with n dots');
   });
 
+  it('/rules opens on the Game selected for New game', async () => {
+    const app = await AppDriver.boot({ url: '/new' });
+    await app.choose('Game', 'Brussels Sprouts');
+
+    const rules = await app.visit('/rules');
+
+    expect(rules.isSelected('Brussels Sprouts')).toBe(true);
+  });
+
   it('an unknown Game in the address falls back to Sprouts', async () => {
     const app = await AppDriver.boot({ url: '/rules?game=chess' });
 

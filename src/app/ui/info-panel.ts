@@ -2,7 +2,7 @@ import { Component, Injectable, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { DEFAULT_GAME, GameId } from '../games';
+import { Game } from '../settings/new-game-settings';
 import { GameTabs } from './game-tabs';
 import { HowToPlay } from './how-to-play';
 import { Overlay, OverlayStack } from './overlay-stack';
@@ -13,10 +13,10 @@ export class InfoPanelState {
   private readonly overlays = inject(OverlayStack);
 
   /** The tab the panel shows. */
-  readonly game = signal<GameId>(DEFAULT_GAME);
+  readonly game = signal<Game>('sprouts');
 
   /** For the info button: opens the panel on `game`'s tab, or closes it when already open. */
-  toggle(game: GameId, opener: HTMLElement): void {
+  toggle(game: Game, opener: HTMLElement): void {
     if (!this.overlays.isOpen('info')) {
       this.game.set(game);
     }
@@ -44,7 +44,7 @@ export class InfoPanelState {
 })
 export class InfoButton {
   /** The Game the player is looking at: the panel opens on its tab. */
-  readonly game = input.required<GameId>();
+  readonly game = input.required<Game>();
 
   protected readonly overlays = inject(OverlayStack);
   protected readonly panel = inject(InfoPanelState);

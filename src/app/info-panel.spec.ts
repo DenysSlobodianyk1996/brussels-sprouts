@@ -27,12 +27,15 @@ describe('Info panel', () => {
   });
 
   it('opens from the Game screen too, on the Game being played', async () => {
-    const app = await AppDriver.boot({ url: '/game' });
+    const app = await AppDriver.boot({ url: '/new' });
+    await app.choose('Game', 'Brussels Sprouts');
+    await app.tap('Play');
 
     await app.tap('How to play');
 
     expect(app.hasRole('dialog', 'How to play')).toBe(true);
-    expect(app.isSelected('Sprouts')).toBe(true);
+    expect(app.isSelected('Brussels Sprouts')).toBe(true);
+    expect(app.controlsIn('dialog', 'How to play')).toContain('Each cross has four free arms.');
     expect(app.hasRole('img', 'Game board')).toBe(true);
   });
 

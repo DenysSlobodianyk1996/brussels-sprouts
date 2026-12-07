@@ -5,11 +5,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
-import { GameId, toGame } from '../../games';
+import { GAMES, Game, NewGameSettings } from '../../settings/new-game-settings';
 import { GameTabs } from '../../ui/game-tabs';
 
 /** Sections of each Game's full rules, in order (docs/brussels-sprouts/rules.md). */
-const SECTIONS: Record<GameId, readonly string[]> = {
+const SECTIONS: Record<Game, readonly string[]> = {
   sprouts: ['setup', 'move', 'mark', 'end', 'length'],
   brussels: ['setup', 'move', 'mark', 'end', 'trick'],
 };
@@ -21,7 +21,7 @@ const TRICK_TABLE = [1, 2, 3, 4, 5].map((n) => ({
   winner: n % 2 === 1 ? 'first' : 'second',
 }));
 
-/** The full rules of one Game, chosen with tabs (`/rules?game=brussels`). */
+/** The full rules of one Game, chosen with tabs (`/rules?game=brussels`); the selected Game by default. */
 @Component({
   selector: 'app-rules-page',
   imports: [GameTabs, TranslatePipe],
@@ -99,10 +99,17 @@ export class RulesPage {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
 
-  protected readonly game = toSignal(
-    inject(ActivatedRoute).queryParamMap.pipe(map((params) => toGame(params.get('game')))),
+  private readonly selected = inject(NewGameSettings).game;
+  private readonly fromAddress = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('game'))),
     { requireSync: true },
   );
+
+  /** The Game named in the address (`?game=`), else the one selected for New game. */
+  protected readonly game = computed(() => {
+    const game = this.fromAddress();
+    return GAMES.find((each) => each === game) ?? this.selected();
+  });
   protected readonly sections = computed(() => SECTIONS[this.game()]);
   protected readonly trickTable = TRICK_TABLE;
 
@@ -111,7 +118,7 @@ export class RulesPage {
     this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation()
   )?.previousNavigation;
 
-  protected choose(game: GameId): void {
+  protected choose(game: Game): void {
     void this.router.navigate([], { queryParams: { game }, replaceUrl: true });
   }
 
