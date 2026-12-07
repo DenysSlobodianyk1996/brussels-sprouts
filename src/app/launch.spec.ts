@@ -148,7 +148,7 @@ describe('Launch', () => {
       seedGameInProgress({
         game: 'brussels',
         player1: { name: '', chalk: 'sky' },
-        player2: { computer: 'strong' },
+        player2: { computer: null },
         starting: 2,
         moves: 0,
         board: null,
@@ -179,6 +179,20 @@ describe('Launch', () => {
       ['a player without a chalk', JSON.stringify({ ...OLENA_VS_TARAS, player1: { name: 'A' } })],
       ['negative moves', JSON.stringify({ ...OLENA_VS_TARAS, moves: -1 })],
       ['fractional starting marks', JSON.stringify({ ...OLENA_VS_TARAS, starting: 2.5 })],
+      ['too few starting dots', JSON.stringify({ ...OLENA_VS_TARAS, starting: 1 })],
+      ['too many starting dots', JSON.stringify({ ...OLENA_VS_TARAS, starting: 7 })],
+      [
+        'too many starting crosses',
+        JSON.stringify({ ...OLENA_VS_TARAS, game: 'brussels', starting: 6 }),
+      ],
+      [
+        'a Sprouts Computer without a Difficulty',
+        JSON.stringify({ ...OLENA_VS_TARAS, player2: { computer: null } }),
+      ],
+      [
+        'a Brussels Sprouts Computer with a Difficulty',
+        JSON.stringify({ ...OLENA_VS_TARAS, game: 'brussels', player2: { computer: 'strong' } }),
+      ],
     ])('%s', async (_, raw) => {
       seedRawGameInProgress(raw);
 

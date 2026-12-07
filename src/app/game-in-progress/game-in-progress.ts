@@ -7,6 +7,7 @@ import {
   Difficulty,
   GAMES,
   Game,
+  STARTING_LIMITS,
 } from '../settings/new-game-settings';
 
 /** localStorage key of the saved game in progress. */
@@ -18,7 +19,10 @@ export interface PlayingPerson {
   chalk: Chalk;
 }
 
-/** Player 2 when the Opponent is the Computer; Brussels Sprouts has no Difficulty (null). */
+/**
+ * Player 2 when the Opponent is the Computer: a Difficulty in Sprouts, null in Brussels Sprouts
+ * (which has none). A record breaking this pairing is unreadable and counts as none.
+ */
 export interface PlayingComputer {
   computer: Difficulty | null;
 }
@@ -31,7 +35,7 @@ export interface GameInProgressRecord {
   game: Game;
   player1: PlayingPerson;
   player2: PlayingPerson | PlayingComputer;
-  /** Starting dots (Sprouts) or starting crosses (Brussels Sprouts). */
+  /** Starting dots (Sprouts) or starting crosses (Brussels Sprouts), within STARTING_LIMITS[game]. */
   starting: number;
   /** Moves played so far. */
   moves: number;
@@ -70,11 +74,16 @@ function isRecord(value: unknown): value is GameInProgressRecord {
   if (!isObject(value)) {
     return false;
   }
+  const game = value['game'] as Game;
+  if (!GAMES.includes(game)) {
+    return false;
+  }
+  const { min, max } = STARTING_LIMITS[game];
   return (
-    GAMES.includes(value['game'] as Game) &&
     isPerson(value['player1']) &&
-    (isPerson(value['player2']) || isComputer(value['player2'])) &&
-    isCount(value['starting'], 1) &&
+    (isPerson(value['player2']) || isComputer(value['player2'], game)) &&
+    isCount(value['starting'], min) &&
+    (value['starting'] as number) <= max &&
     isCount(value['moves'], 0)
   );
 }
@@ -85,12 +94,13 @@ function isPerson(value: unknown): value is PlayingPerson {
   );
 }
 
-function isComputer(value: unknown): value is PlayingComputer {
-  return (
-    isObject(value) &&
-    'computer' in value &&
-    (value['computer'] === null || DIFFICULTIES.includes(value['computer'] as Difficulty))
-  );
+/** The Computer has a Difficulty in Sprouts and none (null) in Brussels Sprouts. */
+function isComputer(value: unknown, game: Game): value is PlayingComputer {
+  if (!isObject(value) || !('computer' in value)) {
+    return false;
+  }
+  const difficulty = value['computer'];
+  return game === 'sprouts' ? DIFFICULTIES.includes(difficulty as Difficulty) : difficulty === null;
 }
 
 function isCount(value: unknown, min: number): boolean {
