@@ -36,4 +36,16 @@ describe('Language', () => {
     expect(app.heading).toBe('Нова гра');
     expect(app.hasControl('Грати')).toBe(true);
   });
+
+  it('remembers the chosen language after a reload', async () => {
+    const first = await AppDriver.boot();
+    await first.tap('Language');
+    await first.tap('Français');
+
+    const app = await first.reload();
+
+    expect(app.hasControl('Commencer')).toBe(true);
+    await app.tap('Langue');
+    expect(app.isChecked('Français')).toBe(true);
+  });
 });

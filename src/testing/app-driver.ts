@@ -32,6 +32,17 @@ export class AppDriver {
     return driver;
   }
 
+  /**
+   * Closes the app and opens it again at the same path, as a browser reload does: everything in
+   * memory is gone, localStorage stays. Pass the same `providers` the first boot had, if any.
+   */
+  async reload(options: Omit<BootOptions, 'url'> = {}): Promise<AppDriver> {
+    const url = this.path;
+    this.fixture.destroy();
+    TestBed.resetTestingModule();
+    return AppDriver.boot({ ...options, url });
+  }
+
   /** The current path, e.g. `/new`. */
   get path(): string {
     return TestBed.inject(Location).path() || '/';

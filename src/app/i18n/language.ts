@@ -1,9 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
-import { DEFAULT_LANGUAGE, Language } from './translations';
+import { DEFAULT_LANGUAGE, LANGUAGES, Language } from './translations';
 
-/** The language the app speaks. Switching applies to every string on screen at once. */
+const STORAGE_KEY = 'language';
+
+/**
+ * The language the app speaks. Switching applies to every string on screen at once and is
+ * remembered across visits.
+ */
 @Injectable({ providedIn: 'root' })
 export class AppLanguage {
   private readonly translate = inject(TranslateService);
@@ -11,7 +16,29 @@ export class AppLanguage {
   /** The current language. */
   readonly current = () => (this.translate.currentLang() as Language | null) ?? DEFAULT_LANGUAGE;
 
+  /** Opens the app in the remembered language. Runs once at startup. */
+  start(): void {
+    this.translate.use(remembered() ?? DEFAULT_LANGUAGE);
+  }
+
   choose(language: Language): void {
     this.translate.use(language);
+    try {
+      localStorage.setItem(STORAGE_KEY, language);
+    } catch {
+      // Storage unavailable (private mode, quota): the choice lasts for this visit only.
+    }
   }
+}
+
+function remembered(): Language | null {
+  try {
+    return supported(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+function supported(code: string | null): Language | null {
+  return LANGUAGES.find((language) => language.code === code)?.code ?? null;
 }
