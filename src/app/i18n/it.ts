@@ -59,6 +59,8 @@ export const it: Translations = {
     board: 'Plancia di gioco',
     turn: '{{name}}, tocca a te',
     yourTurn: 'Tocca a te',
+    players: 'Giocatori',
+    rail: 'Giocatori e come si gioca',
   },
   info: {
     close: 'Chiudi',

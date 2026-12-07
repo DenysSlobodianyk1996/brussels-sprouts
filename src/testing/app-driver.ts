@@ -5,12 +5,20 @@ import { Router } from '@angular/router';
 
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
+import { FakeScreen } from './fake-screen';
 
 export interface BootOptions {
   /** The path the player opens, e.g. `/` or `/game`. */
   url?: string;
   /** Extra providers that override the real ones (e.g. a fake platform adapter). */
   providers?: Provider[];
+  /** The screen size, in CSS pixels; media queries answer for it. Omit for a jsdom page with no media queries. */
+  viewport?: Viewport;
+}
+
+export interface Viewport {
+  width: number;
+  height: number;
 }
 
 /**
@@ -22,6 +30,9 @@ export class AppDriver {
   private constructor(private readonly fixture: ComponentFixture<App>) {}
 
   static async boot(options: BootOptions = {}): Promise<AppDriver> {
+    if (options.viewport) {
+      FakeScreen.install(options.viewport);
+    }
     TestBed.configureTestingModule({
       providers: [...appConfig.providers, ...(options.providers ?? [])],
     });
@@ -48,6 +59,12 @@ export class AppDriver {
     this.fixture.destroy();
     TestBed.resetTestingModule();
     return AppDriver.boot({ ...options, url });
+  }
+
+  /** The screen changes size, as when a tablet turns or a window is resized. Needs a `viewport` at boot. */
+  async resize(viewport: Viewport): Promise<void> {
+    FakeScreen.resize(viewport);
+    await this.settle();
   }
 
   /** The current path, e.g. `/new`. */
@@ -219,6 +236,17 @@ export class AppDriver {
     }
     const dot = pill.querySelector<HTMLElement>('[data-chalk]');
     return { text: this.text(pill), colour: dot?.dataset['chalk'] ?? '' };
+  }
+
+  /** The players listed beside the board, in order: name and chalk (`dim` for the Computer). */
+  get players(): { name: string; colour: string }[] {
+    const list = [...this.root.querySelectorAll('[role="list"], ul')].find(
+      (el) => this.accessibleName(el) === 'Players',
+    );
+    return [...(list?.querySelectorAll<HTMLElement>('[data-chalk]') ?? [])].map((el) => ({
+      name: this.text(el),
+      colour: el.dataset['chalk'] ?? '',
+    }));
   }
 
   /** Taps the button or link with this accessible name and waits for the app to settle. */
