@@ -81,6 +81,17 @@ describe('Launch', () => {
       expect(app.heading).toBe('New game');
     });
 
+    it('is given up when a new game is played instead', async () => {
+      seedGameInProgress();
+      let app = await AppDriver.boot();
+      await app.tap('New game');
+      await app.tap('Play');
+
+      app = await app.reload({ url: '/' });
+
+      expect(app.hasControl('Resume')).toBe(false);
+    });
+
     it('names a nameless player against the Computer "You"', async () => {
       seedGameInProgress({
         game: 'brussels',
