@@ -18,8 +18,12 @@ import { LanguageButton } from '../../ui/language-button';
   selector: 'app-welcome-page',
   imports: [ChalkBoard, HowToPlay, InfoButton, LanguageButton, RouterLink, TranslatePipe],
   template: `
-    <main class="safe-area relative mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 pt-6 pb-4">
-      <div class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] right-3 flex gap-2">
+    <main
+      class="safe-area relative mx-auto flex min-h-dvh max-w-md flex-col gap-3 pt-[max(var(--space-6),env(safe-area-inset-top))]"
+    >
+      <div
+        class="absolute top-[max(var(--space-3),env(safe-area-inset-top))] right-[max(var(--space-3),env(safe-area-inset-right))] flex gap-2"
+      >
         <app-language-button />
         <app-info-button [game]="infoGame()" />
       </div>

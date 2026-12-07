@@ -11,7 +11,7 @@ import { HistoryList } from '../../ui/history-list';
   selector: 'app-history-page',
   imports: [HistoryList, TranslatePipe],
   template: `
-    <main class="safe-area mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 pt-4 pb-4">
+    <main class="safe-area mx-auto flex min-h-dvh max-w-md flex-col gap-3">
       <div class="flex items-center gap-2">
         <button
           type="button"
