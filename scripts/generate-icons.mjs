@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Draws the app icons (a chalk Cross with a lime and a pink dot on the dark
-// ground, Chalk Garden colours) as PNGs into public/icons/.
+// ground, Chalk Garden colours) as PNGs into public/icons/ and the Android
+// launcher icons into android/app/src/main/res/mipmap-*/.
 // Run by hand after changing the drawing: `node scripts/generate-icons.mjs`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
@@ -17,7 +18,22 @@ writeFileSync(`${out}/icon-192.png`, draw(192, { scale: 1, rounded: true }));
 writeFileSync(`${out}/icon-512.png`, draw(512, { scale: 1, rounded: true }));
 // Maskable: full-bleed ground, drawing kept inside the central 80% safe zone.
 writeFileSync(`${out}/icon-maskable-512.png`, draw(512, { scale: 0.72, rounded: false }));
-console.log(`Icons written to ${out}/`);
+// Android launcher icons. Legacy (pre-8.0) icons are the rounded board; the adaptive icon is a
+// transparent foreground (drawing inside the central 66 of 108 dp) on the ground colour
+// (res/values/ic_launcher_background.xml).
+const densities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
+for (const [density, factor] of Object.entries(densities)) {
+  const res = `android/app/src/main/res/mipmap-${density}`;
+  mkdirSync(res, { recursive: true });
+  const legacy = draw(48 * factor, { scale: 1, rounded: true });
+  writeFileSync(`${res}/ic_launcher.png`, legacy);
+  writeFileSync(`${res}/ic_launcher_round.png`, legacy);
+  writeFileSync(
+    `${res}/ic_launcher_foreground.png`,
+    draw(108 * factor, { scale: 0.8, rounded: false, transparent: true }),
+  );
+}
+console.log(`Icons written to ${out}/ and android/app/src/main/res/`);
 
 /** Shapes in a unit square centred on 0,0 (from -0.5 to 0.5), painted back to front. */
 function shapes(scale) {
@@ -32,7 +48,7 @@ function shapes(scale) {
   ];
 }
 
-function draw(size, { scale, rounded }) {
+function draw(size, { scale, rounded, transparent = false }) {
   const samples = 4;
   const layers = shapes(scale);
   const raw = Buffer.alloc(size * (size * 4 + 1));
@@ -44,7 +60,7 @@ function draw(size, { scale, rounded }) {
         for (let sx = 0; sx < samples; sx++) {
           const x = (px + (sx + 0.5) / samples) / size - 0.5;
           const y = (py + (sy + 0.5) / samples) / size - 0.5;
-          const [r, g, b, a] = sample(x, y, layers, rounded);
+          const [r, g, b, a] = sample(x, y, layers, rounded, transparent);
           sum[0] += r * a;
           sum[1] += g * a;
           sum[2] += b * a;
@@ -62,11 +78,11 @@ function draw(size, { scale, rounded }) {
   return png(size, raw);
 }
 
-function sample(x, y, layers, rounded) {
+function sample(x, y, layers, rounded, transparent) {
   if (rounded && roundedSquare(x, y, 0.5, 0.11) > 0) return [0, 0, 0, 0];
-  let color = rounded ? board : ground;
+  let color = transparent ? null : rounded ? board : ground;
   for (const layer of layers) if (layer.dist(x, y) <= 0) color = layer.color;
-  return [...color, 1];
+  return color ? [...color, 1] : [0, 0, 0, 0];
 }
 
 function segment(x, y, ax, ay, bx, by) {

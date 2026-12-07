@@ -14,7 +14,9 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
     "check:offline": "node scripts/check-offline.mjs",
-    "check:pages": "node scripts/check-offline.mjs --pages"
+    "check:pages": "node scripts/check-offline.mjs --pages",
+    "android:sync": "npm run build && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug"
   },
   "private": true,
   "packageManager": "npm@11.16.0",

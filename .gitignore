@@ -17,3 +17,10 @@ __pycache__/
 /coverage
 __screenshots__/
 .vitest/
+
+# Android: machine-specific and generated files (android/.gitignore has the rest)
+android/.idea/
+android/local.properties
+android/.gradle/
+android/**/build/
+android/.kotlin/

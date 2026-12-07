@@ -2,6 +2,8 @@ name: Deploy to GitHub Pages
 
 # Deploys the web app when app code lands on main. Docs-only changes
 # (docs/, *.md, CLAUDE.md, GLOSSARY.md, ...) never match these paths, so they never deploy.
+# Android-only changes (android/, capacitor.config.ts, android.yml) do not change the web app
+# either, so they are left out on purpose.
 on:
   push:
     branches: [main]
