@@ -27,6 +27,23 @@ describe('Android back button', () => {
     expect(android.exited).toBe(false);
   });
 
+  it("in the game menu's language list returns to the menu items first", async () => {
+    const app = await boot('/game');
+    await app.tap('Menu');
+    await app.tapIn('menu', 'Menu', 'Language');
+
+    await app.pressBack();
+
+    expect(app.hasRole('menu', 'Menu')).toBe(true);
+    expect(app.hasRole('menu', 'Language')).toBe(false);
+
+    await app.pressBack();
+
+    expect(app.hasRole('menu', 'Menu')).toBe(false);
+    expect(app.hasRole('alertdialog', 'Leave this game?')).toBe(false);
+    expect(app.path).toBe('/game');
+  });
+
   it('on the Game screen asks to leave instead of quitting the game', async () => {
     seedGameInProgress();
     const app = await boot('/game');

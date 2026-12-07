@@ -84,6 +84,7 @@ export const en = {
     language: 'Language',
     howToPlay: 'How to play',
     leave: 'Leave game',
+    back: 'Back to the menu',
   },
   leave: {
     title: 'Leave this game?',

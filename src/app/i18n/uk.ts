@@ -86,6 +86,7 @@ export const uk: Translations = {
     language: 'Мова',
     howToPlay: 'Як грати',
     leave: 'Вийти з гри',
+    back: 'Назад до меню',
   },
   leave: {
     title: 'Вийти з цієї гри?',

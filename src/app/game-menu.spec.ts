@@ -28,22 +28,81 @@ describe('Game menu', () => {
     expect(app.hasRole('menu', 'Menu')).toBe(false);
   });
 
-  it('Language opens the language menu in place of the game menu, and a choice applies at once', async () => {
-    const app = await AppDriver.boot({ url: '/game' });
-    await app.tap('Menu');
+  describe('Language', () => {
+    it('shows the six languages inside the menu sheet, and a choice applies at once and closes it', async () => {
+      const app = await AppDriver.boot({ url: '/game' });
+      await app.tap('Menu');
 
-    await app.tapIn('menu', 'Menu', 'Language');
+      await app.tapIn('menu', 'Menu', 'Language');
 
-    expect(app.hasRole('menu', 'Menu')).toBe(false);
-    expect(app.hasRole('menu', 'Language')).toBe(true);
-    expect(app.focused).toBe('English');
+      expect(app.hasRole('menu', 'Menu')).toBe(false);
+      expect(app.controlsIn('menu', 'Language')).toEqual([
+        'Back to the menu',
+        'English',
+        'Українська',
+        'Deutsch',
+        'Français',
+        'Italiano',
+        'Español',
+      ]);
+      expect(app.isChecked('English')).toBe(true);
+      expect(app.focused).toBe('English');
 
-    await app.tap('Deutsch');
+      await app.tap('Deutsch');
 
-    expect(app.hasRole('menu', 'Language')).toBe(false);
-    expect(app.path).toBe('/game');
-    expect(app.hasControl('Menü')).toBe(true);
-    expect(app.focused).toBe('Menü');
+      expect(app.hasRole('menu', 'Sprache')).toBe(false);
+      expect(app.hasRole('menu', 'Menü')).toBe(false);
+      expect(app.path).toBe('/game');
+      expect(app.documentLanguage).toBe('de');
+      expect(app.focused).toBe('Menü');
+    });
+
+    it.each([
+      ['the back row', (app: AppDriver) => app.tap('Back to the menu')],
+      ['Escape', (app: AppDriver) => app.press('Escape')],
+    ])('%s returns to the menu items', async (_, back) => {
+      const app = await AppDriver.boot({ url: '/game' });
+      await app.tap('Menu');
+      await app.tapIn('menu', 'Menu', 'Language');
+
+      await back(app);
+
+      expect(app.controlsIn('menu', 'Menu')).toEqual([
+        'New game',
+        'Language',
+        'How to play',
+        'Leave game',
+      ]);
+      expect(app.focused).toBe('Language');
+
+      await app.press('Escape');
+
+      expect(app.hasRole('menu', 'Menu')).toBe(false);
+      expect(app.focused).toBe('Menu');
+    });
+
+    it('an outside tap closes the whole sheet and keeps the language', async () => {
+      const app = await AppDriver.boot({ url: '/game' });
+      await app.tap('Menu');
+      await app.tapIn('menu', 'Menu', 'Language');
+
+      await app.tapOutside();
+
+      expect(app.hasRole('menu', 'Language')).toBe(false);
+      expect(app.hasRole('menu', 'Menu')).toBe(false);
+      expect(app.documentLanguage).toBe('en');
+    });
+
+    it('opens on the menu items again next time', async () => {
+      const app = await AppDriver.boot({ url: '/game' });
+      await app.tap('Menu');
+      await app.tapIn('menu', 'Menu', 'Language');
+      await app.tapOutside();
+
+      await app.tap('Menu');
+
+      expect(app.hasRole('menu', 'Menu')).toBe(true);
+    });
   });
 
   it('How to play opens the info panel on the Game being played', async () => {

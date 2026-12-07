@@ -86,6 +86,7 @@ export const es: Translations = {
     language: 'Idioma',
     howToPlay: 'Cómo se juega',
     leave: 'Salir de la partida',
+    back: 'Volver al menú',
   },
   leave: {
     title: '¿Salir de esta partida?',

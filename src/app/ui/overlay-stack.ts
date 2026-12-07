@@ -36,6 +36,7 @@ interface OpenOverlay {
 export class OverlayStack {
   private readonly open_ = signal<readonly OpenOverlay[]>([]);
   private readonly elements = new Map<OverlayId, HTMLElement>();
+  private readonly backSteps = new Map<OverlayId, () => boolean>();
 
   readonly top = computed(() => this.open_().at(-1)?.id ?? null);
 
@@ -53,6 +54,25 @@ export class OverlayStack {
 
   isOpen(id: OverlayId): boolean {
     return this.open_().some((open) => open.id === id);
+  }
+
+  /** The control that opened an overlay, e.g. to place a dropdown next to it. */
+  openerOf(id: OverlayId): HTMLElement | null {
+    return this.open_().find((open) => open.id === id)?.opener ?? null;
+  }
+
+  /**
+   * Lets an overlay with inner levels (the game menu's language list) handle Escape and Android
+   * back itself: `step` returns true when it went back a level, false to let the overlay close.
+   * Returns the unregister function.
+   */
+  onBack(id: OverlayId, step: () => boolean): () => void {
+    this.backSteps.set(id, step);
+    return () => {
+      if (this.backSteps.get(id) === step) {
+        this.backSteps.delete(id);
+      }
+    };
   }
 
   /** Opens an overlay on top. `opener` is the control that asked for it. */
@@ -94,10 +114,13 @@ export class OverlayStack {
     ]);
   }
 
-  /** Closes the top overlay. Returns false when none is open, so the caller can do something else. */
+  /**
+   * Goes back one step: the top overlay's inner level (see `onBack`), else closes the top overlay.
+   * Returns false when none is open, so the caller can do something else.
+   */
   closeTop(): boolean {
     const top = this.top();
-    if (top) {
+    if (top && !this.backSteps.get(top)?.()) {
       this.close(top);
     }
     return top !== null;
