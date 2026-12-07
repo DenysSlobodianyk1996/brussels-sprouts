@@ -222,4 +222,35 @@ describe('New game sheet', () => {
       }
     });
   });
+
+  describe('Play', () => {
+    it('opens the Game screen with the turn pill in the first player’s name and colour', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+      await app.choose('Opponent', 'Friend');
+      await app.type('Player 1', 'Olena');
+      await app.choose('Player 1 colour', 'Lilac');
+
+      await app.tap('Play');
+
+      expect(app.path).toBe('/game');
+      expect(app.turn).toEqual({ text: 'Olena, your move', colour: 'lilac' });
+    });
+
+    it('addresses you when you left your name empty against the Computer', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+
+      await app.tap('Play');
+
+      expect(app.turn).toEqual({ text: 'Your move', colour: 'lime' });
+    });
+
+    it('names Player 1 when two friends left the names empty', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+      await app.choose('Opponent', 'Friend');
+
+      await app.tap('Play');
+
+      expect(app.turn).toEqual({ text: 'Player 1, your move', colour: 'lime' });
+    });
+  });
 });
