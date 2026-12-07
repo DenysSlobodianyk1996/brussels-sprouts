@@ -67,6 +67,37 @@ describe('Android back button', () => {
     expect(android.exited).toBe(true);
   });
 
+  it.each([
+    ['the New game sheet', '/new', '/'],
+    ['the History page', '/history', '/new'],
+    ['the rules page', '/rules?game=brussels', '/'],
+  ])(
+    'on %s opened with no page before it, leads where its Back button does',
+    async (_, url, to) => {
+      const app = await boot(url);
+
+      await app.pressBack();
+
+      expect(app.path).toBe(to);
+      expect(android.exited).toBe(false);
+    },
+  );
+
+  it('after the returning player opens straight onto the sheet, back leads to Welcome, then closes the app', async () => {
+    localStorage.setItem('returningPlayer', 'true');
+    const app = await boot('/');
+    expect(app.path).toBe('/new');
+
+    await app.pressBack();
+
+    expect(app.path).toBe('/');
+    expect(android.exited).toBe(false);
+
+    await app.pressBack();
+
+    expect(android.exited).toBe(true);
+  });
+
   it('on Welcome closes the app', async () => {
     const app = await boot('/');
 
