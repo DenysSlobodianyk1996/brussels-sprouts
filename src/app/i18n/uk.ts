@@ -54,6 +54,8 @@ export const uk: Translations = {
     board: 'Ігрове поле',
     turn: '{{name}}, ваш хід',
     yourTurn: 'Ваш хід',
+    players: 'Гравці',
+    rail: 'Гравці та як грати',
   },
   info: {
     close: 'Закрити',

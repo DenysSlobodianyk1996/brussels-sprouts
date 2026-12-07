@@ -54,6 +54,8 @@ export const de: Translations = {
     board: 'Spielbrett',
     turn: '{{name}}, du bist dran',
     yourTurn: 'Du bist dran',
+    players: 'Spieler',
+    rail: 'Spieler und Spielanleitung',
   },
   info: {
     close: 'Schließen',

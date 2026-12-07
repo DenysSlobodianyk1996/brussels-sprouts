@@ -52,6 +52,8 @@ export const en = {
     board: 'Game board',
     turn: '{{name}}, your move',
     yourTurn: 'Your move',
+    players: 'Players',
+    rail: 'Players and How to play',
   },
   info: {
     close: 'Close',
