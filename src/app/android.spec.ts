@@ -44,6 +44,29 @@ describe('Android back button', () => {
     expect(android.exited).toBe(false);
   });
 
+  it('with no overlay open closes the New game sheet and goes back one page at a time', async () => {
+    const app = await boot('/');
+    await app.tap('Start');
+    await app.tap('Recent games');
+    await app.tap('All games (0)');
+    expect(app.heading).toBe('History');
+
+    await app.pressBack();
+
+    expect(app.path).toBe('/new');
+    expect(app.heading).toBe('New game');
+
+    await app.pressBack();
+
+    expect(app.path).toBe('/');
+    expect(app.heading).toBe('Sprouts & Brussels Sprouts');
+    expect(android.exited).toBe(false);
+
+    await app.pressBack();
+
+    expect(android.exited).toBe(true);
+  });
+
   it('on Welcome closes the app', async () => {
     const app = await boot('/');
 

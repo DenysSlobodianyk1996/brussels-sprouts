@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -12,6 +13,7 @@ export class HardwareBack {
   private readonly overlays = inject(OverlayStack);
   private readonly leaveGame = inject(LeaveGame);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Starts listening; called once at app start. */
@@ -29,6 +31,8 @@ export class HardwareBack {
       this.leaveGame.ask();
     } else if (page === '/') {
       this.platform.exitApp();
+    } else {
+      this.location.back();
     }
   }
 }
