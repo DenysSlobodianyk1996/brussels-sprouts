@@ -24,15 +24,11 @@ export class HardwareBack {
     if (this.overlays.closeTop()) {
       return;
     }
-    if (this.page() === '/game') {
+    const page = this.router.url.split(/[?#]/)[0];
+    if (page === '/game') {
       this.leaveGame.ask();
+    } else if (page === '/') {
+      this.platform.exitApp();
     }
-  }
-
-  /** The open page's path, without query or fragment. */
-  private page(): string {
-    return this.router.parseUrl(this.router.url).root.children['primary']
-      ? '/' + this.router.parseUrl(this.router.url).root.children['primary'].segments.join('/')
-      : '/';
   }
 }

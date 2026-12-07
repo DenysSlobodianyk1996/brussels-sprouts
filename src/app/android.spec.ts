@@ -43,4 +43,12 @@ describe('Android back button', () => {
     expect(app.hasRole('img', 'Game board')).toBe(true);
     expect(android.exited).toBe(false);
   });
+
+  it('on Welcome closes the app', async () => {
+    const app = await boot('/');
+
+    await app.pressBack();
+
+    expect(android.exited).toBe(true);
+  });
 });
