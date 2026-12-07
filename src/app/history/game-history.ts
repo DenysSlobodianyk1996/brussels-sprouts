@@ -24,10 +24,13 @@ export const HISTORY_KEY = 'history';
  * One side of a finished game. Player 1 is always a person; player 2 is a person (a Friend) or the
  * Computer, which has a Difficulty in Sprouts and none in Brussels Sprouts.
  * `name` is what the player typed, '' when they left it empty (shown as "You" or "Player n").
+ *
+ * A Brussels Sprouts Computer's `difficulty` is `null` (as in the game in progress record, whose
+ * `player2.computer` is null there) or left out; both read the same. A Sprouts Computer must have one.
  */
 export type HistoryPlayer =
   | { readonly kind: 'person'; readonly name: string; readonly chalk: Chalk }
-  | { readonly kind: 'computer'; readonly difficulty?: Difficulty };
+  | { readonly kind: 'computer'; readonly difficulty?: Difficulty | null };
 
 /**
  * One finished game, as the Game feature writes it into History. Only finished games are written;
@@ -129,7 +132,7 @@ function isComputer(value: unknown, game: Game): boolean {
     player['kind'] === 'computer' &&
     (game === 'sprouts'
       ? DIFFICULTIES.includes(difficulty as Difficulty)
-      : difficulty === undefined)
+      : difficulty === undefined || difficulty === null)
   );
 }
 

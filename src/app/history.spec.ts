@@ -1,6 +1,6 @@
 import { AppDriver } from '../testing/app-driver';
 import { finishedGame, friendsGame, seedHistory } from '../testing/history-fixtures';
-import { HistoryEntry } from './history/game-history';
+import { HistoryEntry, HistoryPlayer } from './history/game-history';
 
 describe('History', () => {
   beforeEach(() => localStorage.clear());
@@ -96,6 +96,26 @@ describe('History', () => {
       expect(vsFriend).toMatch(/^Player 1 vs Player 2, Player 2 won, Brussels Sprouts · /);
     });
   });
+
+  it.each<[string, HistoryPlayer]>([
+    ['null', { kind: 'computer', difficulty: null }],
+    ['left out', { kind: 'computer' }],
+  ])(
+    'keeps a Brussels Sprouts game against the Computer whose Difficulty is %s',
+    async (_, computer) => {
+      seedHistory([
+        finishedGame({
+          game: 'brussels',
+          players: [{ kind: 'person', name: 'Olena', chalk: 'lime' }, computer],
+        }),
+      ]);
+      const app = await AppDriver.boot({ url: '/history' });
+
+      expect(app.itemsIn('History')).toHaveLength(1);
+      await app.openItem('History', 0);
+      expect(app.pageText).not.toContain('Computer:');
+    },
+  );
 
   describe('an opened entry', () => {
     it('shows the final board drawn from the stored form, and the details', async () => {
