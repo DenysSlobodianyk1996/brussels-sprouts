@@ -5,12 +5,20 @@ import { Router } from '@angular/router';
 
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
+import { FakeScreen } from './fake-screen';
 
 export interface BootOptions {
   /** The path the player opens, e.g. `/` or `/game`. */
   url?: string;
   /** Extra providers that override the real ones (e.g. a fake platform adapter). */
   providers?: Provider[];
+  /** The screen size, in CSS pixels; media queries answer for it. Omit for a jsdom page with no media queries. */
+  viewport?: Viewport;
+}
+
+export interface Viewport {
+  width: number;
+  height: number;
 }
 
 /**
@@ -22,6 +30,9 @@ export class AppDriver {
   private constructor(private readonly fixture: ComponentFixture<App>) {}
 
   static async boot(options: BootOptions = {}): Promise<AppDriver> {
+    if (options.viewport) {
+      FakeScreen.install(options.viewport);
+    }
     TestBed.configureTestingModule({
       providers: [...appConfig.providers, ...(options.providers ?? [])],
     });
@@ -48,6 +59,12 @@ export class AppDriver {
     this.fixture.destroy();
     TestBed.resetTestingModule();
     return AppDriver.boot({ ...options, url });
+  }
+
+  /** The screen changes size, as when a tablet turns or a window is resized. Needs a `viewport` at boot. */
+  async resize(viewport: Viewport): Promise<void> {
+    FakeScreen.resize(viewport);
+    await this.settle();
   }
 
   /** The current path, e.g. `/new`. */
@@ -99,6 +116,39 @@ export class AppDriver {
     return [...container.querySelectorAll('button, a, [role^="menuitem"]')].map((el) =>
       this.accessibleName(el),
     );
+  }
+
+  /** Text of each item in the list with this accessible name, in order; [] when there is no such list. */
+  itemsIn(list: string): string[] {
+    return this.listItems(list).map((item) => this.text(item));
+  }
+
+  /** Opens (or closes) the item at `index` in the list with this accessible name, e.g. a History entry. */
+  async openItem(list: string, index: number): Promise<void> {
+    const control = this.listItems(list)[index]?.querySelector<HTMLElement>('button, a');
+    if (!control) {
+      throw new Error(`No item ${index} to open in list "${list}" on ${this.path}`);
+    }
+    await this.tapElement(control);
+  }
+
+  /**
+   * What a drawn board image with this name shows: how many marks (dots or crosses), and the chalk of
+   * each curve in drawing order (`dim` for the Computer). Null when there is no such image.
+   */
+  drawing(name: string): { marks: number; curves: string[] } | null {
+    const image = [...this.root.querySelectorAll('[role="img"]')].find(
+      (el) => this.accessibleName(el) === name,
+    );
+    if (!image) {
+      return null;
+    }
+    return {
+      marks: image.querySelectorAll('[data-mark]').length,
+      curves: [...image.querySelectorAll<SVGElement>('[data-curve]')].map(
+        (curve) => curve.dataset['curve'] ?? '',
+      ),
+    };
   }
 
   /** Whether the control with this accessible name is marked as the current choice. */
@@ -221,6 +271,17 @@ export class AppDriver {
     return { text: this.text(pill), colour: dot?.dataset['chalk'] ?? '' };
   }
 
+  /** The players listed beside the board, in order: name and chalk (`dim` for the Computer). */
+  get players(): { name: string; colour: string }[] {
+    const list = [...this.root.querySelectorAll('[role="list"], ul')].find(
+      (el) => this.accessibleName(el) === 'Players',
+    );
+    return [...(list?.querySelectorAll<HTMLElement>('[data-chalk]') ?? [])].map((el) => ({
+      name: this.text(el),
+      colour: el.dataset['chalk'] ?? '',
+    }));
+  }
+
   /** Taps the button or link with this accessible name and waits for the app to settle. */
   async tap(name: string): Promise<void> {
     const control = this.findControl(name);
@@ -294,6 +355,13 @@ export class AppDriver {
         (el) => this.accessibleName(el) === group,
       ) ?? null
     );
+  }
+
+  private listItems(list: string): Element[] {
+    const container = [...this.root.querySelectorAll('ul, ol, [role="list"]')].find(
+      (el) => this.accessibleName(el) === list,
+    );
+    return container ? [...container.children].filter((el) => el.matches('li')) : [];
   }
 
   private options(group: string): HTMLElement[] {
