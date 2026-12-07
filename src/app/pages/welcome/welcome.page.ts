@@ -2,11 +2,12 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { HowToPlay } from '../../ui/how-to-play';
 import { LanguageButton } from '../../ui/language-button';
 
 @Component({
   selector: 'app-welcome-page',
-  imports: [LanguageButton, RouterLink, TranslatePipe],
+  imports: [HowToPlay, LanguageButton, RouterLink, TranslatePipe],
   template: `
     <main class="safe-area relative mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 pt-6 pb-4">
       <app-language-button
@@ -16,6 +17,7 @@ import { LanguageButton } from '../../ui/language-button';
         {{ 'welcome.title' | translate }}
       </h1>
       <p class="text-body text-chalk-dim">{{ 'welcome.pitch' | translate }}</p>
+      <app-how-to-play game="sprouts" />
       <a routerLink="/new" class="btn-primary mt-auto">{{ 'welcome.start' | translate }}</a>
     </main>
   `,

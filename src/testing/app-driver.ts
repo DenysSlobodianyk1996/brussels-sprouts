@@ -99,6 +99,31 @@ export class AppDriver {
     return this.findControl(name)?.getAttribute('aria-checked') === 'true';
   }
 
+  /** Whether the control with this accessible name is marked as the current one (e.g. the current step). */
+  isCurrent(name: string): boolean {
+    const current = this.findControl(name)?.getAttribute('aria-current');
+    return !!current && current !== 'false';
+  }
+
+  /** Whether the tab with this accessible name is the selected one. */
+  isSelected(name: string): boolean {
+    return this.findControl(name)?.getAttribute('aria-selected') === 'true';
+  }
+
+  /** Text of the main content: headings and paragraphs, whitespace collapsed. */
+  get pageText(): string {
+    return this.text(this.root.querySelector('main'));
+  }
+
+  /**
+   * Lets time pass without touching anything. Needs `vi.useFakeTimers({ toFake: ['setInterval',
+   * 'clearInterval'] })` in the spec (only intervals, so Angular's own timeouts stay real).
+   */
+  async wait(ms: number): Promise<void> {
+    vi.advanceTimersByTime(ms);
+    await this.settle();
+  }
+
   /** Taps the button or link with this accessible name and waits for the app to settle. */
   async tap(name: string): Promise<void> {
     const control = this.findControl(name);
