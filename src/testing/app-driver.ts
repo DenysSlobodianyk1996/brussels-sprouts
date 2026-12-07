@@ -27,7 +27,10 @@ export class AppDriver {
     });
     const fixture = TestBed.createComponent(App);
     const driver = new AppDriver(fixture);
-    await TestBed.inject(Router).navigateByUrl(options.url ?? '/');
+    const router = TestBed.inject(Router);
+    // As app bootstrap does: follow history moves (Back), so `Location.back()` changes the page.
+    router.setUpLocationChangeListener();
+    await router.navigateByUrl(options.url ?? '/');
     await driver.settle();
     return driver;
   }
@@ -115,6 +118,16 @@ export class AppDriver {
     return this.text(this.root.querySelector('main'));
   }
 
+  /** The rows of the table with this caption, each as its cells' text (header row first). */
+  table(caption: string): string[][] {
+    const table = [...this.root.querySelectorAll('table')].find(
+      (el) => this.text(el.querySelector('caption')) === caption,
+    );
+    return [...(table?.querySelectorAll('tr') ?? [])].map((row) =>
+      [...row.querySelectorAll('th, td')].map((cell) => this.text(cell)),
+    );
+  }
+
   /**
    * Lets time pass without touching anything. Needs `vi.useFakeTimers({ toFake: ['setInterval',
    * 'clearInterval'] })` in the spec (only intervals, so Angular's own timeouts stay real).
@@ -159,6 +172,9 @@ export class AppDriver {
   }
 
   async settle(): Promise<void> {
+    await this.fixture.whenStable();
+    // A history move (Back) reaches the router as a popstate on a later task, as in a browser.
+    await new Promise((resolve) => setTimeout(resolve));
     await this.fixture.whenStable();
   }
 
