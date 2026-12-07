@@ -139,12 +139,6 @@ export const uk: Translations = {
   howTo: {
     title: 'Як грати',
     steps: 'Кроки гри',
-    previous: 'Попередній крок',
-    next: 'Наступний крок',
-    play: 'Грати',
-    pause: 'Пауза',
-    playSteps: 'Відтворити кроки',
-    pauseSteps: 'Призупинити кроки',
     board: {
       step1: 'Початкова позиція',
       step2: 'Лінія зʼєднує дві позначки',

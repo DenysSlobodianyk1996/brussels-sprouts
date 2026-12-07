@@ -44,30 +44,6 @@ describe('How to play', () => {
       expect(app.hasRole('img', 'A crossing line is not allowed')).toBe(true);
     });
 
-    it('previous and next step through by hand and stop playing', async () => {
-      const app = await AppDriver.boot();
-
-      await app.tap('Previous step');
-      expect(app.isCurrent('Last player able to move wins.')).toBe(true);
-
-      await app.tap('Next step');
-      await app.tap('Next step');
-      await app.wait(STEP_TIME * 3);
-      expect(app.isCurrent('Join two dots with a line.')).toBe(true);
-    });
-
-    it('pause stops it and play starts it again', async () => {
-      const app = await AppDriver.boot();
-
-      await app.tap('Pause the steps');
-      await app.wait(STEP_TIME * 2);
-      expect(app.isCurrent('Each dot takes three lines.')).toBe(true);
-
-      await app.tap('Play the steps');
-      await app.wait(STEP_TIME);
-      expect(app.isCurrent('Join two dots with a line.')).toBe(true);
-    });
-
     it('with reduced motion, shows the steps without playing them', async () => {
       preferReducedMotion();
       const app = await AppDriver.boot();
@@ -75,8 +51,7 @@ describe('How to play', () => {
       await app.wait(STEP_TIME * 3);
 
       expect(app.isCurrent('Each dot takes three lines.')).toBe(true);
-      expect(app.hasControl('Play the steps')).toBe(false);
-      await app.tap('Next step');
+      await app.tap('Join two dots with a line.');
       expect(app.hasRole('img', 'A line joins two marks')).toBe(true);
     });
   });

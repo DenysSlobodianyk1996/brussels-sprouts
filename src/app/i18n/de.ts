@@ -139,12 +139,6 @@ export const de: Translations = {
   howTo: {
     title: 'So wird gespielt',
     steps: 'Schritte der Anleitung',
-    previous: 'Vorheriger Schritt',
-    next: 'Nächster Schritt',
-    play: 'Abspielen',
-    pause: 'Pause',
-    playSteps: 'Schritte abspielen',
-    pauseSteps: 'Schritte anhalten',
     board: {
       step1: 'Startstellung',
       step2: 'Eine Linie verbindet zwei Zeichen',

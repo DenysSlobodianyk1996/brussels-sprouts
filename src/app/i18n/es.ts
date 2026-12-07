@@ -139,12 +139,6 @@ export const es: Translations = {
   howTo: {
     title: 'Cómo se juega',
     steps: 'Pasos del juego',
-    previous: 'Paso anterior',
-    next: 'Paso siguiente',
-    play: 'Reproducir',
-    pause: 'Pausa',
-    playSteps: 'Reproducir los pasos',
-    pauseSteps: 'Pausar los pasos',
     board: {
       step1: 'Posición inicial',
       step2: 'Una línea une dos marcas',

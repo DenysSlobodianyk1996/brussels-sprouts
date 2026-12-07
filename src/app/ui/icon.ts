@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 
 /** The names of the app's small line icons. */
-export type IconName = 'menu' | 'info' | 'close' | 'back' | 'previous' | 'next' | 'minus' | 'plus';
+export type IconName = 'menu' | 'info' | 'close' | 'back' | 'minus' | 'plus';
 
 /**
  * A small chalk line icon, drawn as SVG so it sits in the exact centre of its button (text glyphs
@@ -36,12 +36,6 @@ export type IconName = 'menu' | 'info' | 'close' | 'back' | 'previous' | 'next' 
         }
         @case ('back') {
           <path d="M14.5 6l-6 6 6 6" />
-        }
-        @case ('previous') {
-          <path d="M14.5 6l-6 6 6 6" />
-        }
-        @case ('next') {
-          <path d="M9.5 6l6 6-6 6" />
         }
         @case ('minus') {
           <path d="M6 12h12" />
