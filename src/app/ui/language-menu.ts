@@ -15,7 +15,7 @@ import { Overlay, OverlayStack } from './overlay-stack';
         appOverlay="language"
         role="menu"
         [attr.aria-label]="'language.menu' | translate"
-        class="fixed top-[max(var(--space-12),calc(env(safe-area-inset-top)+var(--space-12)))] right-3 z-20 flex w-52 flex-col gap-0.5 rounded-card border border-line bg-board p-1.5 shadow-lg"
+        class="fixed top-[calc(max(var(--space-3),env(safe-area-inset-top))_+_52px)] right-3 z-20 flex w-52 flex-col gap-0.5 rounded-card border border-line bg-board p-1.5 shadow-lg"
       >
         @for (language of languages; track language.code) {
           <button
