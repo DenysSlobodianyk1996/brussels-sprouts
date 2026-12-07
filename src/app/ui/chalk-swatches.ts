@@ -11,12 +11,12 @@ import { CHALKS, Chalk } from '../settings/new-game-settings';
   selector: 'app-chalk-swatches',
   imports: [TranslatePipe],
   template: `
-    <div role="radiogroup" [attr.aria-label]="label()" class="flex flex-wrap">
+    <div role="radiogroup" [attr.aria-label]="label()" class="grid grid-cols-8">
       @for (chalk of chalks; track chalk) {
         <button
           type="button"
           role="radio"
-          class="group grid size-11 place-items-center rounded-pill focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-chalk disabled:cursor-not-allowed"
+          class="group grid h-11 w-full place-items-center rounded-pill focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-chalk disabled:cursor-not-allowed"
           [attr.aria-label]="'chalk.' + chalk | translate"
           [attr.aria-checked]="chalk === value()"
           [disabled]="chalk === taken()"

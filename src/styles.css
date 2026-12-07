@@ -118,7 +118,7 @@
     @apply flex items-center gap-2 text-meta text-chalk-dim;
   }
   .name-field input {
-    @apply min-h-11 min-w-0 flex-1 rounded-input border-[1.5px] bg-board px-3 text-body text-chalk outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk;
+    @apply min-h-11 min-w-0 flex-1 rounded-input border-[1.5px] bg-board px-3 text-body text-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk;
   }
 
   /* Round − / + button of a stepper: 34 px ring inside a 44 px hit area. */
