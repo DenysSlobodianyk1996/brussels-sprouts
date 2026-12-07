@@ -18,4 +18,8 @@ export const en = {
   game: {
     board: 'Game board',
   },
+  language: {
+    button: 'Language',
+    menu: 'Language',
+  },
 } as const;

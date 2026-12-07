@@ -54,6 +54,24 @@ export class AppDriver {
     );
   }
 
+  /** Accessible names of the controls inside the element with this ARIA role and name, in order. */
+  controlsIn(role: string, name: string): string[] {
+    const container = [...this.root.querySelectorAll(`[role="${role}"]`)].find(
+      (el) => this.accessibleName(el) === name,
+    );
+    if (!container) {
+      return [];
+    }
+    return [...container.querySelectorAll('button, a, [role^="menuitem"]')].map((el) =>
+      this.accessibleName(el),
+    );
+  }
+
+  /** Whether the control with this accessible name is marked as the current choice. */
+  isChecked(name: string): boolean {
+    return this.findControl(name)?.getAttribute('aria-checked') === 'true';
+  }
+
   /** Taps the button or link with this accessible name and waits for the app to settle. */
   async tap(name: string): Promise<void> {
     const control = this.findControl(name);
@@ -81,7 +99,13 @@ export class AppDriver {
     return el.getAttribute('aria-label')?.trim() || this.text(el);
   }
 
+  /** Visible text as assistive tech reads it: content hidden with aria-hidden does not count. */
   private text(el: Element | null): string {
-    return el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    if (!el) {
+      return '';
+    }
+    const copy = el.cloneNode(true) as Element;
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove());
+    return copy.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   }
 }
