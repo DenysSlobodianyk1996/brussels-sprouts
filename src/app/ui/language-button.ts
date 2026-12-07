@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import { AppLanguage } from '../i18n/language';
 import { OverlayStack } from './overlay-stack';
 
 /** The round button showing the current language code (EN, UK, ...); opens the language menu. */
@@ -22,5 +23,5 @@ import { OverlayStack } from './overlay-stack';
 })
 export class LanguageButton {
   protected readonly overlays = inject(OverlayStack);
-  protected readonly current = inject(TranslateService).currentLang;
+  protected readonly current = inject(AppLanguage).current;
 }
