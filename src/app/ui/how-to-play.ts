@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Game } from '../settings/new-game-settings';
+import { Icon } from './icon';
 
 const STEPS = [1, 2, 3, 4, 5] as const;
 
@@ -18,7 +19,7 @@ function prefersReducedMotion(): boolean {
  */
 @Component({
   selector: 'app-how-to-play',
-  imports: [TranslatePipe],
+  imports: [Icon, TranslatePipe],
   template: `
     <svg
       viewBox="20 20 175 130"
@@ -156,7 +157,7 @@ function prefersReducedMotion(): boolean {
         [attr.aria-label]="'howTo.previous' | translate"
         (click)="pick(((current() + 3) % 5) + 1)"
       >
-        <span aria-hidden="true">‹</span>
+        <app-icon name="previous" />
       </button>
       @if (!reducedMotion) {
         <button
@@ -174,7 +175,7 @@ function prefersReducedMotion(): boolean {
         [attr.aria-label]="'howTo.next' | translate"
         (click)="pick((current() % 5) + 1)"
       >
-        <span aria-hidden="true">›</span>
+        <app-icon name="next" />
       </button>
     </div>
   `,

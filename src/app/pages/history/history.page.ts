@@ -5,11 +5,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { GameHistory } from '../../history/game-history';
 import { HistoryList } from '../../ui/history-list';
+import { Icon } from '../../ui/icon';
 
 /** The History page (design screen 16b): up to 20 finished games, newest first. */
 @Component({
   selector: 'app-history-page',
-  imports: [HistoryList, TranslatePipe],
+  imports: [Icon, HistoryList, TranslatePipe],
   template: `
     <main class="safe-area mx-auto flex min-h-dvh max-w-md flex-col gap-3">
       <div class="flex items-center gap-2">
@@ -19,7 +20,7 @@ import { HistoryList } from '../../ui/history-list';
           [attr.aria-label]="'history.back' | translate"
           (click)="back()"
         >
-          <span aria-hidden="true">‹</span>
+          <app-icon name="back" />
         </button>
         <h1 class="font-hand text-h2 leading-none font-bold">{{ 'history.title' | translate }}</h1>
       </div>

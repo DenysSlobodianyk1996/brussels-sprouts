@@ -6,6 +6,7 @@ import { Game } from '../settings/new-game-settings';
 import { GameTabs } from './game-tabs';
 import { HowToPlay } from './how-to-play';
 import { Overlay, OverlayStack } from './overlay-stack';
+import { Icon } from './icon';
 
 /** Opens the info panel (an overlay) on a Game's tab. */
 @Injectable({ providedIn: 'root' })
@@ -27,7 +28,7 @@ export class InfoPanelState {
 /** The round "i" button on Welcome and Game that opens the info panel. */
 @Component({
   selector: 'app-info-button',
-  imports: [TranslatePipe],
+  imports: [Icon, TranslatePipe],
   template: `
     <button
       #opener
@@ -38,7 +39,7 @@ export class InfoPanelState {
       class="btn-round border-[1.5px] border-chalk bg-transparent"
       (click)="panel.toggle(game(), opener)"
     >
-      <span aria-hidden="true">i</span>
+      <app-icon name="info" />
     </button>
   `,
 })
@@ -53,7 +54,7 @@ export class InfoButton {
 /** The info panel: slides in from the right with a tab per Game, its How to play and Full rules. */
 @Component({
   selector: 'app-info-panel',
-  imports: [GameTabs, HowToPlay, Overlay, RouterLink, TranslatePipe],
+  imports: [Icon, GameTabs, HowToPlay, Overlay, RouterLink, TranslatePipe],
   template: `
     @if (overlays.isOpen('info')) {
       <div class="fixed inset-0 z-10 bg-ground/60" aria-hidden="true"></div>
@@ -72,7 +73,7 @@ export class InfoButton {
             [attr.aria-label]="'info.close' | translate"
             (click)="overlays.close('info')"
           >
-            <span aria-hidden="true">×</span>
+            <app-icon name="close" />
           </button>
         </div>
         <app-game-tabs idPrefix="info-tab" panelId="info-tabpanel" [(game)]="game" />

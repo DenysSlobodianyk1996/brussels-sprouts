@@ -14,11 +14,12 @@ import { GameBeingPlayed } from '../game-in-progress/game-being-played';
 import { InfoPanelState } from './info-panel';
 import { LanguageList } from './language-list';
 import { Overlay, OverlayStack } from './overlay-stack';
+import { Icon } from './icon';
 
 /** The round ≡ button in the Game screen's top bar; opens the game menu. */
 @Component({
   selector: 'app-game-menu-button',
-  imports: [TranslatePipe],
+  imports: [Icon, TranslatePipe],
   template: `
     <button
       #opener
@@ -29,7 +30,7 @@ import { Overlay, OverlayStack } from './overlay-stack';
       class="btn-round"
       (click)="overlays.toggle('menu', opener)"
     >
-      <span aria-hidden="true">≡</span>
+      <app-icon name="menu" />
     </button>
   `,
 })

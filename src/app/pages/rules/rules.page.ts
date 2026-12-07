@@ -7,6 +7,7 @@ import { map } from 'rxjs';
 
 import { GAMES, Game, NewGameSettings } from '../../settings/new-game-settings';
 import { GameTabs } from '../../ui/game-tabs';
+import { Icon } from '../../ui/icon';
 
 /** Sections of each Game's full rules, in order (docs/brussels-sprouts/rules.md). */
 const SECTIONS: Record<Game, readonly string[]> = {
@@ -24,7 +25,7 @@ const TRICK_TABLE = [1, 2, 3, 4, 5].map((n) => ({
 /** The full rules of one Game, chosen with tabs (`/rules?game=brussels`); the selected Game by default. */
 @Component({
   selector: 'app-rules-page',
-  imports: [GameTabs, TranslatePipe],
+  imports: [Icon, GameTabs, TranslatePipe],
   template: `
     <main
       class="safe-area mx-auto flex min-h-dvh max-w-xl flex-col gap-3 pb-[max(var(--space-6),env(safe-area-inset-bottom))]"
@@ -36,7 +37,7 @@ const TRICK_TABLE = [1, 2, 3, 4, 5].map((n) => ({
           [attr.aria-label]="'rules.back' | translate"
           (click)="back()"
         >
-          <span aria-hidden="true">‹</span>
+          <app-icon name="back" />
         </button>
         <h1 class="font-hand text-h2 leading-none font-bold">{{ 'rules.title' | translate }}</h1>
       </div>

@@ -14,6 +14,7 @@ import { ChalkBoard } from '../../ui/chalk-board';
 import { ChalkSwatches } from '../../ui/chalk-swatches';
 import { ChoiceOption, ChoiceToggle } from '../../ui/choice-toggle';
 import { RecentGames } from '../../ui/recent-games';
+import { Icon } from '../../ui/icon';
 
 const GAME_OPTIONS: ChoiceOption[] = [
   { value: 'sprouts', key: 'newGame.sprouts' },
@@ -32,7 +33,7 @@ const DIFFICULTY_OPTIONS: ChoiceOption[] = [
 /** The New game sheet over an empty board (design screens 3 and 4). Every choice is remembered. */
 @Component({
   selector: 'app-new-game-page',
-  imports: [ChalkBoard, ChalkSwatches, ChoiceToggle, RecentGames, RouterLink, TranslatePipe],
+  imports: [Icon, ChalkBoard, ChalkSwatches, ChoiceToggle, RecentGames, RouterLink, TranslatePipe],
   template: `
     <app-chalk-board class="fixed inset-0 opacity-60" />
     <main
@@ -123,7 +124,7 @@ const DIFFICULTY_OPTIONS: ChoiceOption[] = [
             [disabled]="settings.starting() <= settings.startingLimits().min"
             (click)="settings.changeStarting(-1)"
           >
-            <span aria-hidden="true">−</span>
+            <app-icon name="minus" />
           </button>
           <output
             aria-live="polite"
@@ -138,7 +139,7 @@ const DIFFICULTY_OPTIONS: ChoiceOption[] = [
             [disabled]="settings.starting() >= settings.startingLimits().max"
             (click)="settings.changeStarting(1)"
           >
-            <span aria-hidden="true">+</span>
+            <app-icon name="plus" />
           </button>
         </span>
       </div>
