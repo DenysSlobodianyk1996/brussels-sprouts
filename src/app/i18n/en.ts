@@ -137,12 +137,6 @@ export const en = {
   howTo: {
     title: 'How to play',
     steps: 'How to play steps',
-    previous: 'Previous step',
-    next: 'Next step',
-    play: 'Play',
-    pause: 'Pause',
-    playSteps: 'Play the steps',
-    pauseSteps: 'Pause the steps',
     board: {
       step1: 'Starting position',
       step2: 'A line joins two marks',

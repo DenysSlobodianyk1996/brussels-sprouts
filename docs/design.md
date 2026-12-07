@@ -69,7 +69,7 @@ Numbers match the canvas's "All screens" boards.
 
 ## 4. Components
 
-- **How to play:** animated board stepping through five rules of the selected game (Sprouts: dots and lives, joining, the new dot, no crossing, last mover wins; Brussels Sprouts: the same with crosses and strokes), with the numbered steps listed beside it. Auto-plays; tapping a step or prev/next takes control. One component, used on Welcome and in the info panel.
+- **How to play:** animated board stepping through five rules of the selected game (Sprouts: dots and lives, joining, the new dot, no crossing, last mover wins; Brussels Sprouts: the same with crosses and strokes), with the numbered steps listed beside it. Auto-plays; tapping a step takes control. One component, used on Welcome and in the info panel.
 - **Bottom sheet:** handle, Caveat title, content; drags down to dismiss.
 - **History accordion:** last 20 finished games: players (in their colours) and winner; an opened entry shows the final board, game, n, moves, who started, date and time. No clear button.
 - **Turn pill:** player colour dot + Caveat line.

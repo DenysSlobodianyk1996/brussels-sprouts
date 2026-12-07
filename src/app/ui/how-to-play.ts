@@ -2,7 +2,6 @@ import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Game } from '../settings/new-game-settings';
-import { Icon } from './icon';
 
 const STEPS = [1, 2, 3, 4, 5] as const;
 
@@ -19,7 +18,7 @@ function prefersReducedMotion(): boolean {
  */
 @Component({
   selector: 'app-how-to-play',
-  imports: [Icon, TranslatePipe],
+  imports: [TranslatePipe],
   template: `
     <svg
       viewBox="20 20 175 130"
@@ -149,35 +148,6 @@ function prefersReducedMotion(): boolean {
         </li>
       }
     </ol>
-
-    <div class="flex items-center justify-between">
-      <button
-        type="button"
-        class="step-arrow"
-        [attr.aria-label]="'howTo.previous' | translate"
-        (click)="pick(((current() + 3) % 5) + 1)"
-      >
-        <app-icon name="previous" />
-      </button>
-      @if (!reducedMotion) {
-        <button
-          type="button"
-          class="min-h-11 rounded-pill bg-sheet px-3.5 text-meta font-medium text-chalk-dim focus-visible:outline-2 focus-visible:outline-chalk"
-          [attr.aria-label]="(playing() ? 'howTo.pauseSteps' : 'howTo.playSteps') | translate"
-          (click)="playing.set(!playing())"
-        >
-          {{ (playing() ? 'howTo.pause' : 'howTo.play') | translate }}
-        </button>
-      }
-      <button
-        type="button"
-        class="step-arrow"
-        [attr.aria-label]="'howTo.next' | translate"
-        (click)="pick((current() % 5) + 1)"
-      >
-        <app-icon name="next" />
-      </button>
-    </div>
   `,
   host: { class: 'flex flex-col gap-2' },
 })
@@ -189,8 +159,7 @@ export class HowToPlay {
   protected readonly current = signal(1);
 
   /** With reduced motion (system setting) the steps never play by themselves. */
-  protected readonly reducedMotion = prefersReducedMotion();
-  protected readonly playing = signal(!this.reducedMotion);
+  private readonly playing = signal(!prefersReducedMotion());
 
   constructor() {
     const timer = setInterval(() => {

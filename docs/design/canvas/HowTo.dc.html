@@ -44,11 +44,6 @@ body{margin:0}
       <li><button onClick="{{s.pick}}" style="{{s.style}}"><span style="font-family: Caveat, cursive; font-size: 20px; line-height: 1; width: 16px; flex-shrink: 0">{{s.n}}</span><span>{{s.text}}</span></button></li>
     </sc-for>
   </ol>
-  <div style="display: flex; justify-content: space-between; align-items: center">
-    <button onClick="{{prev}}" aria-label="Previous step" style="width: 44px; height: 36px; border-radius: 18px; border: 1.5px solid #5A6B5F; background: transparent; color: #EEF2E6">‹</button>
-    <button onClick="{{toggle}}" style="padding: 8px 14px; border-radius: 18px; border: 0; background: #2A3830; color: #C9D3C5; font: 500 12px Rubik, sans-serif">{{playLabel}}</button>
-    <button onClick="{{next}}" aria-label="Next step" style="width: 44px; height: 36px; border-radius: 18px; border: 1.5px solid #5A6B5F; background: transparent; color: #EEF2E6">›</button>
-  </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["brussels","sprouts"],"default":"brussels"},"$preview":{"width":238,"height":380}}'>
@@ -83,11 +78,7 @@ class Component extends DCLogic {
       o1: st >= 1 ? 1 : 0, c1: st === 1 ? 'draw' : '',
       o2: st >= 2 ? 1 : 0,
       o3: st === 3 ? 1 : 0, c3: st === 3 ? 'draw' : '',
-      o4: st >= 4 ? 1 : 0, c4: st === 4 ? 'draw' : '',
-      playLabel: this.state.playing ? 'Pause' : 'Play',
-      prev: () => this.setState({ step: (st + 4) % 5, playing: false }),
-      next: () => this.setState({ step: (st + 1) % 5, playing: false }),
-      toggle: () => this.setState({ playing: !this.state.playing })
+      o4: st >= 4 ? 1 : 0, c4: st === 4 ? 'draw' : ''
     };
   }
 }

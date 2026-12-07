@@ -1,6 +1,6 @@
 # Design canvas sources
 
-A versioned copy of the [design canvas](https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT), so the approved mockups live in the repo too. Snapshot of canvas version `1796392734-6939` (2026-12-04, all 16 screens approved).
+A versioned copy of the [design canvas](https://claude.ai/artifact/K356MBDbrxmKxDs4HcDgqT), so the approved mockups live in the repo too. Snapshot of canvas version `1796648970-75e7` (2026-12-07; screens approved 2026-12-04, How to play step controls removed since).
 
 | File | What |
 |---|---|
