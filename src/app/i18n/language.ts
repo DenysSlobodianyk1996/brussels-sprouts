@@ -1,4 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { DOCUMENT, Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 
 import { DEFAULT_LANGUAGE, LANGUAGES, Language } from './translations';
@@ -6,12 +8,21 @@ import { DEFAULT_LANGUAGE, LANGUAGES, Language } from './translations';
 const STORAGE_KEY = 'language';
 
 /**
- * The language the app speaks. Switching applies to every string on screen at once and is
- * remembered across visits.
+ * The language the app speaks. Switching applies to every string on screen at once, to the page's
+ * language attribute and title, and is remembered across visits.
  */
 @Injectable({ providedIn: 'root' })
 export class AppLanguage {
   private readonly translate = inject(TranslateService);
+  private readonly document = inject(DOCUMENT);
+  private readonly title = inject(Title);
+
+  constructor() {
+    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(({ lang }) => {
+      this.document.documentElement.lang = lang;
+      this.title.setTitle(this.translate.instant('app.title'));
+    });
+  }
 
   /** The current language. */
   readonly current = () => (this.translate.currentLang() as Language | null) ?? DEFAULT_LANGUAGE;

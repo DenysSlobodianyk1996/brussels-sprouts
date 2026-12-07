@@ -48,6 +48,16 @@ export class AppDriver {
     return TestBed.inject(Location).path() || '/';
   }
 
+  /** The page's language attribute (`<html lang>`), which assistive tech reads. */
+  get documentLanguage(): string {
+    return document.documentElement.lang;
+  }
+
+  /** The browser tab title. */
+  get documentTitle(): string {
+    return document.title;
+  }
+
   /** Text of the page's main heading. */
   get heading(): string {
     return this.text(this.root.querySelector('h1'));

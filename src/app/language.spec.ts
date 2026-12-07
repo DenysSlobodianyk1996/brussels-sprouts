@@ -49,6 +49,19 @@ describe('Language', () => {
     expect(app.isChecked('Français')).toBe(true);
   });
 
+  it("the page's language attribute and title follow the chosen language", async () => {
+    const app = await AppDriver.boot();
+
+    expect(app.documentLanguage).toBe('en');
+    expect(app.documentTitle).toBe('Brussels Sprouts');
+
+    await app.tap('Language');
+    await app.tap('Українська');
+
+    expect(app.documentLanguage).toBe('uk');
+    expect(app.documentTitle).toBe('Брюссельська капуста');
+  });
+
   describe('first visit', () => {
     afterEach(() => vi.restoreAllMocks());
 
