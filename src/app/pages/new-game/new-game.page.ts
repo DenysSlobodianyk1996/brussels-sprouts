@@ -12,6 +12,7 @@ import {
 import { ChalkBoard } from '../../ui/chalk-board';
 import { ChalkSwatches } from '../../ui/chalk-swatches';
 import { ChoiceOption, ChoiceToggle } from '../../ui/choice-toggle';
+import { RecentGames } from '../../ui/recent-games';
 
 const GAME_OPTIONS: ChoiceOption[] = [
   { value: 'sprouts', key: 'newGame.sprouts' },
@@ -30,7 +31,7 @@ const DIFFICULTY_OPTIONS: ChoiceOption[] = [
 /** The New game sheet over an empty board (design screens 3 and 4). Every choice is remembered. */
 @Component({
   selector: 'app-new-game-page',
-  imports: [ChalkBoard, ChalkSwatches, ChoiceToggle, RouterLink, TranslatePipe],
+  imports: [ChalkBoard, ChalkSwatches, ChoiceToggle, RecentGames, RouterLink, TranslatePipe],
   template: `
     <app-chalk-board class="fixed inset-0 opacity-60" />
     <main
@@ -142,6 +143,7 @@ const DIFFICULTY_OPTIONS: ChoiceOption[] = [
       </div>
 
       <a routerLink="/game" class="btn-primary mt-3">{{ 'newGame.play' | translate }}</a>
+      <app-recent-games />
     </main>
   `,
 })
