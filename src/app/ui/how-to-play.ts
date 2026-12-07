@@ -1,9 +1,16 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { GameId } from '../games';
 
 const STEPS = [1, 2, 3, 4, 5] as const;
+
+/** How long each step stays on screen while playing (design canvas: 2.8 s). */
+const STEP_TIME = 2800;
+
+function prefersReducedMotion(): boolean {
+  return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
 
 /**
  * How to play: five numbered steps of a Game beside a small board that shows each step.
@@ -141,6 +148,35 @@ const STEPS = [1, 2, 3, 4, 5] as const;
         </li>
       }
     </ol>
+
+    <div class="flex items-center justify-between">
+      <button
+        type="button"
+        class="step-arrow"
+        [attr.aria-label]="'howTo.previous' | translate"
+        (click)="pick(((current() + 3) % 5) + 1)"
+      >
+        <span aria-hidden="true">‹</span>
+      </button>
+      @if (!reducedMotion) {
+        <button
+          type="button"
+          class="min-h-11 rounded-pill bg-sheet px-3.5 text-meta font-medium text-chalk-dim focus-visible:outline-2 focus-visible:outline-chalk"
+          [attr.aria-label]="(playing() ? 'howTo.pauseSteps' : 'howTo.playSteps') | translate"
+          (click)="playing.set(!playing())"
+        >
+          {{ (playing() ? 'howTo.pause' : 'howTo.play') | translate }}
+        </button>
+      }
+      <button
+        type="button"
+        class="step-arrow"
+        [attr.aria-label]="'howTo.next' | translate"
+        (click)="pick((current() % 5) + 1)"
+      >
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
   `,
   host: { class: 'flex flex-col gap-2' },
 })
@@ -149,14 +185,28 @@ export class HowToPlay {
   readonly game = input.required<GameId>();
 
   protected readonly steps = STEPS;
-  private readonly step = signal(1);
-  protected readonly current = computed(() => this.step());
+  protected readonly current = signal(1);
+
+  /** With reduced motion (system setting) the steps never play by themselves. */
+  protected readonly reducedMotion = prefersReducedMotion();
+  protected readonly playing = signal(!this.reducedMotion);
+
+  constructor() {
+    const timer = setInterval(() => {
+      if (this.playing()) {
+        this.current.update((step) => (step % STEPS.length) + 1);
+      }
+    }, STEP_TIME);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
 
   protected stepKey(step: number): string {
     return `howTo.${this.game()}.step${step}`;
   }
 
+  /** The player takes control: show this step and stop playing. */
   protected pick(step: number): void {
-    this.step.set(step);
+    this.current.set(step);
+    this.playing.set(false);
   }
 }

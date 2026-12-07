@@ -112,6 +112,14 @@
   .btn-primary {
     @apply block min-h-11 w-full rounded-pill bg-lime px-4 py-3 text-center text-button font-bold text-ground transition-colors duration-base ease-chalk hover:bg-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk;
   }
+  /* Round icon button (close, back, how to play): 44 px target on a sheet-coloured pill. */
+  .btn-round {
+    @apply flex size-11 shrink-0 items-center justify-center rounded-pill bg-sheet font-hand text-h3 leading-none text-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk;
+  }
+  /* The How to play's previous / next step arrows: outlined pills. */
+  .step-arrow {
+    @apply flex h-11 w-11 items-center justify-center rounded-pill border-[1.5px] border-handle text-h3 leading-none text-chalk focus-visible:outline-2 focus-visible:outline-chalk;
+  }
 }
 
 /* A chalk curve "drawing in" (design.md §2.3): the stroke grows from one end to the other. */
