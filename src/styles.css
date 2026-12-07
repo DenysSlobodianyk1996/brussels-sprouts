@@ -113,6 +113,14 @@
     @apply block min-h-11 w-full rounded-pill bg-lime px-4 py-3 text-center text-button font-bold text-ground transition-colors duration-base ease-chalk hover:bg-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk;
   }
 
+  /* A player's name: short label, then the field ringed in the player's chalk (set inline). */
+  .name-field {
+    @apply flex items-center gap-2 text-meta text-chalk-dim;
+  }
+  .name-field input {
+    @apply min-h-11 min-w-0 flex-1 rounded-input border-[1.5px] bg-board px-3 text-body text-chalk outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk;
+  }
+
   /* Round − / + button of a stepper: 34 px ring inside a 44 px hit area. */
   .stepper-button {
     @apply relative grid size-[34px] place-items-center rounded-pill border-[1.5px] border-handle text-button text-chalk transition-opacity duration-fast ease-chalk before:absolute before:-inset-[5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk disabled:opacity-30;

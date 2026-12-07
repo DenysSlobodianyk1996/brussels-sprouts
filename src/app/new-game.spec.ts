@@ -46,6 +46,54 @@ describe('New game sheet', () => {
     });
   });
 
+  describe('players', () => {
+    const chalks = ['Sprout lime', 'Chalk pink', 'Sky', 'Lilac', 'Peach', 'Mint', 'Lemon', 'Coral'];
+
+    it('against the Computer: your name and colour, then a fixed Computer row', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+
+      expect(app.hasField('You')).toBe(true);
+      expect(app.chosen('Your colour')).toBe('Sprout lime');
+      expect(app.available('Your colour')).toEqual(chalks);
+      expect(app.hasField('Player 2')).toBe(false);
+      expect(app.hasChoice('Player 2 colour')).toBe(false);
+      expect(app.shows('Computer')).toBe(true);
+    });
+
+    it('against a Friend: two names, lime and pink, each unable to take the other one’s colour', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+
+      await app.choose('Opponent', 'Friend');
+      await app.type('Player 1', 'Olena');
+      await app.type('Player 2', 'Taras');
+
+      expect(app.valueOf('Player 1')).toBe('Olena');
+      expect(app.valueOf('Player 2')).toBe('Taras');
+      expect(app.chosen('Player 1 colour')).toBe('Sprout lime');
+      expect(app.chosen('Player 2 colour')).toBe('Chalk pink');
+      expect(app.available('Player 1 colour')).not.toContain('Chalk pink');
+      expect(app.available('Player 2 colour')).not.toContain('Sprout lime');
+
+      await app.choose('Player 1 colour', 'Sky');
+      expect(app.chosen('Player 1 colour')).toBe('Sky');
+      expect(app.available('Player 2 colour')).toContain('Sprout lime');
+      expect(app.available('Player 2 colour')).not.toContain('Sky');
+
+      await app.choose('Player 2 colour', 'Sky');
+      expect(app.chosen('Player 2 colour')).toBe('Chalk pink');
+    });
+
+    it('never lets the two colours match, even when picked against the Computer', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+
+      await app.choose('Your colour', 'Chalk pink');
+      await app.choose('Opponent', 'Friend');
+
+      expect(app.chosen('Player 1 colour')).toBe('Chalk pink');
+      expect(app.chosen('Player 2 colour')).toBe('Sprout lime');
+    });
+  });
+
   describe('starting dots and crosses', () => {
     it('counts dots from 2 to 6 and never leaves those limits', async () => {
       const app = await AppDriver.boot({ url: '/new' });

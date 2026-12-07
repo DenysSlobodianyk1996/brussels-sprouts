@@ -2,8 +2,15 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { Difficulty, Game, NewGameSettings, Opponent } from '../../settings/new-game-settings';
+import {
+  Difficulty,
+  Game,
+  NewGameSettings,
+  Opponent,
+  PlayerNumber,
+} from '../../settings/new-game-settings';
 import { ChalkBoard } from '../../ui/chalk-board';
+import { ChalkSwatches } from '../../ui/chalk-swatches';
 import { ChoiceOption, ChoiceToggle } from '../../ui/choice-toggle';
 
 const GAME_OPTIONS: ChoiceOption[] = [
@@ -23,7 +30,7 @@ const DIFFICULTY_OPTIONS: ChoiceOption[] = [
 /** The New game sheet over an empty board (design screens 3 and 4). Every choice is remembered. */
 @Component({
   selector: 'app-new-game-page',
-  imports: [ChalkBoard, ChoiceToggle, RouterLink, TranslatePipe],
+  imports: [ChalkBoard, ChalkSwatches, ChoiceToggle, RouterLink, TranslatePipe],
   template: `
     <app-chalk-board class="fixed inset-0 opacity-60" />
     <main
@@ -45,7 +52,53 @@ const DIFFICULTY_OPTIONS: ChoiceOption[] = [
         (picked)="settings.setOpponent(asOpponent($event))"
       />
 
-      @if (settings.opponent() === 'computer') {
+      @let vsComputer = settings.opponent() === 'computer';
+      <label class="name-field">
+        <span class="w-14 shrink-0">{{
+          (vsComputer ? 'newGame.you' : 'newGame.player1') | translate
+        }}</span>
+        <input
+          type="text"
+          autocomplete="off"
+          maxlength="20"
+          [style.border-color]="'var(--chalk-' + settings.chalk1() + ')'"
+          [value]="settings.name1()"
+          (input)="typeName(1, $event)"
+        />
+      </label>
+      <app-chalk-swatches
+        [label]="(vsComputer ? 'newGame.yourColour' : 'newGame.player1Colour') | translate"
+        [value]="settings.chalk1()"
+        [taken]="vsComputer ? null : settings.chalk2()"
+        (picked)="settings.setChalk(1, $event)"
+      />
+
+      @if (vsComputer) {
+        <div class="flex items-center gap-2.5 rounded-input bg-board px-3 py-2.5 text-body">
+          <span class="size-3 rounded-pill bg-chalk-dim" aria-hidden="true"></span>
+          {{ 'newGame.computer' | translate }}
+        </div>
+      } @else {
+        <label class="name-field">
+          <span class="w-14 shrink-0">{{ 'newGame.player2' | translate }}</span>
+          <input
+            type="text"
+            autocomplete="off"
+            maxlength="20"
+            [style.border-color]="'var(--chalk-' + settings.chalk2() + ')'"
+            [value]="settings.name2()"
+            (input)="typeName(2, $event)"
+          />
+        </label>
+        <app-chalk-swatches
+          [label]="'newGame.player2Colour' | translate"
+          [value]="settings.chalk2()"
+          [taken]="settings.chalk1()"
+          (picked)="settings.setChalk(2, $event)"
+        />
+      }
+
+      @if (vsComputer) {
         @if (settings.game() === 'sprouts') {
           <app-choice-toggle
             [label]="'newGame.difficulty' | translate"
@@ -101,6 +154,10 @@ export class NewGamePage {
   protected readonly asGame = (value: string) => value as Game;
   protected readonly asOpponent = (value: string) => value as Opponent;
   protected readonly asDifficulty = (value: string) => value as Difficulty;
+
+  protected typeName(player: PlayerNumber, event: Event): void {
+    this.settings.setName(player, (event.target as HTMLInputElement).value);
+  }
 
   protected readonly stepper = computed(() =>
     this.settings.game() === 'sprouts'
