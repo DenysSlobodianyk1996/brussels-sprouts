@@ -16,3 +16,4 @@ __pycache__/
 /.angular/
 /coverage
 __screenshots__/
+.vitest/
