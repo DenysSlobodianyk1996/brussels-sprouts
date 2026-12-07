@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { ReturningPlayer } from '../../launch/launch';
 import { LanguageButton } from '../../ui/language-button';
 
 @Component({
@@ -16,8 +17,12 @@ import { LanguageButton } from '../../ui/language-button';
         {{ 'welcome.title' | translate }}
       </h1>
       <p class="text-body text-chalk-dim">{{ 'welcome.pitch' | translate }}</p>
-      <a routerLink="/new" class="btn-primary mt-auto">{{ 'welcome.start' | translate }}</a>
+      <a routerLink="/new" class="btn-primary mt-auto" (click)="returning.markReturning()">{{
+        'welcome.start' | translate
+      }}</a>
     </main>
   `,
 })
-export class WelcomePage {}
+export class WelcomePage {
+  protected readonly returning = inject(ReturningPlayer);
+}
