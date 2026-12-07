@@ -71,6 +71,58 @@ describe('Launch', () => {
       expect(app.hasRole('img', 'Game board')).toBe(true);
     });
 
+    describe('Resume shows the saved game, not choices left unplayed on the New game sheet', () => {
+      const BRUSSELS_FRIENDS = {
+        game: 'brussels',
+        player1: { name: 'Olena', chalk: 'sky' },
+        player2: { name: 'Taras', chalk: 'peach' },
+        starting: 2,
+        moves: 3,
+        board: null,
+      } as const;
+
+      async function resumeAfterChangingTheSheet(viewport?: {
+        width: number;
+        height: number;
+      }): Promise<AppDriver> {
+        seedGameInProgress(BRUSSELS_FRIENDS);
+        let app = await AppDriver.boot();
+        await app.tap('New game');
+        await app.choose('Game', 'Sprouts');
+        await app.choose('Opponent', 'Computer');
+        app = await app.visit('/', { viewport });
+        await app.tap('Resume');
+        return app;
+      }
+
+      it('on the turn pill, the info button and the menu', async () => {
+        const app = await resumeAfterChangingTheSheet();
+
+        expect(app.turn).toEqual({ text: 'Olena, your move', colour: 'sky' });
+
+        await app.tap('How to play');
+        expect(app.isSelected('Brussels Sprouts')).toBe(true);
+        await app.press('Escape');
+
+        await app.tap('Menu');
+        await app.tapIn('menu', 'Menu', 'How to play');
+        expect(app.isSelected('Brussels Sprouts')).toBe(true);
+      });
+
+      it('on the tablet rail', async () => {
+        const app = await resumeAfterChangingTheSheet({ width: 1024, height: 768 });
+
+        expect(app.turn).toEqual({ text: 'Olena, your move', colour: 'sky' });
+        expect(app.players).toEqual([
+          { name: 'Olena', colour: 'sky' },
+          { name: 'Taras', colour: 'peach' },
+        ]);
+        expect(app.controlsIn('list', 'How to play steps')).toContain(
+          'Each cross has four free arms.',
+        );
+      });
+    });
+
     it('New game opens the New game sheet', async () => {
       seedGameInProgress();
       const app = await AppDriver.boot();

@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { NewGameSettings } from '../settings/new-game-settings';
+import { GameBeingPlayed } from '../game-in-progress/game-being-played';
 import { InfoPanelState } from './info-panel';
 import { Overlay, OverlayStack } from './overlay-stack';
 
@@ -71,12 +71,12 @@ export class GameMenu {
   protected readonly overlays = inject(OverlayStack);
   private readonly router = inject(Router);
 
-  private readonly settings = inject(NewGameSettings);
+  private readonly playing = inject(GameBeingPlayed);
   private readonly infoPanel = inject(InfoPanelState);
 
   /** Opens the info panel on the Game being played, as the info button does. */
   protected howToPlay(): void {
-    this.infoPanel.game.set(this.settings.game());
+    this.infoPanel.game.set(this.playing.game());
     this.overlays.replace('menu', 'info');
   }
 
