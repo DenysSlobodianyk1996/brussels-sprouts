@@ -58,6 +58,12 @@ export class AppDriver {
     return document.title;
   }
 
+  /** Accessible name of the focused element, or '' when nothing in the app has focus. */
+  get focused(): string {
+    const active = document.activeElement;
+    return active && active !== document.body ? this.accessibleName(active) : '';
+  }
+
   /** Text of the page's main heading. */
   get heading(): string {
     return this.text(this.root.querySelector('h1'));
