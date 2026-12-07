@@ -1,5 +1,6 @@
 import { AppDriver } from '../testing/app-driver';
 import { FakePlatform } from '../testing/fake-platform';
+import { seedGameInProgress } from '../testing/game-in-progress';
 
 describe('Android back button', () => {
   let android: FakePlatform;
@@ -23,6 +24,23 @@ describe('Android back button', () => {
     expect(app.hasRole('dialog', 'How to play')).toBe(false);
     expect(app.path).toBe('/game');
     expect(app.hasRole('alertdialog', 'Leave this game?')).toBe(false);
+    expect(android.exited).toBe(false);
+  });
+
+  it('on the Game screen asks to leave instead of quitting the game', async () => {
+    seedGameInProgress();
+    const app = await boot('/game');
+
+    await app.pressBack();
+
+    expect(app.hasRole('alertdialog', 'Leave this game?')).toBe(true);
+    expect(app.path).toBe('/game');
+
+    await app.pressBack();
+
+    expect(app.hasRole('alertdialog', 'Leave this game?')).toBe(false);
+    expect(app.path).toBe('/game');
+    expect(app.hasRole('img', 'Game board')).toBe(true);
     expect(android.exited).toBe(false);
   });
 });
