@@ -79,6 +79,20 @@ export const uk: Translations = {
     moves: 'Ходи: {{count}}',
     difficulty: "Комп'ютер: {{difficulty}}",
   },
+  gameMenu: {
+    button: 'Меню',
+    menu: 'Меню',
+    newGame: 'Нова гра',
+    language: 'Мова',
+    howToPlay: 'Як грати',
+    leave: 'Вийти з гри',
+  },
+  leave: {
+    title: 'Вийти з цієї гри?',
+    warning: 'Незавершені ігри не потрапляють в історію.',
+    keep: 'Грати далі',
+    confirm: 'Вийти з гри',
+  },
   info: {
     close: 'Закрити',
     fullRules: 'Повні правила',

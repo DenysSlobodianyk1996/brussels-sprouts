@@ -291,6 +291,23 @@ export class AppDriver {
     await this.tapElement(control);
   }
 
+  /**
+   * Taps a control inside the element with this ARIA role and name, e.g. `tapIn('menu', 'Menu',
+   * 'How to play')` when a page control has the same name as a menu item.
+   */
+  async tapIn(role: string, name: string, control: string): Promise<void> {
+    const container = [...this.root.querySelectorAll(`[role="${role}"]`)].find(
+      (el) => this.accessibleName(el) === name,
+    );
+    const target = [
+      ...(container?.querySelectorAll<HTMLElement>('button, a, [role^="menuitem"]') ?? []),
+    ].find((el) => this.accessibleName(el) === control);
+    if (!target) {
+      throw new Error(`No control "${control}" in ${role} "${name}" on ${this.path}`);
+    }
+    await this.tapElement(target);
+  }
+
   /** Taps an empty spot of the page, outside any control or overlay. */
   async tapOutside(): Promise<void> {
     const page = this.root.querySelector('main') ?? this.root;

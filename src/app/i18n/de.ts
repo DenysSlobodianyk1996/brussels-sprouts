@@ -79,6 +79,20 @@ export const de: Translations = {
     moves: 'Züge: {{count}}',
     difficulty: 'Computer: {{difficulty}}',
   },
+  gameMenu: {
+    button: 'Menü',
+    menu: 'Menü',
+    newGame: 'Neues Spiel',
+    language: 'Sprache',
+    howToPlay: 'So wird gespielt',
+    leave: 'Spiel verlassen',
+  },
+  leave: {
+    title: 'Dieses Spiel verlassen?',
+    warning: 'Nicht beendete Spiele kommen nicht in den Verlauf.',
+    keep: 'Weiterspielen',
+    confirm: 'Spiel verlassen',
+  },
   info: {
     close: 'Schließen',
     fullRules: 'Alle Regeln',

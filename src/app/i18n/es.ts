@@ -79,6 +79,20 @@ export const es: Translations = {
     moves: 'Jugadas: {{count}}',
     difficulty: 'Ordenador: {{difficulty}}',
   },
+  gameMenu: {
+    button: 'Menú',
+    menu: 'Menú',
+    newGame: 'Nueva partida',
+    language: 'Idioma',
+    howToPlay: 'Cómo se juega',
+    leave: 'Salir de la partida',
+  },
+  leave: {
+    title: '¿Salir de esta partida?',
+    warning: 'Las partidas sin terminar no pasan al historial.',
+    keep: 'Seguir jugando',
+    confirm: 'Salir de la partida',
+  },
   info: {
     close: 'Cerrar',
     fullRules: 'Reglas completas',

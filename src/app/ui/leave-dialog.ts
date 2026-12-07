@@ -1,0 +1,68 @@
+import { Component, Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { GameInProgress } from '../game-in-progress/game-in-progress';
+import { Overlay, OverlayStack } from './overlay-stack';
+
+/**
+ * Leaving a game: always asked first. `ask()` opens the leave confirmation (the game menu's Leave
+ * game, Android back on the Game screen); `leave()` is its confirm.
+ */
+@Injectable({ providedIn: 'root' })
+export class LeaveGame {
+  private readonly overlays = inject(OverlayStack);
+  private readonly inProgress = inject(GameInProgress);
+  private readonly router = inject(Router);
+
+  /** Opens "Leave this game?" on top. Focus returns to `opener` if the player keeps playing. */
+  ask(opener: HTMLElement | null = null): void {
+    this.overlays.open('leave', opener);
+  }
+
+  /** Keep playing: closes the confirmation, the board is as it was. */
+  keepPlaying(): void {
+    this.overlays.close('leave');
+  }
+
+  /** Gives up the game in progress (it never reaches History) and returns to Welcome. */
+  leave(): void {
+    this.overlays.close('leave');
+    this.inProgress.clear();
+    void this.router.navigateByUrl('/');
+  }
+}
+
+/** The leave confirmation (screen 14): "Leave this game?", the History warning, two choices. */
+@Component({
+  selector: 'app-leave-dialog',
+  imports: [Overlay, TranslatePipe],
+  template: `
+    @if (overlays.isOpen('leave')) {
+      <div class="fixed inset-0 z-10 bg-ground/60" aria-hidden="true"></div>
+      <section
+        appOverlay="leave"
+        role="alertdialog"
+        aria-modal="true"
+        aria-describedby="leave-warning"
+        [attr.aria-label]="'leave.title' | translate"
+        class="fixed inset-x-4 top-1/4 z-20 mx-auto flex max-w-sm flex-col gap-2.5 rounded-sheet bg-sheet p-4.5"
+      >
+        <h2 class="font-hand text-h2 leading-none font-bold">{{ 'leave.title' | translate }}</h2>
+        <p id="leave-warning" class="text-body text-chalk-dim">
+          {{ 'leave.warning' | translate }}
+        </p>
+        <button type="button" class="btn-primary" (click)="leaving.keepPlaying()">
+          {{ 'leave.keep' | translate }}
+        </button>
+        <button type="button" class="btn-danger" (click)="leaving.leave()">
+          {{ 'leave.confirm' | translate }}
+        </button>
+      </section>
+    }
+  `,
+})
+export class LeaveDialog {
+  protected readonly overlays = inject(OverlayStack);
+  protected readonly leaving = inject(LeaveGame);
+}
