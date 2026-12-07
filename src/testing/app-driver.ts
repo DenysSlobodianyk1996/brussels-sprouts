@@ -99,7 +99,17 @@ export class AppDriver {
     if (!control) {
       throw new Error(`No button or link named "${name}" on ${this.path}`);
     }
+    this.pointAt(control);
+    control.focus();
     control.click();
+    await this.settle();
+  }
+
+  /** Taps an empty spot of the page, outside any control or overlay. */
+  async tapOutside(): Promise<void> {
+    const page = this.root.querySelector('main') ?? this.root;
+    this.pointAt(page);
+    page.click();
     await this.settle();
   }
 
@@ -119,6 +129,11 @@ export class AppDriver {
 
   async settle(): Promise<void> {
     await this.fixture.whenStable();
+  }
+
+  /** A finger or mouse going down on the element, as happens before every tap. */
+  private pointAt(el: Element): void {
+    el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
   }
 
   private get root(): HTMLElement {

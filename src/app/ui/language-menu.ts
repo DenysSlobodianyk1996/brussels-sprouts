@@ -3,15 +3,16 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { AppLanguage } from '../i18n/language';
 import { LANGUAGES, Language } from '../i18n/translations';
-import { OverlayStack } from './overlay-stack';
+import { Overlay, OverlayStack } from './overlay-stack';
 
 /** The language menu overlay: the six languages by native name, the current one ticked. */
 @Component({
   selector: 'app-language-menu',
-  imports: [TranslatePipe],
+  imports: [Overlay, TranslatePipe],
   template: `
     @if (overlays.isOpen('language')) {
       <div
+        appOverlay="language"
         role="menu"
         [attr.aria-label]="'language.menu' | translate"
         class="fixed top-[max(var(--space-12),calc(env(safe-area-inset-top)+var(--space-12)))] right-3 z-20 flex w-52 flex-col gap-0.5 rounded-card border border-line bg-board p-1.5 shadow-lg"
