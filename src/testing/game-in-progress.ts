@@ -2,6 +2,27 @@ import {
   GAME_IN_PROGRESS_KEY,
   GameInProgressRecord,
 } from '../app/game-in-progress/game-in-progress';
+import { Board, play, saveSprouts, startSprouts } from '../app/engine/sprouts';
+
+/** Three starting Dots joined in a triangle, then the middles of two sides joined: four Moves. */
+function fourMovesIn(): Board {
+  const joined = (board: Board, from: number, to: number): Board => {
+    const [a, b] = [board.dots[from], board.dots[to]];
+    return play(board, {
+      from,
+      to,
+      path: [
+        [a.x, a.y],
+        [b.x, b.y],
+      ],
+    });
+  };
+  let board = startSprouts(3, 0);
+  board = joined(board, 0, 1); // new Dot 3
+  board = joined(board, 1, 2); // new Dot 4
+  board = joined(board, 2, 0);
+  return joined(board, 3, 4);
+}
 
 /** A Sprouts game between two friends, four moves in. */
 export const OLENA_VS_TARAS: GameInProgressRecord = {
@@ -10,7 +31,7 @@ export const OLENA_VS_TARAS: GameInProgressRecord = {
   player2: { name: 'Taras', chalk: 'pink' },
   starting: 3,
   moves: 4,
-  board: null,
+  board: saveSprouts(fourMovesIn()),
 };
 
 /**

@@ -2,7 +2,6 @@ import { Point } from './engine/sprouts';
 import { COIN_TOSS } from './game-in-progress/sprouts-game';
 import { HISTORY_KEY } from './history/game-history';
 import { AppDriver, BootOptions } from '../testing/app-driver';
-import { OLENA_VS_TARAS, seedGameInProgress } from '../testing/game-in-progress';
 import { friendsGame, seedHistory } from '../testing/history-fixtures';
 
 /** With two starting Dots, A sits at (22, 50) and B at (78, 50) in board units. */
@@ -121,13 +120,21 @@ describe('Sprouts with a Friend: the end of the game', () => {
     expect(names).not.toContain('Game 1');
   });
 
-  it('clears the game in progress, keeping its players on screen', async () => {
-    seedGameInProgress({ ...OLENA_VS_TARAS, starting: 2, moves: 0 });
-    let app = await AppDriver.boot({ url: '/game' });
+  it('ends a Resumed game too: the game in progress is cleared, its players stay on screen', async () => {
+    let app = await friendsPlay();
+    for (const curve of SHORTEST_GAME.slice(0, 3)) {
+      await app.drawCurve(curve);
+    }
+    // The New game settings change meanwhile; the saved game keeps its own.
+    localStorage.setItem('game', 'brussels');
+    localStorage.setItem('opponent', 'computer');
+    app = await app.reload();
 
-    await playOut(app);
+    await app.drawCurve(SHORTEST_GAME[3]);
 
     expect(app.result).toEqual({ winner: 'Taras wins!', colour: 'pink' });
+    expect(app.shows('Olena had no move left after move 4.')).toBe(true);
+    expect(app.drawing('Game board')?.curves).toEqual(['lime', 'pink', 'lime', 'pink']);
     app = await app.visit('/');
     expect(app.hasControl('Resume')).toBe(false);
   });

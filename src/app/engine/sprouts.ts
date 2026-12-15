@@ -267,3 +267,89 @@ function insertMidpoint(points: readonly Point[]): { point: Point; points: Point
 function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
+
+/**
+ * A game in progress as it is saved between visits: plain JSON. The Move count and whose turn it is
+ * follow from the Curves and the coin toss, so they are not stored twice.
+ */
+export interface SavedSprouts {
+  readonly dots: readonly Dot[];
+  readonly curves: readonly Curve[];
+  readonly firstPlayer: PlayerIndex;
+}
+
+export function saveSprouts({ dots, curves, firstPlayer }: Board): SavedSprouts {
+  return { dots, curves, firstPlayer };
+}
+
+/**
+ * The board a saved form describes, or null when it can't be read: a wrong shape, or Dots, Curves
+ * and turns out of step with each other (every Move adds one Dot and one Curve, in turn from the
+ * first player).
+ */
+export function readSprouts(value: unknown): Board | null {
+  if (!isObject(value) || !isPlayer(value['firstPlayer'])) {
+    return null;
+  }
+  const { dots, curves } = value;
+  const firstPlayer = value['firstPlayer'];
+  if (!Array.isArray(dots) || !dots.every(isDot) || !Array.isArray(curves)) {
+    return null;
+  }
+  const moves = curves.length;
+  const inTurn = curves.every(
+    (curve, i) =>
+      isCurve(curve) && curve.player === (i % 2 === 0 ? firstPlayer : other(firstPlayer)),
+  );
+  if (!inTurn || dots.length <= moves) {
+    return null;
+  }
+  return {
+    dots: dots.map(({ x, y, lives }) => ({ x, y, lives })),
+    curves: curves.map(({ player, points }: Curve) => ({
+      player,
+      points: points.map(([x, y]) => [x, y] as const),
+    })),
+    moves,
+    firstPlayer,
+    turn: moves % 2 === 0 ? firstPlayer : other(firstPlayer),
+  };
+}
+
+function other(player: PlayerIndex): PlayerIndex {
+  return player === 0 ? 1 : 0;
+}
+
+function isDot(value: unknown): value is Dot {
+  return (
+    isObject(value) &&
+    isCoordinate(value['x']) &&
+    isCoordinate(value['y']) &&
+    Number.isInteger(value['lives']) &&
+    (value['lives'] as number) >= 0 &&
+    (value['lives'] as number) <= 3
+  );
+}
+
+function isCurve(value: unknown): value is Curve {
+  const points = isObject(value) ? value['points'] : null;
+  return (
+    isObject(value) &&
+    isPlayer(value['player']) &&
+    Array.isArray(points) &&
+    points.length >= 2 &&
+    points.every((p) => Array.isArray(p) && p.length === 2 && p.every(isCoordinate))
+  );
+}
+
+function isPlayer(value: unknown): value is PlayerIndex {
+  return value === 0 || value === 1;
+}
+
+function isCoordinate(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

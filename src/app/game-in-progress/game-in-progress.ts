@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
+import { readSprouts } from '../engine/sprouts';
 import {
   CHALKS,
   Chalk,
@@ -28,8 +29,7 @@ export interface PlayingComputer {
 }
 
 /**
- * An unfinished game, saved so the player can Resume it. The Game feature writes it on every move;
- * the shell only reads and clears it.
+ * An unfinished game, saved after every Move so the player can Resume it.
  */
 export interface GameInProgressRecord {
   game: Game;
@@ -39,7 +39,10 @@ export interface GameInProgressRecord {
   starting: number;
   /** Moves played so far. */
   moves: number;
-  /** The board in the engine's serialisable form; opaque to the shell. */
+  /**
+   * The board in the engine's saved form (`SavedSprouts` in Sprouts), in step with `moves` and
+   * `starting`. Brussels Sprouts has no engine yet, so its board is not read.
+   */
   board: unknown;
 }
 
@@ -49,6 +52,16 @@ export class GameInProgress {
   private readonly _record = signal(readRecord());
 
   readonly record = this._record.asReadonly();
+
+  /** Saves the game after a Move, replacing any game saved before. */
+  save(record: GameInProgressRecord): void {
+    this._record.set(record);
+    try {
+      localStorage.setItem(GAME_IN_PROGRESS_KEY, JSON.stringify(record));
+    } catch {
+      // Storage unavailable: the game goes on, but can't be resumed after the app closes.
+    }
+  }
 
   clear(): void {
     this._record.set(null);
@@ -84,8 +97,18 @@ function isRecord(value: unknown): value is GameInProgressRecord {
     (isPerson(value['player2']) || isComputer(value['player2'], game)) &&
     isCount(value['starting'], min) &&
     (value['starting'] as number) <= max &&
-    isCount(value['moves'], 0)
+    isCount(value['moves'], 0) &&
+    boardInStep(game, value['board'], value['starting'] as number, value['moves'] as number)
   );
+}
+
+/** A Sprouts board must be readable and match the record's starting Dots and Move count. */
+function boardInStep(game: Game, saved: unknown, starting: number, moves: number): boolean {
+  if (game !== 'sprouts') {
+    return true; // No Brussels Sprouts engine yet to read its board.
+  }
+  const board = readSprouts(saved);
+  return board !== null && board.moves === moves && board.dots.length === starting + moves;
 }
 
 function isPerson(value: unknown): value is PlayingPerson {
