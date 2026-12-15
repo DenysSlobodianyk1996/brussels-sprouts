@@ -118,6 +118,15 @@ export function winner(board: BrusselsBoard): PlayerIndex | null {
 }
 
 /**
+ * B4: how many Moves are left. Every game of n starting Crosses lasts exactly 5n − 2 Moves, and
+ * every Move adds one Cross, so n is the Crosses not made by a Stroke.
+ */
+export function movesLeft(board: BrusselsBoard): number {
+  const starting = board.crosses.length - board.moves;
+  return 5 * starting - 2 - board.moves;
+}
+
+/**
  * The end a finger is on: the nearest Free end within SNAP_RADIUS (never `from`, where the Move
  * started), else, when finishing a Move, the nearest end already joined, so the Move can be refused
  * with its reason. Null when there is none.
@@ -404,6 +413,7 @@ export const brussels: Rules<BrusselsBoard> = {
   refusal,
   play,
   winner,
+  movesLeft,
   snapshot,
   save: saveBrussels,
   read: readBrussels,

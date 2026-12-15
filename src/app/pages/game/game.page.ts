@@ -161,10 +161,8 @@ export class GamePage {
    */
   protected readonly setup = this.play.setup;
 
-  /** Brussels Sprouts: how many Moves are left (B4, A1: 5n − 2 in all); null in Sprouts. */
-  protected readonly movesLeft = computed(() =>
-    this.setup.game === 'brussels' ? 5 * this.setup.starting - 2 - this.play.board().moves : null,
-  );
+  /** Brussels Sprouts: how many Moves are left (B4, A1); null in Sprouts. */
+  protected readonly movesLeft = computed(() => this.play.rules.movesLeft(this.play.board()));
 
   /** Whose Move it is: 0 = player 1, 1 = player 2. */
   protected readonly toMove = computed(() => this.play.board().turn);

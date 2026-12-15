@@ -5,6 +5,7 @@ import {
   endNear,
   ends,
   freeEnds,
+  movesLeft,
   play,
   readBrussels,
   refusal,
@@ -160,6 +161,12 @@ describe('Brussels Sprouts', () => {
         }
       }, 30_000);
     }
+
+    it('counts the Moves left down from 5n − 2 to none at the end', () => {
+      const positions = playOut(startBrussels(3, 0), seededRandom(7));
+
+      expect(positions.map(movesLeft)).toEqual([13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+    });
   });
 
   describe('C2: a curve must not cross itself, another curve or a Cross', () => {

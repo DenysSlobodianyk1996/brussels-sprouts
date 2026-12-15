@@ -82,6 +82,8 @@ export interface Rules<B extends Position = Position> {
   play(board: B, move: Move): B;
   /** C5: the winner once the player to move has no legal Move, else null. */
   winner(board: B): PlayerIndex | null;
+  /** How many Moves are left when the Game fixes its length (Brussels Sprouts, B4), else null. */
+  movesLeft(board: B): number | null;
   /** The board in the form History stores. */
   snapshot(board: B): BoardSnapshot;
   /** The board as plain JSON, to save a game in progress. */

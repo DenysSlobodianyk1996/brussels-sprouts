@@ -298,6 +298,8 @@ export const sprouts: Rules<Board> = {
   refusal,
   play,
   winner,
+  // A Sprouts game's length depends on how it is played (S6).
+  movesLeft: () => null,
   snapshot,
   save: saveSprouts,
   read: readSprouts,
