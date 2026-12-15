@@ -1,3 +1,4 @@
+import { isBoardSnapshot } from './board-snapshot';
 import {
   BOARD_SIZE,
   SNAP_RADIUS,
@@ -7,6 +8,7 @@ import {
   dotNear,
   play,
   refusal,
+  snapshot,
   startSprouts,
   starts,
   targets,
@@ -379,6 +381,24 @@ describe('Sprouts', () => {
       expect(board.moves).toBe(5);
       expect(winner(board)).not.toBeNull();
     });
+  });
+
+  it('gives the final board in the History form: every Dot and every Curve with its player', () => {
+    const board = playAll(startSprouts(2, 1), SHORTEST_TWO_DOT_GAME);
+
+    const final = snapshot(board);
+
+    expect(isBoardSnapshot(JSON.parse(JSON.stringify(final)))).toBe(true);
+    expect(final).toMatchObject({ width: BOARD_SIZE, height: BOARD_SIZE });
+    expect(final.marks).toEqual(board.dots.map(({ x, y }) => ({ x, y })));
+    expect(final.curves.map((curve) => curve.player)).toEqual([1, 0, 1, 0]);
+    expect(final.curves[1].points).toEqual([
+      [22, 50],
+      [22, 20],
+      [50, 20],
+      [78, 20],
+      [78, 50],
+    ]);
   });
 
   it('finds the Dot a finger is on: the nearest within the snap radius', () => {

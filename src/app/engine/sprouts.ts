@@ -4,6 +4,7 @@
  * board units, and a Move is judged on that geometry.
  */
 
+import { BoardSnapshot } from './board-snapshot';
 import { Point, distance, distanceToSegment, samePoint, segmentsMeet } from './geometry';
 import { Edge, regions } from './regions';
 
@@ -105,6 +106,16 @@ export function winner(board: Board): PlayerIndex | null {
     return lives.length >= 2 || lives.some((l) => l >= 2);
   });
   return room ? null : board.turn === 0 ? 1 : 0;
+}
+
+/** The board in the form History stores (`BoardSnapshot`): every Dot, every Curve with its player. */
+export function snapshot(board: Board): BoardSnapshot {
+  return {
+    width: BOARD_SIZE,
+    height: BOARD_SIZE,
+    marks: board.dots.map(({ x, y }) => ({ x, y })),
+    curves: board.curves.map(({ player, points }) => ({ player, points })),
+  };
 }
 
 /** The Dot nearest to `point` within SNAP_RADIUS, or null when there is none. */
