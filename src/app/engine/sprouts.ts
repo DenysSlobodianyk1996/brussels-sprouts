@@ -63,8 +63,39 @@ export interface Move {
   readonly path: readonly Point[];
 }
 
+/** Why a Move is illegal; the UI translates it. */
+export type Refusal = 'full' | 'loopNeedsTwoLives';
+
+/** The Dots a Move may start from: those with Lives left (S5). */
+export function starts(board: Board): number[] {
+  return board.dots.flatMap((dot, i) => (dot.lives > 0 ? [i] : []));
+}
+
+/** The Dots a Move starting at `from` may end on: any other Dot with Lives, or `from` itself for a loop. */
+export function targets(board: Board, from: number): number[] {
+  return board.dots.flatMap((dot, i) =>
+    dot.lives >= (i === from ? 2 : 1) && board.dots[from].lives > 0 ? [i] : [],
+  );
+}
+
+/** Why a Move is illegal, or null when it may be played. */
+export function refusal(board: Board, move: Move): Refusal | null {
+  const { from, to } = move;
+  if (board.dots[from].lives === 0 || board.dots[to].lives === 0) {
+    return 'full';
+  }
+  if (from === to && board.dots[from].lives < 2) {
+    return 'loopNeedsTwoLives';
+  }
+  return null;
+}
+
 /** Plays a legal Move: draws the Curve, uses the Lives of its ends and puts a new Dot at its middle. */
 export function play(board: Board, move: Move): Board {
+  const refused = refusal(board, move);
+  if (refused) {
+    throw new Error(`Illegal move: ${refused}`);
+  }
   const points = curveOf(board, move);
   const { point: middle, points: split } = insertMidpoint(points);
   const dots = board.dots.map((dot, i) =>

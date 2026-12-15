@@ -1,4 +1,4 @@
-import { BOARD_SIZE, Board, Move, play, startSprouts } from './sprouts';
+import { BOARD_SIZE, Board, Move, play, refusal, startSprouts, starts, targets } from './sprouts';
 
 /** Two starting Dots: A at (22, 50) and B at (78, 50). */
 const A = 0;
@@ -74,6 +74,68 @@ describe('Sprouts', () => {
     board = play(board, straight(board, 1, 2));
     expect(board.turn).toBe(1);
     expect(board.moves).toBe(2);
+  });
+
+  describe('S5: a Dot with no Lives left is full', () => {
+    /** A has made two loops' worth of ends: a loop (2) and a curve to B (1). */
+    function withFullA(): Board {
+      const board = play(startSprouts(2, 0), loopAround(A));
+      return play(board, {
+        from: A,
+        to: B,
+        path: [
+          [22, 50],
+          [50, 70],
+          [78, 50],
+        ],
+      });
+    }
+
+    it('no curve may start or end on it', () => {
+      const board = withFullA();
+
+      expect(board.dots[A].lives).toBe(0);
+      expect(starts(board)).not.toContain(A);
+      expect(targets(board, B)).not.toContain(A);
+      expect(
+        refusal(board, {
+          from: B,
+          to: A,
+          path: [
+            [78, 50],
+            [50, 90],
+            [22, 50],
+          ],
+        }),
+      ).toBe('full');
+      expect(
+        refusal(board, {
+          from: A,
+          to: B,
+          path: [
+            [22, 50],
+            [50, 90],
+            [78, 50],
+          ],
+        }),
+      ).toBe('full');
+    });
+
+    it('a loop needs two Lives, so a Dot with one Life cannot loop', () => {
+      const board = play(startSprouts(2, 0), loopAround(A));
+
+      expect(board.dots[A].lives).toBe(1);
+      expect(targets(board, A)).not.toContain(A);
+      expect(refusal(board, loopAround(A))).toBe('loopNeedsTwoLives');
+    });
+
+    it('Dots with Lives are where a Move may start and end, the start itself only for a loop', () => {
+      const board = startSprouts(3, 0);
+
+      expect(starts(board)).toEqual([0, 1, 2]);
+      expect(targets(board, 0)).toEqual([0, 1, 2]);
+      expect(refusal(board, straight(board, 0, 1))).toBeNull();
+    });
   });
 });
 
