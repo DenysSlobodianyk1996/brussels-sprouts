@@ -65,6 +65,12 @@ const SEARCH_SHARE = 0.5;
 const DRAWING_SHARE = 0.8;
 
 /**
+ * The share of the budget after which any Move found so far is played: the rest is left for the
+ * routing under way to finish.
+ */
+const FALLBACK_SHARE = 0.9;
+
+/**
  * How many Curves normal routes for a pair of Dots before it tries another pair: for a winning
  * Move, and for one whose outcome is still open.
  */
@@ -84,9 +90,13 @@ export function computerMove(
   random: Random,
   thinking: Thinking = THINKING,
 ): Move {
+  const start = thinking.now();
+  const late = () => thinking.now() > start + thinking.budget * FALLBACK_SHARE;
+  // Every legal Move routed on the way, kept for when time runs out.
+  const found = new Roomiest(board);
   const move =
-    (difficulty === 'normal' ? planned(board, random, thinking) : null) ??
-    drawn(board, shuffle(pairs(board), random), random);
+    (difficulty === 'normal' ? planned(board, random, thinking, found) : null) ??
+    drawn(board, shuffle(pairs(board), random), random, late, found);
   if (!move) {
     throw new Error('No Move left to play');
   }
@@ -98,7 +108,12 @@ export function computerMove(
  * Then it draws a Move that leads to a winning position if it found one, else to one whose outcome
  * is still open; null if it draws none in time, or every Move loses.
  */
-function planned(board: Board, random: Random, { budget, now }: Thinking): Move | null {
+function planned(
+  board: Board,
+  random: Random,
+  { budget, now }: Thinking,
+  found: Roomiest,
+): Move | null {
   const start = now();
   const deadline = start + budget * SEARCH_SHARE;
   const end = start + budget * DRAWING_SHARE;
@@ -123,8 +138,8 @@ function planned(board: Board, random: Random, { budget, now }: Thinking): Move 
   const late = () => now() > end;
   // Any Move will do once every one loses: `drawn` finds one.
   return (
-    realized(board, winning, random, ATTEMPTS, late) ??
-    realized(board, open, random, OPEN_ATTEMPTS, late)
+    realized(board, winning, random, ATTEMPTS, late, found) ??
+    realized(board, open, random, OPEN_ATTEMPTS, late, found)
   );
 }
 
@@ -139,6 +154,7 @@ function realized(
   random: Random,
   attempts: number,
   late: () => boolean,
+  found: Roomiest,
 ): Move | null {
   const targets = new Set(wanted.map((option) => labelled(option.position)));
   const pairs = new Map<string, Option[]>();
@@ -154,6 +170,9 @@ function realized(
         return best.safe ? best.move : null;
       }
       const move = routed(board, from, to, routing, random);
+      if (move) {
+        found.offer(move);
+      }
       if (move && targets.has(labelled(positionOf(play(board, move)))) && best.offer(move)) {
         return move;
       }
@@ -262,13 +281,22 @@ const AROUND: readonly Point[] = [
  * A Move the engine accepts joining one of the pairs of Dots, tried in order at each routing, or
  * null when none can be drawn. A roomy Move is preferred; when the first few routings find none,
  * the roomiest Move found so far is taken if it is safe, and any only when no routing finds a
- * safe one.
+ * safe one. Once it is `late`, the roomiest Move found so far is taken (`best` may hold some
+ * already), or else the first found.
  */
-function drawn(board: Board, candidates: readonly [number, number][], random: Random): Move | null {
-  const best = new Roomiest(board);
+function drawn(
+  board: Board,
+  candidates: readonly [number, number][],
+  random: Random,
+  late: () => boolean,
+  best: Roomiest,
+): Move | null {
   const tries = (routings: (from: number, to: number) => readonly Routing[]) => {
     for (const [from, to] of candidates) {
       for (const routing of routings(from, to)) {
+        if (best.move && late()) {
+          return true;
+        }
         const move = routed(board, from, to, routing, random);
         if (move && best.offer(move)) {
           return true;

@@ -139,6 +139,29 @@ describe('The Computer at normal, in Sprouts', () => {
     expect(performance.now() - started).toBeLessThan(budget);
     expect(refusal(board, move)).toBeNull();
   });
+
+  it('answers within its time budget late in a crowded game', () => {
+    // After 18 Moves of a seven-Dot game only one pair of Dots is left to join, through narrow
+    // gaps: normal once took nearly twice its budget, drawing a Move again after searching.
+    const random = seededRandom(4);
+    let board = startSprouts(7, 0);
+    while (board.moves < 18) {
+      board = play(board, computerMove(board, 'easy', random));
+    }
+    const budget = 600;
+
+    for (let seed = 1; seed <= 3; seed++) {
+      const started = performance.now();
+
+      const move = computerMove(board, 'normal', seededRandom(seed), {
+        budget,
+        now: () => performance.now(),
+      });
+
+      expect(performance.now() - started).toBeLessThan(budget);
+      expect(refusal(board, move)).toBeNull();
+    }
+  });
 });
 
 describe('The Computer never stalls while a Move is left', () => {
