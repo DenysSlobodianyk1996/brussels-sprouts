@@ -6,7 +6,9 @@ import {
   Point,
   dotNear,
   play,
+  readSprouts,
   refusal,
+  saveSprouts,
   startSprouts,
   starts,
   targets,
@@ -279,6 +281,91 @@ describe('Sprouts', () => {
           ],
         }),
       ).toBe('crossesCurve');
+    });
+  });
+
+  describe('the saved form of a game in progress', () => {
+    /** Three Moves in from a coin toss player 2 won: a loop, a curve and a curve to a new Dot. */
+    function threeMovesIn(): Board {
+      let board = play(startSprouts(2, 1), loopAround(A));
+      board = play(board, straight(board, A, B));
+      return play(board, {
+        from: B,
+        to: 3,
+        path: [
+          [78, 50],
+          [70, 80],
+          [50, 50],
+        ],
+      });
+    }
+
+    it('round-trips through JSON to an identical position', () => {
+      const board = threeMovesIn();
+
+      const restored = readSprouts(JSON.parse(JSON.stringify(saveSprouts(board))));
+
+      expect(restored).toEqual(board);
+      expect(restored?.turn).toBe(0);
+      expect(restored?.moves).toBe(3);
+    });
+
+    it('round-trips a board before the first Move', () => {
+      const board = startSprouts(4, 1);
+
+      expect(readSprouts(JSON.parse(JSON.stringify(saveSprouts(board))))).toEqual(board);
+    });
+
+    it('reads anything else as no board', () => {
+      const saved = saveSprouts(threeMovesIn());
+      const unreadable: unknown[] = [
+        null,
+        42,
+        'board',
+        [],
+        {},
+        { ...saved, dots: 'none' },
+        { ...saved, dots: [] },
+        { ...saved, dots: [{ x: 1, y: 2 }] },
+        { ...saved, dots: [{ x: 1, y: 2, lives: 4 }] },
+        { ...saved, dots: [{ x: 1, y: 2, lives: 1.5 }] },
+        { ...saved, dots: [{ x: 'a', y: 2, lives: 1 }] },
+        { ...saved, curves: null },
+        {
+          ...saved,
+          curves: [
+            {
+              player: 2,
+              points: [
+                [0, 0],
+                [1, 1],
+              ],
+            },
+          ],
+        },
+        { ...saved, curves: [{ player: 0, points: [[0, 0]] }] },
+        {
+          ...saved,
+          curves: [
+            {
+              player: 0,
+              points: [
+                [0, 'x'],
+                [1, 1],
+              ],
+            },
+          ],
+        },
+        { ...saved, firstPlayer: 2 },
+        // More Curves than new Dots: Moves and Dots out of step.
+        { ...saved, dots: saved.dots.slice(0, 3) },
+        // Curves not drawn in turn from the first player.
+        { ...saved, firstPlayer: 0 },
+      ];
+
+      for (const value of unreadable) {
+        expect(readSprouts(value)).toBeNull();
+      }
     });
   });
 
