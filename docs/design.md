@@ -53,7 +53,7 @@ Numbers match the canvas's "All screens" boards.
 1. **Welcome, first visit:** title, pitch, How to play (Sprouts), Start; language button top-right.
 2. **Welcome, returning:** the unfinished game as a card with Resume; New game below.
 3. **New game sheet, two players:** Game toggle (Sprouts / Brussels Sprouts), Opponent toggle (Friend / Computer), names with chalk colours, starting dots/crosses stepper, Play; History accordion at the foot.
-4. **New game sheet, vs computer** (the default opponent): player 2 becomes a fixed "Computer" row. In Sprouts a Difficulty toggle (easy / strong / perfect, default strong) sits under it; in Brussels Sprouts it is hidden and a one-line teaser about the trick shows instead.
+4. **New game sheet, vs computer** (the default opponent): player 2 becomes a fixed "Computer" row. In Sprouts a Difficulty toggle (easy / normal, default normal) sits under it; in Brussels Sprouts it is hidden and a one-line teaser about the trick shows instead.
 5. **History open:** last 20 finished games, newest first; an opened entry shows the final board, game, n, moves, who started, date. No clear button.
 6. **Game, your turn:** full-bleed board, top bar (menu, "Sprouts · move 3", info), free dots ringed in `--hint`, turn pill. The first move shows a coin-toss note ("Olena goes first").
 7. **Game, drawing (legal):** dashed line follows the finger in the player's colour; valid targets ringed.
