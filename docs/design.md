@@ -51,9 +51,9 @@ Flow: **Welcome → New game sheet → Game → Result sheet**. Pages: `/` Welco
 
 Numbers match the canvas's "All screens" boards.
 
-1. **Welcome, first visit:** title, pitch, How to play (Sprouts), Start; language button top-right.
+1. **Welcome, first visit:** title, pitch, How to play with a tab per Game (starting on the Game selected for New game; no Full rules link), Start; language and info buttons top-right.
 2. **Welcome, returning:** the unfinished game as a card with Resume; New game below.
-3. **New game sheet, two players:** Game toggle (Sprouts / Brussels Sprouts), Opponent toggle (Friend / Computer), names with chalk colours, starting dots/crosses stepper, Play; History accordion at the foot.
+3. **New game sheet, two players:** Game toggle (Sprouts / Brussels Sprouts), Opponent toggle (Friend / Computer), names with chalk colours, starting dots/crosses stepper, Play; History accordion at the foot. A header over the board has Home (back to Welcome) top-left and the language and info buttons top-right; info opens on the Game selected on the sheet.
 4. **New game sheet, vs computer** (the default opponent): player 2 becomes a fixed "Computer" row. In Sprouts a Difficulty toggle (easy / normal, default normal) sits under it; in Brussels Sprouts it is hidden and a one-line teaser about the trick shows instead.
 5. **History open:** last 20 finished games, newest first; an opened entry shows the final board, game, n, moves, who started, date. No clear button.
 6. **Game, your turn:** full-bleed board, top bar (menu, "Sprouts · move 3", info), free dots ringed in `--hint`, turn pill. The first move shows a coin-toss note ("Olena goes first").
@@ -70,7 +70,7 @@ Numbers match the canvas's "All screens" boards.
 
 ## 4. Components
 
-- **How to play:** animated board stepping through five rules of the selected game (Sprouts: dots and lives, joining, the new dot, no crossing, last mover wins; Brussels Sprouts: the same with crosses and strokes), with the numbered steps listed beside it. Auto-plays; tapping a step takes control. One component, used on Welcome and in the info panel.
+- **How to play:** animated board stepping through five rules of the selected game (Sprouts: dots and lives, joining, the new dot, no crossing, last mover wins; Brussels Sprouts: the same with crosses and strokes), with the numbered steps listed beside it. Auto-plays; tapping a step takes control. One component, used on Welcome and in the info panel, both times under the same Game tabs.
 - **Bottom sheet:** handle, Caveat title, content; drags down to dismiss.
 - **History accordion:** last 20 finished games: players (in their colours) and winner; an opened entry shows the final board, game, n, moves, who started, date and time. No clear button.
 - **Turn pill:** player colour dot + Caveat line.
