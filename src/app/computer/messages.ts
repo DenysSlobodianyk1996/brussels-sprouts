@@ -4,12 +4,12 @@
  */
 
 import type { Difficulty } from '../engine/computer';
-import type { Board, Move } from '../engine/sprouts';
+import type { Move, Position } from '../engine/rules';
 
 /** A position to answer: the Computer is the player to move on `board`. */
 export interface ComputerRequest {
   readonly id: number;
-  readonly board: Board;
+  readonly board: Position;
   /** The Game being played (the New game setting's values; the worker has no Angular). */
   readonly game: 'sprouts' | 'brussels';
   readonly difficulty: Difficulty | null;

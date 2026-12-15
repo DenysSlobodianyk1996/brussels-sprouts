@@ -5,13 +5,13 @@
  * board and menus stay responsive while it thinks.
  */
 
-import { computerMove } from '../engine/computer';
+import { COMPUTERS } from '../engine/computers';
 import type { ComputerReply, ComputerRequest } from './messages';
 
 addEventListener('message', ({ data }: MessageEvent<ComputerRequest>) => {
   let reply: ComputerReply;
   try {
-    reply = { id: data.id, move: computerMove(data.board, data.difficulty, Math.random) };
+    reply = { id: data.id, move: COMPUTERS[data.game](data.board, data.difficulty, Math.random) };
   } catch (error) {
     reply = { id: data.id, error: String(error) };
   }
