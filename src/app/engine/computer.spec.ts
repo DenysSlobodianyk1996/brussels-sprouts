@@ -1,5 +1,6 @@
 import { computerMove, seededRandom } from './computer';
-import { Board, Move, play, refusal, startSprouts, winner } from './sprouts';
+import { Board, Move, play, readSprouts, refusal, startSprouts, winner } from './sprouts';
+import crowded from '../../testing/crowded-sprouts.json';
 
 /** Plays a whole game with the Computer on both sides, checking every Move it returns. */
 function playOut(board: Board, seed: number): Board {
@@ -66,5 +67,26 @@ describe('The Computer at easy, in Sprouts', () => {
     expect(computerMove(board, 'easy', seededRandom(7))).toEqual(
       computerMove(board, 'easy', seededRandom(7)),
     );
+  });
+});
+
+describe('The Computer never stalls while a Move is left', () => {
+  it('draws a Move next to a Dot squeezed against an older Curve', () => {
+    // Seed 35 of six-Dot games between two easy Computers once ended here: the Region model let
+    // Dots 6 and 19 meet, but no Curve was routed through the narrow gap between them.
+    const board = readSprouts(crowded)!;
+
+    for (const difficulty of ['easy', 'normal'] as const) {
+      const move = computerMove(board, difficulty, seededRandom(35));
+      expect(refusal(board, move)).toBeNull();
+    }
+  });
+
+  it('plays to the end the six-Dot games that once stalled', () => {
+    for (const seed of [35, 49, 114, 117, 130, 167, 170, 286]) {
+      const end = playOut(startSprouts(6, 0), seed);
+
+      expect(winner(end)).not.toBeNull();
+    }
   });
 });

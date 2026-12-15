@@ -5,7 +5,8 @@
  */
 
 import { Random, Routing, route, shuffle } from './routing';
-import { BOARD_SIZE, Board, DOT_RADIUS, Move, refusal, starts, targets } from './sprouts';
+import { Point, distance, distanceToSegment } from './geometry';
+import { BOARD_SIZE, Board, DOT_RADIUS, Move, play, refusal, starts, targets } from './sprouts';
 
 export type { Random } from './routing';
 
@@ -14,14 +15,24 @@ export type Difficulty = 'easy' | 'normal';
 
 /**
  * How to route, in order: first coarse and roomy, keeping well clear of other Dots so that no
- * narrow pinch is left for later Moves; then finer and closer; last, off the edge of the board.
+ * narrow pinch is left for later Moves; then finer and closer; then off the edge of the board; last,
+ * very fine, for a Dot already squeezed against a Curve.
  */
 const ROUTINGS: readonly Routing[] = [
   { step: 1, room: 3, overflow: 0 },
+  { step: 0.5, room: 1, overflow: 0 },
   { step: 0.5, room: 0, overflow: 0 },
   { step: 0.25, room: 0, overflow: 0 },
   { step: 0.5, room: 0, overflow: 10 },
+  { step: 0.25, room: 0, overflow: 10 },
+  { step: 0.125, room: 0, overflow: 0 },
 ];
+
+/**
+ * How far a new Dot keeps from other Curves and Dots, and a Curve from other Dots, for a Move to
+ * count as roomy: closer, and a later Curve may find no way out of the Dot on that side.
+ */
+const SPACE = { dot: 3, curve: DOT_RADIUS + 1 };
 
 /**
  * A legal Move for the player to move. Easy (and, until it searches ahead, normal) picks uniformly
@@ -29,13 +40,30 @@ const ROUTINGS: readonly Routing[] = [
  * back to another. Throws only when the game is over.
  */
 export function computerMove(board: Board, _difficulty: Difficulty | null, random: Random): Move {
-  const candidates = shuffle(pairs(board), random);
+  const move = drawn(board, shuffle(pairs(board), random), random);
+  if (!move) {
+    throw new Error('No Move left to play');
+  }
+  return move;
+}
+
+/**
+ * A Move the engine accepts joining one of the pairs of Dots, tried in order at each routing, or
+ * null when none can be drawn. A roomy Move is preferred; a cramped one is taken only when the
+ * routing that found it finds no roomy one.
+ */
+function drawn(board: Board, candidates: readonly [number, number][], random: Random): Move | null {
   for (const routing of ROUTINGS) {
+    let cramped: Move | null = null;
     for (const [from, to] of candidates) {
       const move = routed(board, from, to, routing, random);
-      if (move) {
+      if (move && roomy(board, move)) {
         return move;
       }
+      cramped ??= move;
+    }
+    if (cramped) {
+      return cramped;
     }
   }
   // Two Dots too close for the grid may still be joined by a straight line.
@@ -46,7 +74,23 @@ export function computerMove(board: Board, _difficulty: Difficulty | null, rando
       return move;
     }
   }
-  throw new Error('No Move left to play');
+  return null;
+}
+
+/** Whether a legal Move leaves room round its new Dot, and passes other Dots with room to spare. */
+function roomy(board: Board, move: Move): boolean {
+  const after = play(board, move);
+  const dot = after.dots[after.dots.length - 1];
+  const curve = after.curves[after.curves.length - 1].points;
+  const near = (p: Point, points: readonly Point[], space: number) =>
+    points.slice(1).some((end, i) => distanceToSegment(p, points[i], end) < space);
+  const centre: Point = [dot.x, dot.y];
+  const ends = new Set([move.from, move.to]);
+  return (
+    !board.curves.some(({ points }) => near(centre, points, SPACE.dot)) &&
+    !board.dots.some(({ x, y }, i) => !ends.has(i) && distance(centre, [x, y]) < SPACE.dot) &&
+    !board.dots.some(({ x, y }, i) => !ends.has(i) && near([x, y], curve, SPACE.curve))
+  );
 }
 
 /** Every pair of Dots a Move may join (a loop is a Dot paired with itself), each once. */
