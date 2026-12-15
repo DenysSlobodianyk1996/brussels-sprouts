@@ -1,6 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 
-import { Chalk, Game, NewGameSettings } from '../settings/new-game-settings';
+import { Chalk, Difficulty, Game, NewGameSettings } from '../settings/new-game-settings';
 import { GameInProgress } from './game-in-progress';
 
 /** A player as the Game screen shows them; `chalk` null = the Computer. */
@@ -44,6 +44,16 @@ export class GameBeingPlayed {
   readonly starting = computed(
     () => this.inProgress.record()?.starting ?? this.settings.starting(),
   );
+
+  /** The Computer's Difficulty in Sprouts; null against a Friend and in Brussels Sprouts. */
+  readonly difficulty = computed<Difficulty | null>(() => {
+    const record = this.inProgress.record();
+    if (record) {
+      return 'computer' in record.player2 ? record.player2.computer : null;
+    }
+    const s = this.settings;
+    return s.opponent() === 'computer' && s.game() === 'sprouts' ? s.difficulty() : null;
+  });
 
   /** True against the Computer. */
   readonly vsComputer = computed(() => this.players()[1].chalk === null);
