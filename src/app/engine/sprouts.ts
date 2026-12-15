@@ -4,13 +4,15 @@
  * board units, and a Move is judged on that geometry.
  */
 
+import { Point, distance, distanceToSegment, samePoint, segmentsMeet } from './geometry';
+
 /** The board is a BOARD_SIZE x BOARD_SIZE square of board units, whatever the screen. */
 export const BOARD_SIZE = 100;
 
 /** A Dot's radius: a curve passing closer than this to a Dot runs through it (C2). */
 export const DOT_RADIUS = 2;
 
-export type Point = readonly [number, number];
+export type { Point } from './geometry';
 export type PlayerIndex = 0 | 1;
 
 export interface Dot {
@@ -53,18 +55,19 @@ export function startSprouts(n: number, firstPlayer: PlayerIndex): Board {
 }
 
 /**
- * A Move as drawn: the Dot it starts from, the Dot it ends on (the same one for a loop), and the
- * pointer's path in board units. The path may start and end anywhere near the two Dots: the engine
- * joins it to their centres.
+ * A Move as drawn: the Dot it starts from, the Dot it ends on (the same one for a loop; null while
+ * it is still being drawn), and the pointer's path in board units. The path may start and end
+ * anywhere near the two Dots: the engine joins it to their centres.
  */
 export interface Move {
   readonly from: number;
-  readonly to: number;
+  readonly to: number | null;
   readonly path: readonly Point[];
 }
 
 /** Why a Move is illegal; the UI translates it. */
-export type Refusal = 'full' | 'loopNeedsTwoLives';
+export type Refusal =
+  'full' | 'loopNeedsTwoLives' | 'crossesDot' | 'crossesCurve' | 'crossesItself';
 
 /** The Dots a Move may start from: those with Lives left (S5). */
 export function starts(board: Board): number[] {
@@ -78,52 +81,88 @@ export function targets(board: Board, from: number): number[] {
   );
 }
 
-/** Why a Move is illegal, or null when it may be played. */
+/**
+ * Why a Move is illegal, or null when it may be played. A Move still being drawn (`to` null) is
+ * checked as far as it goes.
+ */
 export function refusal(board: Board, move: Move): Refusal | null {
   const { from, to } = move;
-  if (board.dots[from].lives === 0 || board.dots[to].lives === 0) {
+  if (board.dots[from].lives === 0 || (to !== null && board.dots[to].lives === 0)) {
     return 'full';
   }
   if (from === to && board.dots[from].lives < 2) {
     return 'loopNeedsTwoLives';
   }
-  return null;
+  return crossing(board, move, curveOf(board, move));
+}
+
+/** C2: what the curve crosses, if anything. Touching counts as crossing. */
+function crossing(board: Board, move: Move, curve: readonly Point[]): Refusal | null {
+  const segments = curve.slice(1).map((end, i) => [curve[i], end] as const);
+  const last = segments.length - 1;
+  const throughDot = board.dots.some((dot, i) =>
+    segments.some(([a, b], k) => {
+      // A curve leaves its start through its first segment and reaches its end through its last.
+      const ownEnd = (i === move.from && k === 0) || (i === move.to && k === last);
+      return !ownEnd && distanceToSegment([dot.x, dot.y], a, b) < DOT_RADIUS;
+    }),
+  );
+  if (throughDot) {
+    return 'crossesDot';
+  }
+  const others = board.curves.flatMap(({ points }) =>
+    points.slice(1).map((end, i) => [points[i], end] as const),
+  );
+  if (segments.some(([a, b]) => others.some(([c, d]) => segmentsMeet(a, b, c, d)))) {
+    return 'crossesCurve';
+  }
+  const selfCrossing = segments.some(([a, b], i) =>
+    segments.slice(i + 1).some(([c, d]) => segmentsMeet(a, b, c, d)),
+  );
+  return selfCrossing ? 'crossesItself' : null;
 }
 
 /** Plays a legal Move: draws the Curve, uses the Lives of its ends and puts a new Dot at its middle. */
 export function play(board: Board, move: Move): Board {
-  const refused = refusal(board, move);
+  const { from, to } = move;
+  const refused = to === null ? 'unfinished' : refusal(board, move);
   if (refused) {
     throw new Error(`Illegal move: ${refused}`);
   }
-  const points = curveOf(board, move);
-  const { point: middle, points: split } = insertMidpoint(points);
+  const { point: middle, points } = insertMidpoint(curveOf(board, move));
   const dots = board.dots.map((dot, i) =>
-    i === move.from || i === move.to
-      ? { ...dot, lives: dot.lives - (move.from === move.to ? 2 : 1) }
-      : dot,
+    i === from || i === to ? { ...dot, lives: dot.lives - (from === to ? 2 : 1) } : dot,
   );
   return {
     ...board,
     dots: [...dots, { x: middle[0], y: middle[1], lives: 1 }],
-    curves: [...board.curves, { player: board.turn, points: split }],
+    curves: [...board.curves, { player: board.turn, points }],
     moves: board.moves + 1,
     turn: board.turn === 0 ? 1 : 0,
   };
 }
 
-/** The Curve a Move draws: its path, minus what lies inside its end Dots, from centre to centre. */
-function curveOf(board: Board, move: Move): Point[] {
-  const from = board.dots[move.from];
-  const to = board.dots[move.to];
-  const path = [...move.path];
-  while (path.length && distance(path[0], [from.x, from.y]) <= DOT_RADIUS) {
-    path.shift();
+/**
+ * The Curve a Move draws: its path from the centre of its start Dot to the centre of its end Dot
+ * (or as far as it goes), leaving out what lies inside the end Dots and repeated points.
+ */
+function curveOf(board: Board, { from, to, path }: Move): Point[] {
+  const start = centre(board.dots[from]);
+  const end = to === null ? null : centre(board.dots[to]);
+  const inside = (p: Point, c: Point | null) => c !== null && distance(p, c) <= DOT_RADIUS;
+  const points = [...path];
+  while (points.length && inside(points[0], start)) {
+    points.shift();
   }
-  while (path.length && distance(path[path.length - 1], [to.x, to.y]) <= DOT_RADIUS) {
-    path.pop();
+  while (points.length && inside(points[points.length - 1], end)) {
+    points.pop();
   }
-  return [[from.x, from.y], ...path, [to.x, to.y]];
+  const curve = [start, ...points, ...(end ? [end] : [])];
+  return curve.filter((p, i) => i === 0 || !samePoint(p, curve[i - 1]));
+}
+
+function centre(dot: Dot): Point {
+  return [dot.x, dot.y];
 }
 
 /** The point halfway along a polyline, and the polyline with that point added as a vertex. */
@@ -136,15 +175,14 @@ function insertMidpoint(points: readonly Point[]): { point: Point; points: Point
       const [ax, ay] = points[i];
       const [bx, by] = points[i + 1];
       const point: Point = [round(ax + (bx - ax) * t), round(ay + (by - ay) * t)];
-      return { point, points: [...points.slice(0, i + 1), point, ...points.slice(i + 1)] };
+      const rest = points.slice(i + 1);
+      const before = points.slice(0, i + 1);
+      const duplicate = samePoint(point, before[before.length - 1]) || samePoint(point, rest[0]);
+      return { point, points: duplicate ? [...before, ...rest] : [...before, point, ...rest] };
     }
     remaining -= lengths[i];
   }
   throw new Error('A curve needs at least two points');
-}
-
-function distance([ax, ay]: Point, [bx, by]: Point): number {
-  return Math.hypot(bx - ax, by - ay);
 }
 
 function round(value: number): number {

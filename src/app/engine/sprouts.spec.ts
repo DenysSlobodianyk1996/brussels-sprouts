@@ -1,4 +1,14 @@
-import { BOARD_SIZE, Board, Move, play, refusal, startSprouts, starts, targets } from './sprouts';
+import {
+  BOARD_SIZE,
+  Board,
+  Move,
+  Point,
+  play,
+  refusal,
+  startSprouts,
+  starts,
+  targets,
+} from './sprouts';
 
 /** Two starting Dots: A at (22, 50) and B at (78, 50). */
 const A = 0;
@@ -135,6 +145,121 @@ describe('Sprouts', () => {
       expect(starts(board)).toEqual([0, 1, 2]);
       expect(targets(board, 0)).toEqual([0, 1, 2]);
       expect(refusal(board, straight(board, 0, 1))).toBeNull();
+    });
+  });
+
+  describe('C2: a curve must not cross itself, another curve or a Dot', () => {
+    /** A and B joined by a straight curve, with its new Dot M at (50, 50). */
+    const M = 2;
+    function joined(): Board {
+      return play(startSprouts(2, 0), {
+        from: A,
+        to: B,
+        path: [
+          [22, 50],
+          [78, 50],
+        ],
+      });
+    }
+
+    it('refuses a curve that crosses another curve', () => {
+      const board = joined();
+      const move: Move = {
+        from: A,
+        to: M,
+        path: [
+          [22, 50],
+          [30, 70],
+          [40, 30],
+          [50, 50],
+        ],
+      };
+
+      expect(refusal(board, move)).toBe('crossesCurve');
+      expect(() => play(board, move)).toThrow();
+    });
+
+    it('refuses a curve that crosses itself', () => {
+      const path: Point[] = [
+        [22, 50],
+        [40, 20],
+        [60, 40],
+        [60, 20],
+        [40, 40],
+        [78, 50],
+      ];
+
+      expect(refusal(startSprouts(2, 0), { from: A, to: B, path })).toBe('crossesItself');
+    });
+
+    it('refuses a curve that runs through a Dot', () => {
+      const board = startSprouts(4, 0); // (50, 22), (78, 50), (50, 78), (22, 50)
+
+      expect(
+        refusal(board, {
+          from: 0,
+          to: 2,
+          path: [
+            [50, 22],
+            [78, 50],
+            [50, 78],
+          ],
+        }),
+      ).toBe('crossesDot');
+    });
+
+    it('lets curves meet at a Dot they both end on', () => {
+      const board = joined();
+
+      expect(
+        refusal(board, {
+          from: A,
+          to: M,
+          path: [
+            [22, 50],
+            [36, 30],
+            [50, 50],
+          ],
+        }),
+      ).toBeNull();
+      expect(
+        refusal(board, {
+          from: M,
+          to: B,
+          path: [
+            [50, 50],
+            [64, 70],
+            [78, 50],
+          ],
+        }),
+      ).toBeNull();
+    });
+
+    it('is checked while the curve is still being drawn', () => {
+      const board = joined();
+
+      expect(
+        refusal(board, {
+          from: A,
+          to: null,
+          path: [
+            [22, 50],
+            [30, 70],
+            [35, 60],
+          ],
+        }),
+      ).toBeNull();
+      expect(
+        refusal(board, {
+          from: A,
+          to: null,
+          path: [
+            [22, 50],
+            [30, 70],
+            [40, 30],
+          ],
+        }),
+      ).toBe('crossesCurve');
     });
   });
 });
