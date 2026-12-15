@@ -175,7 +175,7 @@ describe('Sprouts with a Friend: the end of the game', () => {
     await app.pressBack();
 
     expect(app.hasRole('alertdialog', 'Leave this game?')).toBe(false);
-    expect(app.path).toBe('/');
+    expect(app.path).toBe('/new');
     expect(android.exited).toBe(false);
   });
 
@@ -187,6 +187,6 @@ describe('Sprouts with a Friend: the end of the game', () => {
     await app.tapIn('menu', 'Menu', 'Leave game');
 
     expect(app.hasRole('alertdialog', 'Leave this game?')).toBe(false);
-    expect(app.path).toBe('/');
+    expect(app.path).toBe('/new');
   });
 });

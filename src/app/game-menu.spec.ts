@@ -162,7 +162,7 @@ describe('Game menu', () => {
       expect(app.hasControl('Resume')).toBe(true);
     });
 
-    it('confirming gives up the game in progress and shows Welcome without Resume', async () => {
+    it('confirming gives up the game in progress and opens New game', async () => {
       seedGameInProgress();
       let app = await AppDriver.boot();
       await app.tap('Resume');
@@ -171,10 +171,9 @@ describe('Game menu', () => {
 
       await app.tapIn('alertdialog', 'Leave this game?', 'Leave game');
 
-      expect(app.path).toBe('/');
+      expect(app.path).toBe('/new');
+      expect(app.heading).toBe('New game');
       expect(app.hasRole('alertdialog', 'Leave this game?')).toBe(false);
-      expect(app.hasControl('Resume')).toBe(false);
-      expect(app.hasControl('Start')).toBe(true);
 
       app = await app.visit('/');
       expect(app.hasControl('Resume')).toBe(false);

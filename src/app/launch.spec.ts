@@ -27,13 +27,14 @@ describe('Launch', () => {
     expect(app.heading).toBe('New game');
   });
 
-  it('keeps showing Welcome to a player who never pressed Start', async () => {
+  it('opens New game on the next launch once Welcome has been seen, even without Start', async () => {
     let app = await AppDriver.boot();
+    expect(app.hasControl('Start')).toBe(true);
 
     app = await app.reload();
 
-    expect(app.path).toBe('/');
-    expect(app.hasControl('Start')).toBe(true);
+    expect(app.path).toBe('/new');
+    expect(app.heading).toBe('New game');
   });
 
   describe('with a game in progress', () => {

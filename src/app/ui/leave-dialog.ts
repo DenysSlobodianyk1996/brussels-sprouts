@@ -21,13 +21,14 @@ export class LeaveGame {
   /**
    * Opens "Leave this game?" on top, in place of the game menu when `from` is it. Focus returns to
    * `opener` if the player keeps playing. A finished game has nothing to lose: it is left at once.
+   * Either way the player lands on New game, ready for the next game.
    */
   ask(opener: HTMLElement | null = null, from: 'menu' | null = null): void {
     if (this.playing.over()) {
       if (from) {
         this.overlays.close(from);
       }
-      void this.router.navigateByUrl('/');
+      void this.router.navigateByUrl('/new');
     } else if (from) {
       this.overlays.replace(from, 'leave');
     } else {
@@ -40,11 +41,11 @@ export class LeaveGame {
     this.overlays.close('leave');
   }
 
-  /** Gives up the game in progress (it never reaches History) and returns to Welcome. */
+  /** Gives up the game in progress (it never reaches History) and opens New game for the next one. */
   leave(): void {
     this.overlays.close('leave');
     this.inProgress.clear();
-    void this.router.navigateByUrl('/');
+    void this.router.navigateByUrl('/new');
   }
 }
 

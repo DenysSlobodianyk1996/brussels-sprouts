@@ -47,7 +47,7 @@ Dark theme only for v1. A light "paper" theme is a later item.
 
 ## 3. Screens & structure
 
-Flow: **Welcome → New game sheet → Game → Result sheet**. Pages: `/` Welcome, `/new` New game sheet (over an empty board), `/game`, `/history`, `/rules`; the info panel, language menu and dialogs are overlays. Android back closes an overlay first, then the sheet or page; on Welcome it exits. A returning player with a game in progress lands on Welcome with Resume; otherwise Start goes straight to New game.
+Flow: **Welcome → New game sheet → Game → Result sheet**. Pages: `/` Welcome, `/new` New game sheet (over an empty board), `/game`, `/history`, `/rules`; the info panel, language menu and dialogs are overlays. Android back closes an overlay first, then the sheet or page; on Welcome it exits. Welcome is shown once: from the next launch the app opens on the New game sheet, unless a game is in progress (then Welcome, with Resume). Leaving a game, finished or not, lands on the New game sheet.
 
 Numbers match the canvas's "All screens" boards.
 

@@ -58,15 +58,17 @@ import { LanguageButton } from '../../ui/language-button';
         </h1>
         <p class="text-body text-chalk-dim">{{ 'welcome.pitch' | translate }}</p>
         <app-how-to-play-tabs idPrefix="welcome-tab" [(game)]="howToGame" />
-        <a routerLink="/new" class="btn-primary mt-auto" (click)="returning.markReturning()">{{
-          'welcome.start' | translate
-        }}</a>
+        <a routerLink="/new" class="btn-primary mt-auto">{{ 'welcome.start' | translate }}</a>
       }
     </main>
   `,
 })
 export class WelcomePage {
-  protected readonly returning = inject(ReturningPlayer);
+  /** Seeing Welcome once is enough: from the next launch on, the app opens on New game. */
+  constructor() {
+    inject(ReturningPlayer).markReturning();
+  }
+
   protected readonly inProgress = inject(GameInProgress);
   private readonly selectedGame = inject(NewGameSettings).game;
 
