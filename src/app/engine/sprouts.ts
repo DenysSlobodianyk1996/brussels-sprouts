@@ -12,6 +12,9 @@ export const BOARD_SIZE = 100;
 /** A Dot's radius: a curve passing closer than this to a Dot runs through it (C2). */
 export const DOT_RADIUS = 2;
 
+/** How far from a Dot's centre a finger may press or lift and still be on it, in board units. */
+export const SNAP_RADIUS = 7;
+
 export type { Point } from './geometry';
 export type PlayerIndex = 0 | 1;
 
@@ -79,6 +82,20 @@ export function targets(board: Board, from: number): number[] {
   return board.dots.flatMap((dot, i) =>
     dot.lives >= (i === from ? 2 : 1) && board.dots[from].lives > 0 ? [i] : [],
   );
+}
+
+/** The Dot nearest to `point` within SNAP_RADIUS, or null when there is none. */
+export function dotNear(board: Board, point: Point): number | null {
+  let nearest: number | null = null;
+  let best = SNAP_RADIUS;
+  board.dots.forEach((dot, i) => {
+    const d = distance(point, centre(dot));
+    if (d <= best) {
+      nearest = i;
+      best = d;
+    }
+  });
+  return nearest;
 }
 
 /**

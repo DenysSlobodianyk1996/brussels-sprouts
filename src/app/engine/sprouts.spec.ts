@@ -1,8 +1,10 @@
 import {
   BOARD_SIZE,
+  SNAP_RADIUS,
   Board,
   Move,
   Point,
+  dotNear,
   play,
   refusal,
   startSprouts,
@@ -261,6 +263,14 @@ describe('Sprouts', () => {
         }),
       ).toBe('crossesCurve');
     });
+  });
+
+  it('finds the Dot a finger is on: the nearest within the snap radius', () => {
+    const board = startSprouts(2, 0);
+
+    expect(dotNear(board, [22 + SNAP_RADIUS - 1, 50])).toBe(A);
+    expect(dotNear(board, [80, 52])).toBe(B);
+    expect(dotNear(board, [22 + SNAP_RADIUS + 1, 50])).toBeNull();
   });
 });
 
