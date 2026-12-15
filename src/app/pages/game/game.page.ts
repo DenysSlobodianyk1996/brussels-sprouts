@@ -56,7 +56,7 @@ export const RAIL_BREAKPOINT = '(min-width: 640px)';
           (move)="play.play($event)"
         />
         <p
-          class="pointer-events-none absolute inset-x-16 top-[max(var(--space-3),env(safe-area-inset-top))] flex h-11 items-center justify-center font-hand text-h3"
+          class="pointer-events-none absolute inset-x-16 top-[max(var(--space-3),env(safe-area-inset-top))] flex h-(--bar-height) items-center justify-center font-hand text-h3"
         >
           {{
             (movesLeft() === null ? 'game.topBar' : 'game.topBarLeft')

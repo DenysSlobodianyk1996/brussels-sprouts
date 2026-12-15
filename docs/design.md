@@ -42,7 +42,8 @@ Dark theme only for v1. A light "paper" theme is a later item.
 - Spacing unit 8 px; scale 4, 8, 12, 16, 24, 32, 48.
 - Radius: 10 px inputs, 12 px cards, 24 px sheet top, pill (999 px) buttons and toggles.
 - Touch targets ≥ 44 px (colour swatches: 26 px visual inside a 44 px hit area).
-- Motion: 100 / 180 / 280 ms, `cubic-bezier(0.3, 0, 0.1, 1)`. Curves "draw in" with a stroke-dash animation. Everything respects `prefers-reduced-motion`.
+- Motion: 100 / 180 / 280 ms (`--motion-fast` / `--motion-base` / `--motion-slow`), `cubic-bezier(0.3, 0, 0.1, 1)` (`--ease-chalk`). Curves "draw in" with a stroke-dash animation over 480 ms (`--motion-draw`). Everything respects `prefers-reduced-motion`.
+- Top bar: the Game screen's top bar is `--bar-height` (44 px) tall; the status line sits `--space-3` below it.
 
 ## 3. Screens & structure
 

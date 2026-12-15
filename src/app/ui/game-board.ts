@@ -103,7 +103,7 @@ interface Drawing {
     </svg>
     <p
       role="status"
-      class="pointer-events-none absolute inset-x-4 top-[calc(max(var(--space-3),env(safe-area-inset-top))+56px)] text-center text-body"
+      class="pointer-events-none absolute inset-x-4 top-[calc(max(var(--space-3),env(safe-area-inset-top))+var(--bar-height)+var(--space-3))] text-center text-body"
       [class.text-error]="message().error"
       [class.text-muted]="!message().error"
     >
@@ -115,7 +115,7 @@ interface Drawing {
   styles: `
     .draw-in {
       stroke-dasharray: 1;
-      animation: draw-in 480ms cubic-bezier(0.3, 0, 0.1, 1);
+      animation: draw-in var(--motion-draw) var(--ease-chalk);
     }
     @keyframes draw-in {
       from {
