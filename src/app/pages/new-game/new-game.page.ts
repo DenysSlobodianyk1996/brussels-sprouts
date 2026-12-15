@@ -15,6 +15,8 @@ import { ChalkSwatches } from '../../ui/chalk-swatches';
 import { ChoiceOption, ChoiceToggle } from '../../ui/choice-toggle';
 import { RecentGames } from '../../ui/recent-games';
 import { Icon } from '../../ui/icon';
+import { InfoButton } from '../../ui/info-panel';
+import { LanguageButton } from '../../ui/language-button';
 
 const GAME_OPTIONS: ChoiceOption[] = [
   { value: 'sprouts', key: 'newGame.sprouts' },
@@ -29,14 +31,38 @@ const DIFFICULTY_OPTIONS: ChoiceOption[] = [
   { value: 'normal', key: 'newGame.normal' },
 ];
 
-/** The New game sheet over an empty board (design screens 3 and 4). Every choice is remembered. */
+/**
+ * The New game sheet over an empty board (design screens 3 and 4), under a header with Home, the
+ * language button and the info button. Every choice is remembered.
+ */
 @Component({
   selector: 'app-new-game-page',
-  imports: [Icon, ChalkBoard, ChalkSwatches, ChoiceToggle, RecentGames, RouterLink, TranslatePipe],
+  imports: [
+    Icon,
+    ChalkBoard,
+    ChalkSwatches,
+    ChoiceToggle,
+    InfoButton,
+    LanguageButton,
+    RecentGames,
+    RouterLink,
+    TranslatePipe,
+  ],
   template: `
     <app-chalk-board class="fixed inset-0 opacity-60" />
+    <header
+      class="fixed inset-x-0 top-0 mx-auto flex max-w-md items-center justify-between pt-[max(var(--space-3),env(safe-area-inset-top))] pr-[max(var(--space-3),env(safe-area-inset-right))] pl-[max(var(--space-3),env(safe-area-inset-left))]"
+    >
+      <a routerLink="/" class="btn-round" [attr.aria-label]="'newGame.home' | translate">
+        <app-icon name="home" />
+      </a>
+      <div class="flex gap-2">
+        <app-language-button />
+        <app-info-button [game]="settings.game()" />
+      </div>
+    </header>
     <main
-      class="fixed inset-x-0 bottom-0 mx-auto flex max-h-dvh max-w-md flex-col gap-2.5 overflow-y-auto rounded-t-sheet bg-sheet px-4 pt-3 pb-[max(var(--space-4),env(safe-area-inset-bottom))]"
+      class="fixed inset-x-0 bottom-0 mx-auto flex max-h-[calc(100dvh_-_max(var(--space-3),env(safe-area-inset-top))_-_var(--space-3)_-_2.75rem)] max-w-md flex-col gap-2.5 overflow-y-auto rounded-t-sheet bg-sheet px-4 pt-3 pb-[max(var(--space-4),env(safe-area-inset-bottom))]"
     >
       <div class="h-1 w-10 shrink-0 self-center rounded-pill bg-handle" aria-hidden="true"></div>
       <h1 class="font-hand text-h2 leading-none font-bold">{{ 'newGame.title' | translate }}</h1>

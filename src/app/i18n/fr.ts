@@ -18,6 +18,7 @@ export const fr: Translations = {
     inProgress: '{{game}} · {{player1}} contre {{player2}} · coup {{move}}',
   },
   newGame: {
+    home: 'Accueil',
     title: 'Nouvelle partie',
     play: 'Jouer',
     game: 'Jeu',

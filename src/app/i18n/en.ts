@@ -17,6 +17,7 @@ export const en = {
     inProgress: '{{game}} · {{player1}} vs {{player2}} · move {{move}}',
   },
   newGame: {
+    home: 'Home',
     title: 'New game',
     play: 'Play',
     game: 'Game',

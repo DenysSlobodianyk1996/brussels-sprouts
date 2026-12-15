@@ -261,4 +261,37 @@ describe('New game sheet', () => {
       expect(app.turn).toEqual({ text: 'Player 1, your move', colour: 'lime' });
     });
   });
+  describe('header', () => {
+    it('the Home button leads back to Welcome, even for a returning player', async () => {
+      let app = await AppDriver.boot();
+      await app.tap('Start');
+      app = await app.visit('/');
+      expect(app.path).toBe('/new');
+
+      await app.tap('Home');
+
+      expect(app.path).toBe('/');
+      expect(app.hasControl('Start')).toBe(true);
+    });
+
+    it('the language button opens the language menu', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+
+      await app.tap('Language');
+      await app.tap('Deutsch');
+
+      expect(app.heading).toBe('Neues Spiel');
+      expect(app.hasControl('Startseite')).toBe(true);
+    });
+
+    it('the info button opens How to play on the Game selected on the sheet', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+      await app.choose('Game', 'Brussels Sprouts');
+
+      await app.tap('How to play');
+
+      expect(app.hasRole('dialog', 'How to play')).toBe(true);
+      expect(app.controlsIn('dialog', 'How to play')).toContain('Each cross has four free arms.');
+    });
+  });
 });
