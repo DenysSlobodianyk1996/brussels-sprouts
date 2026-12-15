@@ -282,6 +282,40 @@ describe('Sprouts', () => {
     });
   });
 
+  describe('C3: two ends can be joined only if they face into the same Region', () => {
+    /** Three Dots, (50, 22), (74.25, 64) and (25.75, 64), with a loop from the first round the second. */
+    function enclosed(): Board {
+      return play(startSprouts(3, 0), {
+        from: 0,
+        to: 0,
+        path: [
+          [50, 22],
+          [90, 40],
+          [90, 85],
+          [60, 85],
+          [60, 40],
+          [50, 22],
+        ],
+      });
+    }
+
+    it('refuses a curve between a Dot inside a loop and a Dot outside it', () => {
+      const board = enclosed();
+
+      expect(refusal(board, straight(board, 1, 2))).toBe('differentRegions');
+      expect(refusal(board, straight(board, 2, 1))).toBe('differentRegions');
+    });
+
+    it('offers as targets only the Dots that share a Region with the start', () => {
+      const board = enclosed();
+      const middle = 3; // the loop's new Dot, facing both inside and outside
+
+      expect(targets(board, 1)).toEqual([0, 1, middle]);
+      expect(targets(board, 2)).toEqual([0, 2, middle]);
+      expect(targets(board, middle)).toEqual([0, 1, 2]);
+    });
+  });
+
   it('finds the Dot a finger is on: the nearest within the snap radius', () => {
     const board = startSprouts(2, 0);
 

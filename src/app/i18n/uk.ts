@@ -68,6 +68,7 @@ export const uk: Translations = {
     refusal: {
       full: 'Ця точка вже заповнена.',
       loopNeedsTwoLives: 'Для петлі точці потрібні два життя.',
+      differentRegions: 'Ці точки не мають спільної області.',
       crossesDot: 'Ця лінія проходить через точку.',
       crossesCurve: 'Ця лінія перетинає іншу.',
       crossesItself: 'Ця лінія перетинає сама себе.',

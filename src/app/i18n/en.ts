@@ -66,6 +66,7 @@ export const en = {
     refusal: {
       full: 'That dot is full.',
       loopNeedsTwoLives: 'A loop needs a dot with two lives left.',
+      differentRegions: "Those dots don't share a region.",
       crossesDot: 'That line runs through a dot.',
       crossesCurve: 'That line crosses another one.',
       crossesItself: 'That line crosses itself.',

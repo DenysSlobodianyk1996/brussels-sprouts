@@ -68,6 +68,7 @@ export const de: Translations = {
     refusal: {
       full: 'Dieser Punkt ist voll.',
       loopNeedsTwoLives: 'Eine Schleife braucht einen Punkt mit zwei Leben.',
+      differentRegions: 'Diese Punkte liegen nicht im selben Gebiet.',
       crossesDot: 'Diese Linie läuft durch einen Punkt.',
       crossesCurve: 'Diese Linie kreuzt eine andere.',
       crossesItself: 'Diese Linie kreuzt sich selbst.',

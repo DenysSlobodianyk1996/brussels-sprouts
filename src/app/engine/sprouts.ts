@@ -5,6 +5,7 @@
  */
 
 import { Point, distance, distanceToSegment, samePoint, segmentsMeet } from './geometry';
+import { Edge, regions } from './regions';
 
 /** The board is a BOARD_SIZE x BOARD_SIZE square of board units, whatever the screen. */
 export const BOARD_SIZE = 100;
@@ -70,17 +71,26 @@ export interface Move {
 
 /** Why a Move is illegal; the UI translates it. */
 export type Refusal =
-  'full' | 'loopNeedsTwoLives' | 'crossesDot' | 'crossesCurve' | 'crossesItself';
+  | 'full'
+  | 'loopNeedsTwoLives'
+  | 'differentRegions'
+  | 'crossesDot'
+  | 'crossesCurve'
+  | 'crossesItself';
 
 /** The Dots a Move may start from: those with Lives left (S5). */
 export function starts(board: Board): number[] {
   return board.dots.flatMap((dot, i) => (dot.lives > 0 ? [i] : []));
 }
 
-/** The Dots a Move starting at `from` may end on: any other Dot with Lives, or `from` itself for a loop. */
+/**
+ * The Dots a Move starting at `from` may end on: any other Dot with Lives that faces a Region with
+ * it (C3), or `from` itself for a loop.
+ */
 export function targets(board: Board, from: number): number[] {
+  const neighbours = sharingRegion(board, from);
   return board.dots.flatMap((dot, i) =>
-    dot.lives >= (i === from ? 2 : 1) && board.dots[from].lives > 0 ? [i] : [],
+    dot.lives >= (i === from ? 2 : 1) && board.dots[from].lives > 0 && neighbours.has(i) ? [i] : [],
   );
 }
 
@@ -109,6 +119,9 @@ export function refusal(board: Board, move: Move): Refusal | null {
   }
   if (from === to && board.dots[from].lives < 2) {
     return 'loopNeedsTwoLives';
+  }
+  if (to !== null && !sharingRegion(board, from).has(to)) {
+    return 'differentRegions';
   }
   const curve = curveOf(board, move);
   if (to !== null && curve.length < 2) {
@@ -180,6 +193,27 @@ function curveOf(board: Board, { from, to, path }: Move): Point[] {
   }
   const curve = [start, ...points, ...(end ? [end] : [])];
   return curve.filter((p, i) => i === 0 || !samePoint(p, curve[i - 1]));
+}
+
+/** The Regions of the board (ADR-0004), each as the Dots facing it. */
+function regionsOf(board: Board): number[][] {
+  const { dots, curves } = board;
+  const firstNew = dots.length - curves.length;
+  const at = (point: Point) => dots.findIndex((dot) => samePoint(centre(dot), point));
+  const edges: Edge[] = curves.flatMap(({ points }, k) => {
+    const middle = firstNew + k;
+    const split = points.findIndex((p) => samePoint(p, centre(dots[middle])));
+    return [
+      { from: at(points[0]), to: middle, points: points.slice(0, split + 1) },
+      { from: middle, to: at(points[points.length - 1]), points: points.slice(split) },
+    ];
+  });
+  return regions(dots.map(centre), edges);
+}
+
+/** The Dots facing a Region with `dot`, itself included. */
+function sharingRegion(board: Board, dot: number): Set<number> {
+  return new Set(regionsOf(board).flatMap((region) => (region.includes(dot) ? region : [])));
 }
 
 function centre(dot: Dot): Point {

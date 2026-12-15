@@ -68,6 +68,7 @@ export const it: Translations = {
     refusal: {
       full: 'Quel punto è pieno.',
       loopNeedsTwoLives: 'Un cappio richiede un punto con due vite.',
+      differentRegions: 'Quei punti non condividono una regione.',
       crossesDot: 'Quella linea passa per un punto.',
       crossesCurve: 'Quella linea ne incrocia un’altra.',
       crossesItself: 'Quella linea incrocia sé stessa.',
