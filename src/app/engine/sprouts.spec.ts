@@ -10,6 +10,7 @@ import {
   startSprouts,
   starts,
   targets,
+  winner,
 } from './sprouts';
 
 /** Two starting Dots: A at (22, 50) and B at (78, 50). */
@@ -316,6 +317,70 @@ describe('Sprouts', () => {
     });
   });
 
+  describe('C5: a player with no legal move has lost', () => {
+    it('the game goes on while some Region has room for a Move', () => {
+      const board = startSprouts(2, 0);
+
+      expect(winner(board)).toBeNull();
+      expect(winner(playAll(board, SHORTEST_TWO_DOT_GAME.slice(0, 3)))).toBeNull();
+    });
+
+    it('ends when the player to move has no legal Move; the other player, who moved last, wins', () => {
+      const board = playAll(startSprouts(2, 0), SHORTEST_TWO_DOT_GAME);
+
+      // Two Dots keep a Life each, but they face no Region together.
+      expect(board.dots.filter((dot) => dot.lives > 0)).toHaveLength(2);
+      expect(board.turn).toBe(0);
+      expect(winner(board)).toBe(1);
+      expect(winner(playAll(startSprouts(2, 1), SHORTEST_TWO_DOT_GAME))).toBe(0);
+    });
+
+    it('ends when a single Dot is left with one Life', () => {
+      const board = playAll(startSprouts(2, 0), LONGEST_TWO_DOT_GAME);
+
+      expect(board.dots.filter((dot) => dot.lives > 0)).toEqual([
+        expect.objectContaining({ lives: 1 }),
+      ]);
+      expect(winner(board)).toBe(0);
+    });
+  });
+
+  describe('S6: a game with n Dots lasts at least 2n and at most 3n − 1 Moves', () => {
+    it('one Dot: always 2 Moves', () => {
+      const loop = play(startSprouts(1, 0), {
+        from: 0,
+        to: 0,
+        path: [
+          [50, 22],
+          [30, 50],
+          [50, 80],
+          [70, 50],
+          [50, 22],
+        ],
+      });
+      expect(winner(loop)).toBeNull();
+
+      const board = play(loop, straight(loop, 0, 1));
+
+      expect(board.moves).toBe(2);
+      expect(winner(board)).toBe(1);
+    });
+
+    it('two Dots: the shortest game lasts 4 Moves', () => {
+      const board = playAll(startSprouts(2, 0), SHORTEST_TWO_DOT_GAME);
+
+      expect(board.moves).toBe(4);
+      expect(winner(board)).not.toBeNull();
+    });
+
+    it('two Dots: the longest game lasts 5 Moves', () => {
+      const board = playAll(startSprouts(2, 0), LONGEST_TWO_DOT_GAME);
+
+      expect(board.moves).toBe(5);
+      expect(winner(board)).not.toBeNull();
+    });
+  });
+
   it('finds the Dot a finger is on: the nearest within the snap radius', () => {
     const board = startSprouts(2, 0);
 
@@ -339,6 +404,113 @@ function loopAround(dot: number): Move {
       [x, y],
     ],
   };
+}
+
+/**
+ * Two Dots, A (22, 50) and B (78, 50), played out in 4 Moves: A–B straight (new Dot at (50, 50)),
+ * A–B over the top (new Dot at (50, 20)), A–B under the bottom (new Dot at (50, 80)), then the
+ * middle Dot to the top one. The bottom Dot and the newest one are left with a Life each, apart.
+ */
+const SHORTEST_TWO_DOT_GAME: Move[] = [
+  {
+    from: A,
+    to: B,
+    path: [
+      [22, 50],
+      [78, 50],
+    ],
+  },
+  {
+    from: A,
+    to: B,
+    path: [
+      [22, 50],
+      [22, 20],
+      [78, 20],
+      [78, 50],
+    ],
+  },
+  {
+    from: A,
+    to: B,
+    path: [
+      [22, 50],
+      [22, 80],
+      [78, 80],
+      [78, 50],
+    ],
+  },
+  {
+    from: 2,
+    to: 3,
+    path: [
+      [50, 50],
+      [50, 20],
+    ],
+  },
+];
+
+/**
+ * Two Dots played out in 5 Moves: A–B straight (new Dot 2 at (50, 50)); a loop at A on its left
+ * (new Dot 3 at (5, 50)); B round the top to Dot 3 (new Dot 4 at (41.5, 15)); B under to Dot 2
+ * (new Dot 5 at (64, 70)); Dot 4 round the outside to Dot 5. One Life is left.
+ */
+const LONGEST_TWO_DOT_GAME: Move[] = [
+  {
+    from: A,
+    to: B,
+    path: [
+      [22, 50],
+      [78, 50],
+    ],
+  },
+  {
+    from: A,
+    to: A,
+    path: [
+      [22, 50],
+      [10, 40],
+      [5, 50],
+      [10, 60],
+      [22, 50],
+    ],
+  },
+  {
+    from: B,
+    to: 3,
+    path: [
+      [78, 50],
+      [78, 15],
+      [5, 15],
+      [5, 50],
+    ],
+  },
+  {
+    from: B,
+    to: 2,
+    path: [
+      [78, 50],
+      [78, 70],
+      [50, 70],
+      [50, 50],
+    ],
+  },
+  {
+    from: 4,
+    to: 5,
+    path: [
+      [41.5, 15],
+      [41.5, 5],
+      [95, 5],
+      [95, 90],
+      [64, 90],
+      [64, 70],
+    ],
+  },
+];
+
+function playAll(board: Board, moves: readonly Move[]): Board {
+  return moves.reduce(play, board);
 }
 
 /** A straight curve between two Dots. */

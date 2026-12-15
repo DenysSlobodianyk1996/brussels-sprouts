@@ -94,6 +94,19 @@ export function targets(board: Board, from: number): number[] {
   );
 }
 
+/**
+ * C5: the winner once the player to move has no legal Move (the other player, who moved last), or
+ * null while the game goes on. A Move exists while some Region faces a Dot with two Lives (a loop)
+ * or two Dots with a Life each.
+ */
+export function winner(board: Board): PlayerIndex | null {
+  const room = regionsOf(board).some((region) => {
+    const lives = region.map((i) => board.dots[i].lives).filter((l) => l > 0);
+    return lives.length >= 2 || lives.some((l) => l >= 2);
+  });
+  return room ? null : board.turn === 0 ? 1 : 0;
+}
+
 /** The Dot nearest to `point` within SNAP_RADIUS, or null when there is none. */
 export function dotNear(board: Board, point: Point): number | null {
   let nearest: number | null = null;
