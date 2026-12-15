@@ -21,6 +21,12 @@ const EDGE_MARGIN = 1;
 /** How strongly a path is pushed away from what is near it. */
 const CROWDING = 6;
 
+/** How far from its Dot a loop turns back, in board units, where there is room. */
+const LOOP_REACH = 12;
+
+/** How far the way back of a detour keeps from its way out, where it can, in board units. */
+const SEPARATION = 6;
+
 /** How much more a step off the board costs than one on it. */
 const OFF_BOARD = 20;
 
@@ -45,6 +51,12 @@ export interface Routing {
   readonly room: number;
   /** How far off the board the path may go where there is no other way, at a high cost. */
   readonly overflow: number;
+  /**
+   * Points the path goes out of its way to pass near, in order, as a loop goes out to a random one:
+   * it then passes other pieces of the drawing on chosen sides, so the same two Dots can be joined
+   * round different ones.
+   */
+  readonly vias?: readonly Point[];
 }
 
 /**
@@ -60,7 +72,10 @@ export function route(
   random: Random,
 ): Point[] | null {
   const grid = new Grid(obstacles, [from, to], routing, random);
-  const path = from === to ? grid.loop(from, random) : grid.join(from, to);
+  const path =
+    from === to || routing.vias?.length
+      ? grid.detour(from, to, routing.vias ?? [], random)
+      : grid.join(from, to);
   return path && straighten(path);
 }
 
@@ -131,31 +146,62 @@ class Grid {
   }
 
   /**
-   * A loop from a Dot back to itself: out to a random free point some way off, then back by
-   * another way that keeps clear of the way out.
+   * A path out of the Dot `from` by turning points, then on to `to` (the same Dot for a loop), each
+   * leg keeping clear of the legs before it. It turns at the grid points nearest `vias` in order, or
+   * at one random point some way off.
    */
-  loop(dot: number, random: Random): Point[] | null {
-    const ring = this.ring(dot);
-    const out = this.search(ring, this.free);
-    const far = [...out.entries()].filter(([, { cost }]) => cost >= 6).map(([cell]) => cell);
-    if (far.length === 0) {
-      return null;
-    }
-    const turn = far[Math.floor(random() * far.length)];
-    const way = this.trace(out, turn);
+  detour(from: number, to: number, vias: readonly Point[], random: Random): Point[] | null {
     const free = [...this.free];
-    way.slice(0, -1).forEach((cell) => (free[cell] = false));
-    const back = this.search([turn], free);
-    const home = this.cheapest(
-      ring.filter((cell) => free[cell]),
-      back,
-    );
-    if (home === undefined) {
-      return null;
+    const way: number[] = [];
+    let starts = this.ring(from);
+    for (let leg = 0; leg < Math.max(vias.length, 1); leg++) {
+      const reached = this.search(starts, free);
+      const far = [...reached.entries()]
+        .filter(([cell, { cost }]) => cost >= 6 && !starts.includes(cell))
+        .map(([cell]) => cell);
+      if (far.length === 0) {
+        return null;
+      }
+      const via = vias[leg];
+      // A random turn keeps well away from the Dot where it can, so that a loop leaves room inside.
+      const roomy = far.filter(
+        (cell) => distance(this.point(cell), this.obstacles.dots[from]) >= LOOP_REACH,
+      );
+      const choices = roomy.length ? roomy : far;
+      const turn = via
+        ? far.reduce((a, b) =>
+            distance(this.point(b), via) < distance(this.point(a), via) ? b : a,
+          )
+        : choices[Math.floor(random() * choices.length)];
+      const part = this.trace(reached, turn);
+      way.push(...(leg === 0 ? part : part.slice(1)));
+      part.slice(0, -1).forEach((cell) => (free[cell] = false));
+      starts = [turn];
     }
-    const centre = this.obstacles.dots[dot];
-    const wayBack = this.trace(back, home).slice(1);
-    return [centre, ...[...way, ...wayBack].map((c) => this.point(c)), centre];
+    // The way back keeps some way off the way out where it can, so that a loop encloses room.
+    const centre = (dot: number) => this.obstacles.dots[dot];
+    const apart = [...free];
+    const near = this.obstacles.dotRadius + this.room + SEPARATION + this.step * 3;
+    const turn = this.point(starts[0]);
+    for (const cell of way) {
+      const p = this.point(cell);
+      const nearEnd = [centre(from), centre(to)].some((c) => distance(p, c) < near);
+      if (!nearEnd && distance(p, turn) > SEPARATION + this.step * 2) {
+        this.around(p, SEPARATION, (c) => (apart[c] = false));
+      }
+    }
+    for (const mask of [apart, free]) {
+      const back = this.search(starts, mask);
+      const home = this.cheapest(
+        this.ring(to).filter((cell) => mask[cell]),
+        back,
+      );
+      if (home !== undefined) {
+        const wayBack = this.trace(back, home).slice(1);
+        return [centre(from), ...[...way, ...wayBack].map((c) => this.point(c)), centre(to)];
+      }
+    }
+    return null;
   }
 
   /** The free grid points just outside a Dot that a straight line from its centre reaches. */

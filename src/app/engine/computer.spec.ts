@@ -1,5 +1,14 @@
-import { computerMove, seededRandom } from './computer';
-import { Board, Move, play, readSprouts, refusal, startSprouts, winner } from './sprouts';
+import { Thinking, computerMove, seededRandom } from './computer';
+import {
+  Board,
+  Move,
+  PlayerIndex,
+  play,
+  readSprouts,
+  refusal,
+  startSprouts,
+  winner,
+} from './sprouts';
 import crowded from '../../testing/crowded-sprouts.json';
 
 /** Plays a whole game with the Computer on both sides, checking every Move it returns. */
@@ -67,6 +76,68 @@ describe('The Computer at easy, in Sprouts', () => {
     expect(computerMove(board, 'easy', seededRandom(7))).toEqual(
       computerMove(board, 'easy', seededRandom(7)),
     );
+  });
+});
+
+/** A clock that moves on by `tick` ms each time it is read, so that searches end alike every run. */
+function steadyClock(budget: number, tick = 0.01): Thinking {
+  let time = 0;
+  return { budget, now: () => (time += tick) };
+}
+
+/** Plays normal against easy from `n` starting Dots, normal moving as `seat`; returns the winner. */
+function normalAgainstEasy(n: number, seat: PlayerIndex, seed: number): PlayerIndex {
+  const random = seededRandom(seed);
+  let board = startSprouts(n, 0);
+  while (winner(board) === null) {
+    const difficulty = board.turn === seat ? 'normal' : 'easy';
+    const move = computerMove(board, difficulty, random, steadyClock(2000));
+    expect(refusal(board, move)).toBeNull();
+    board = play(board, move);
+  }
+  return winner(board)!;
+}
+
+describe('The Computer at normal, in Sprouts', () => {
+  // Known outcomes (Applegate, Jacobson and Sleator 1991): the first player wins with 3, 4 or 5
+  // starting Dots and the second with 1 or 2, whatever the other does. So normal, searching to the
+  // end, wins every game from the winning seat, against any Moves easy picks.
+  it('wins from the first seat with 3 and 4 starting Dots', () => {
+    for (const n of [3, 4]) {
+      for (let seed = 1; seed <= 4; seed++) {
+        expect(normalAgainstEasy(n, 0, seed)).toBe(0);
+      }
+    }
+  });
+
+  it('wins from the second seat with 1 and 2 starting Dots', () => {
+    for (const n of [1, 2]) {
+      for (let seed = 1; seed <= 4; seed++) {
+        expect(normalAgainstEasy(n, 1, seed)).toBe(1);
+      }
+    }
+  });
+
+  it('plays the best Move it has found when its time runs out, at 6 starting Dots', () => {
+    const board = startSprouts(6, 0);
+    // A clock that runs out almost at once: the search stops long before it is done.
+    const move = computerMove(board, 'normal', seededRandom(1), steadyClock(1, 0.5));
+
+    expect(refusal(board, move)).toBeNull();
+  });
+
+  it('answers within its time budget at 6 starting Dots', () => {
+    const board = startSprouts(6, 0);
+    const budget = 300;
+    const started = performance.now();
+
+    const move = computerMove(board, 'normal', seededRandom(2), {
+      budget,
+      now: () => performance.now(),
+    });
+
+    expect(performance.now() - started).toBeLessThan(budget);
+    expect(refusal(board, move)).toBeNull();
   });
 });
 

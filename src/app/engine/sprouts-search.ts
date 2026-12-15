@@ -28,6 +28,11 @@ export interface Option {
   readonly from: number;
   readonly to: number;
   readonly position: Position;
+  /**
+   * For a Move that splits its Region: a Dot of each other piece of the drawing that faces the
+   * Region, by the side of the Curve it ends up on.
+   */
+  readonly sides?: readonly [readonly number[], readonly number[]];
 }
 
 /** The Region model of a board. */
@@ -46,7 +51,13 @@ export function options(position: Position): Option[] {
   const { regions, lives } = position;
   const x = lives.length;
   const found = new Map<string, Option>();
-  const add = (from: number, to: number, r: number, replacement: Walk[][]) => {
+  const add = (
+    from: number,
+    to: number,
+    r: number,
+    replacement: Walk[][],
+    sides?: [number[], number[]],
+  ) => {
     const next = [...lives, 1];
     next[from] -= from === to ? 2 : 1;
     if (from !== to) {
@@ -56,7 +67,7 @@ export function options(position: Position): Option[] {
     const result = simplified([...rest, ...replacement], next);
     const key = labelled(result);
     if (!found.has(key)) {
-      found.set(key, { from, to, position: result });
+      found.set(key, { from, to, position: result, sides });
     }
   };
   regions.forEach((region, r) => {
@@ -75,10 +86,17 @@ export function options(position: Position): Option[] {
           const [inside, outside] = split(walk, i, j, x, lives);
           for (let mask = 0; mask < 1 << others.length; mask++) {
             const side = (bit: boolean) => others.filter((_, k) => ((mask >> k) & 1) === +bit);
-            add(u, v, r, [
-              [inside, ...side(true)],
-              [outside, ...side(false)],
-            ]);
+            const dots = (walks: Walk[]) => walks.map((w) => w[0]);
+            add(
+              u,
+              v,
+              r,
+              [
+                [inside, ...side(true)],
+                [outside, ...side(false)],
+              ],
+              [dots(side(true)), dots(side(false))],
+            );
           }
         }
         // A corner of another walk: the two walks become one.
@@ -232,30 +250,28 @@ export class OutOfTime extends Error {
 export class Solver {
   private readonly solved = new Map<string, boolean>();
   private visits = 0;
-  private deadline = Infinity;
 
-  constructor(private readonly now: () => number) {}
-
-  /** Whether the player to move wins; throws OutOfTime once `now()` passes `deadline`. */
-  wins(position: Position, deadline = Infinity): boolean {
-    this.deadline = deadline;
-    if (this.solved.size > 2_000_000) {
+  /**
+   * Whether the player to move wins. With a deadline, throws OutOfTime once `now()` passes it;
+   * what it solved by then is kept for the next search.
+   */
+  wins(position: Position, deadline = Infinity, now: () => number = () => 0): boolean {
+    if (this.solved.size > 1_000_000) {
       this.solved.clear();
     }
-    return this.search(position);
-  }
-
-  private search(position: Position): boolean {
-    const key = unlabelled(position);
-    const known = this.solved.get(key);
-    if (known !== undefined) {
-      return known;
-    }
-    if (++this.visits % 256 === 0 && this.now() > this.deadline) {
-      throw new OutOfTime();
-    }
-    const win = options(position).some((option) => !this.search(option.position));
-    this.solved.set(key, win);
-    return win;
+    const search = (p: Position): boolean => {
+      const key = unlabelled(p);
+      const known = this.solved.get(key);
+      if (known !== undefined) {
+        return known;
+      }
+      if (++this.visits % 256 === 0 && now() > deadline) {
+        throw new OutOfTime();
+      }
+      const win = options(p).some((option) => !search(option.position));
+      this.solved.set(key, win);
+      return win;
+    };
+    return search(position);
   }
 }

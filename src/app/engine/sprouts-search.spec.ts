@@ -20,7 +20,7 @@ describe('The Region model the Computer plans on', () => {
   });
 
   it('knows who wins from the start, as the literature does (Applegate et al. 1991)', () => {
-    const solver = new Solver(() => 0);
+    const solver = new Solver();
     const firstWins = (n: number) => solver.wins(positionOf(startSprouts(n, 0)));
 
     // The first player wins with 3, 4 or 5 starting Dots, and loses with 1 or 2.
