@@ -4,11 +4,13 @@
  * TypeScript, no Angular (ADR-0003), so it runs in a Web Worker.
  */
 
-import type { Difficulty } from '../settings/new-game-settings';
 import { Random, Routing, route, shuffle } from './routing';
 import { BOARD_SIZE, Board, DOT_RADIUS, Move, refusal, starts, targets } from './sprouts';
 
 export type { Random } from './routing';
+
+/** How well the Computer plays Sprouts (A2): the New game setting's values. */
+export type Difficulty = 'easy' | 'normal';
 
 /**
  * How to route, in order: first coarse and roomy, keeping well clear of other Dots so that no
@@ -38,7 +40,8 @@ export function computerMove(board: Board, _difficulty: Difficulty | null, rando
   }
   // Two Dots too close for the grid may still be joined by a straight line.
   for (const [from, to] of candidates) {
-    const move: Move = { from, to, path: [] };
+    const ends = [board.dots[from], board.dots[to]].map(({ x, y }) => [x, y] as const);
+    const move: Move = { from, to, path: ends };
     if (from !== to && refusal(board, move) === null) {
       return move;
     }
