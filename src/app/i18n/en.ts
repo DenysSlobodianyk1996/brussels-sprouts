@@ -59,10 +59,12 @@ export const en = {
     players: 'Players',
     rail: 'Players and How to play',
     topBar: '{{game}} · move {{move}}',
+    topBarLeft: '{{game}} · move {{move}} · {{left}} left',
     goesFirst: 'Coin toss: {{name}} goes first',
     youGoFirst: 'Coin toss: you go first',
     thinking: 'Computer is thinking…',
     hint: 'Lift your finger on a dot with room left.',
+    hintFreeEnd: 'Lift your finger on a free end.',
     refusal: {
       full: 'That dot is full.',
       loopNeedsTwoLives: 'A loop needs a dot with two lives left.',
@@ -70,6 +72,9 @@ export const en = {
       crossesDot: 'That line runs through a dot.',
       crossesCurve: 'That line crosses another one.',
       crossesItself: 'That line crosses itself.',
+      notFree: 'That arm is already joined.',
+      endsApart: "Those ends don't share a region.",
+      crossesCross: 'That line runs through a cross.',
     },
   },
   result: {
@@ -80,6 +85,10 @@ export const en = {
     youNoMove: 'You had no move left after move {{moves}}.',
     rematch: 'Rematch',
     changeSettings: 'Change settings',
+    trickFirst:
+      'The trick: every game lasts 5n − 2 moves, where n is the number of starting crosses. Here n = {{n}}, so {{moves}} moves: the first player always wins.',
+    trickSecond:
+      'The trick: every game lasts 5n − 2 moves, where n is the number of starting crosses. Here n = {{n}}, so {{moves}} moves: the second player always wins.',
   },
   history: {
     title: 'History',

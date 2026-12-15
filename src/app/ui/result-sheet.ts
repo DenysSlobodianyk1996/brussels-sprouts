@@ -11,7 +11,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * The result sheet (design screen 10), over the final board: the winner in their chalk (the one
- * exclamation mark the voice allows), how the game ended, Rematch and Change settings. The game is
+ * exclamation mark the voice allows), how the game ended, in Brussels Sprouts the trick, Rematch
+ * and Change settings. The game is
  * over, so it can't be dismissed: the player picks one of the two.
  */
 @Component({
@@ -34,6 +35,9 @@ import { TranslatePipe } from '@ngx-translate/core';
           {{ title() }}
         </h2>
         <p class="text-body text-chalk-dim">{{ ending() }}</p>
+        @if (trick(); as trick) {
+          <p class="rounded-input bg-board p-2.5 text-meta text-muted" data-trick>{{ trick }}</p>
+        }
       </div>
       <button type="button" class="btn-primary" (click)="rematch.emit()">
         {{ 'result.rematch' | translate }}
@@ -51,6 +55,8 @@ export class ResultSheet {
   readonly ending = input.required<string>();
   /** The winner's chalk, `dim` for the Computer. */
   readonly chalk = input.required<string>();
+  /** Brussels Sprouts: the trick revealed (B4, A1); null in Sprouts. */
+  readonly trick = input<string | null>(null);
 
   readonly rematch = output<void>();
   readonly changeSettings = output<void>();

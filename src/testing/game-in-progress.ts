@@ -3,6 +3,8 @@ import {
   GameInProgressRecord,
 } from '../app/game-in-progress/game-in-progress';
 import { Board, play, saveSprouts, startSprouts } from '../app/engine/sprouts';
+import { SavedBrussels, saveBrussels, startBrussels } from '../app/engine/brussels';
+import { randomMove, seededRandom } from './brussels-playout';
 
 /** Three starting Dots joined in a triangle, then the middles of two sides joined: four Moves. */
 function fourMovesIn(): Board {
@@ -33,6 +35,16 @@ export const OLENA_VS_TARAS: GameInProgressRecord = {
   moves: 4,
   board: saveSprouts(fourMovesIn()),
 };
+
+/** A saved Brussels Sprouts board with `starting` Crosses, `moves` random legal Moves in. */
+export function brusselsBoard(starting: number, moves: number): SavedBrussels {
+  const random = seededRandom(starting * 100 + moves);
+  let board = startBrussels(starting, 0);
+  for (let i = 0; i < moves; i++) {
+    board = randomMove(board, random);
+  }
+  return saveBrussels(board);
+}
 
 /**
  * Saves a game in progress the way the Game feature will, before the app is booted. The shell

@@ -61,10 +61,12 @@ export const fr: Translations = {
     players: 'Joueurs',
     rail: 'Joueurs et comment jouer',
     topBar: '{{game}} · coup {{move}}',
+    topBarLeft: '{{game}} · coup {{move}} · encore {{left}}',
     goesFirst: 'Pile ou face : {{name}} commence',
     youGoFirst: 'Pile ou face : vous commencez',
     thinking: 'L’ordinateur réfléchit…',
     hint: 'Levez le doigt sur un point qui a encore de la place.',
+    hintFreeEnd: 'Levez le doigt sur une extrémité libre.',
     refusal: {
       full: 'Ce point est plein.',
       loopNeedsTwoLives: 'Une boucle demande un point avec deux vies.',
@@ -72,6 +74,9 @@ export const fr: Translations = {
       crossesDot: 'Cette ligne passe par un point.',
       crossesCurve: 'Cette ligne en croise une autre.',
       crossesItself: 'Cette ligne se croise elle-même.',
+      notFree: 'Ce bras est déjà relié.',
+      endsApart: 'Ces extrémités ne partagent aucune région.',
+      crossesCross: 'Cette ligne traverse une croix.',
     },
   },
   result: {
@@ -82,6 +87,10 @@ export const fr: Translations = {
     youNoMove: "Vous n'aviez plus de coup après le coup {{moves}}.",
     rematch: 'Revanche',
     changeSettings: 'Modifier les réglages',
+    trickFirst:
+      'L’astuce : chaque partie dure exactement 5n − 2 coups, n étant le nombre de croix au départ. Ici n = {{n}}, donc {{moves}} coups : le premier joueur gagne toujours.',
+    trickSecond:
+      'L’astuce : chaque partie dure exactement 5n − 2 coups, n étant le nombre de croix au départ. Ici n = {{n}}, donc {{moves}} coups : le second joueur gagne toujours.',
   },
   history: {
     title: 'Historique',

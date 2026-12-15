@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-import { readSprouts } from '../engine/sprouts';
+import { RULES } from '../engine/games';
 import {
   CHALKS,
   Chalk,
@@ -40,8 +40,8 @@ export interface GameInProgressRecord {
   /** Moves played so far. */
   moves: number;
   /**
-   * The board in the engine's saved form (`SavedSprouts` in Sprouts), in step with `moves` and
-   * `starting`. Brussels Sprouts has no engine yet, so its board is not read.
+   * The board in the engine's saved form (`SavedSprouts` or `SavedBrussels`), in step with `moves`
+   * and `starting`.
    */
   board: unknown;
 }
@@ -102,13 +102,18 @@ function isRecord(value: unknown): value is GameInProgressRecord {
   );
 }
 
-/** A Sprouts board must be readable and match the record's starting Dots and Move count. */
+/**
+ * The board must be readable and match the record's Move count and starting marks: every Move adds
+ * one mark (a Dot or a Cross).
+ */
 function boardInStep(game: Game, saved: unknown, starting: number, moves: number): boolean {
-  if (game !== 'sprouts') {
-    return true; // No Brussels Sprouts engine yet to read its board.
-  }
-  const board = readSprouts(saved);
-  return board !== null && board.moves === moves && board.dots.length === starting + moves;
+  const rules = RULES[game];
+  const board = rules.read(saved);
+  return (
+    board !== null &&
+    board.moves === moves &&
+    rules.snapshot(board).marks.length === starting + moves
+  );
 }
 
 function isPerson(value: unknown): value is PlayingPerson {

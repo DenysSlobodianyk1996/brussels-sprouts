@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
 import { BOARD_SIZE, Point } from '../app/engine/sprouts';
-import { COIN_TOSS } from '../app/game-in-progress/sprouts-game';
+import { COIN_TOSS } from '../app/game-in-progress/board-game';
 import { PlatformAdapter } from '../app/platform/platform-adapter';
 import { FakePlatform } from './fake-platform';
 import { FakeScreen } from './fake-screen';

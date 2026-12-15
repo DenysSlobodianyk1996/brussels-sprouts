@@ -1,37 +1,28 @@
 import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import {
-  BOARD_SIZE,
-  Board,
-  DOT_RADIUS,
-  Move,
-  Point,
-  Refusal,
-  SNAP_RADIUS,
-  dotNear,
-  refusal,
-  starts,
-  targets,
-} from '../engine/sprouts';
+import { BrusselsBoard } from '../engine/brussels';
+import { BOARD_SIZE, Move, Point, Position, Refusal, Rules, SNAP_RADIUS } from '../engine/rules';
+import { Board, DOT_RADIUS } from '../engine/sprouts';
 
 /** The chalk each player draws in: a chalk name, or `dim` for the Computer (`--chalk-dim`). */
 export type PlayerChalks = readonly [string, string];
 
-/** A curve being drawn: the Dot it starts on and the pointer's path so far, in board units. */
+/** A curve being drawn: the end it starts on and the pointer's path so far, in board units. */
 interface Drawing {
   readonly from: number;
   readonly path: readonly Point[];
 }
 
 /**
- * The Sprouts board on the Game screen (design screens 6–8): Dots, Curves in their player's chalk
- * and, for the player to move, one drag per Move. Pointer positions become board units, so the
- * board survives resizing and rotation. A legal curve is emitted as a Move; an illegal one turns
- * red, its reason shows in the status line, and on release it is thrown away.
+ * The board on the Game screen (design screens 6–8): Dots (Sprouts) or Crosses (Brussels Sprouts),
+ * Curves in their player's chalk and, for the player to move, one drag per Move from end to end.
+ * Pointer positions become board units, so the board survives resizing and rotation. A legal curve
+ * is emitted as a Move; an illegal one turns red, its reason shows in the status line, and on
+ * release it is thrown away.
  */
 @Component({
-  selector: 'app-sprouts-board',
+  selector: 'app-game-board',
   imports: [TranslatePipe],
   template: `
     <svg
@@ -74,19 +65,20 @@ interface Drawing {
           vector-effect="non-scaling-stroke"
         />
       }
-      @for (dot of board().dots; track $index) {
-        @if (ringed().has($index)) {
-          <circle
-            data-ringed
-            [attr.cx]="dot.x"
-            [attr.cy]="dot.y"
-            [attr.r]="dotRadius * 2.4"
-            fill="none"
-            stroke="var(--hint)"
-            stroke-width="2"
-            vector-effect="non-scaling-stroke"
-          />
-        }
+      @for (end of ringed(); track end) {
+        @let at = endAt(end);
+        <circle
+          data-ringed
+          [attr.cx]="at[0]"
+          [attr.cy]="at[1]"
+          [attr.r]="ringRadius()"
+          fill="none"
+          stroke="var(--hint)"
+          stroke-width="2"
+          vector-effect="non-scaling-stroke"
+        />
+      }
+      @for (dot of dots(); track $index) {
         <circle
           data-mark
           [attr.cx]="dot.x"
@@ -94,6 +86,19 @@ interface Drawing {
           [attr.r]="dotRadius"
           fill="var(--chalk)"
         />
+      }
+      @for (cross of crosses(); track $index) {
+        <g data-mark stroke="var(--chalk)" stroke-width="3" stroke-linecap="round">
+          @for (tip of cross.arms; track $index) {
+            <line
+              [attr.x1]="cross.x"
+              [attr.y1]="cross.y"
+              [attr.x2]="tip[0]"
+              [attr.y2]="tip[1]"
+              vector-effect="non-scaling-stroke"
+            />
+          }
+        </g>
       }
     </svg>
     <p
@@ -132,8 +137,10 @@ interface Drawing {
     '[attr.aria-label]': 'label()',
   },
 })
-export class SproutsBoard {
-  readonly board = input.required<Board>();
+export class GameBoard {
+  /** The engine of the Game being played. */
+  readonly rules = input.required<Rules>();
+  readonly board = input.required<Position>();
   /** Chalk of player 1 and player 2, indexed like the board's players. */
   readonly chalks = input.required<PlayerChalks>();
   readonly label = input.required<string>();
@@ -153,6 +160,21 @@ export class SproutsBoard {
   /** Why the last curve was thrown away, shown until the next one starts. */
   private readonly thrownAway = signal<Refusal | 'offTarget' | null>(null);
 
+  /** Sprouts: the Dots. */
+  protected readonly dots = computed(() => (this.board() as Partial<Board>).dots ?? []);
+
+  /** Brussels Sprouts: the Crosses. */
+  protected readonly crosses = computed(
+    () => (this.board() as Partial<BrusselsBoard>).crosses ?? [],
+  );
+
+  /** A ring round a Dot, or round the tip of a free Arm. */
+  protected readonly ringRadius = computed(() => (this.dots().length ? DOT_RADIUS * 2.4 : 1.8));
+
+  protected endAt(end: number): Point {
+    return this.rules().endAt(this.board(), end);
+  }
+
   protected readonly curves = computed(() =>
     this.board().curves.map((curve) => ({
       chalk: this.chalks()[curve.player],
@@ -160,19 +182,23 @@ export class SproutsBoard {
     })),
   );
 
-  /** The Move being drawn, ending on the Dot under the finger if any. */
+  /** The Move being drawn, ending on the end under the finger if any. */
   private readonly pending = computed<Move | null>(() => {
     const drawing = this.drawing();
     if (!drawing) {
       return null;
     }
-    const to = dotNear(this.board(), drawing.path[drawing.path.length - 1]);
+    const to = this.rules().endNear(
+      this.board(),
+      drawing.path[drawing.path.length - 1],
+      drawing.from,
+    );
     return { from: drawing.from, to, path: drawing.path };
   });
 
   private readonly pendingRefusal = computed(() => {
     const move = this.pending();
-    return move ? refusal(this.board(), move) : null;
+    return move ? this.rules().refusal(this.board(), move) : null;
   });
 
   protected readonly preview = computed(() => {
@@ -180,20 +206,19 @@ export class SproutsBoard {
     if (!drawing) {
       return null;
     }
-    const start = this.board().dots[drawing.from];
     return {
       chalk: this.pendingRefusal() ? 'error' : this.chalks()[this.board().turn],
-      points: toPoints([[start.x, start.y], ...drawing.path]),
+      points: toPoints([this.endAt(drawing.from), ...drawing.path]),
     };
   });
 
-  /** Ringed Dots: where a Move may start, or while drawing, where it may end. */
+  /** Ringed ends: where a Move may start, or while drawing, where it may end. */
   protected readonly ringed = computed(() => {
     const drawing = this.drawing();
     if (drawing) {
-      return new Set(targets(this.board(), drawing.from));
+      return this.rules().targets(this.board(), drawing.from);
     }
-    return new Set(this.locked() ? [] : starts(this.board()));
+    return this.locked() ? [] : this.rules().starts(this.board());
   });
 
   protected readonly message = computed(() => {
@@ -202,7 +227,7 @@ export class SproutsBoard {
       return { key: `game.refusal.${reason}`, error: true };
     }
     if (this.drawing() || reason === 'offTarget') {
-      return { key: 'game.hint', error: false };
+      return { key: this.dots().length ? 'game.hint' : 'game.hintFreeEnd', error: false };
     }
     const note = this.note();
     return { key: note?.key ?? '', params: note?.params, error: false };
@@ -213,8 +238,8 @@ export class SproutsBoard {
       return;
     }
     const point = this.toBoard(event);
-    const from = dotNear(this.board(), point);
-    if (from === null || !starts(this.board()).includes(from)) {
+    const from = this.rules().endNear(this.board(), point, null);
+    if (from === null || !this.rules().starts(this.board()).includes(from)) {
       return;
     }
     try {
@@ -238,8 +263,10 @@ export class SproutsBoard {
     const move = this.pending();
     const reason = this.pendingRefusal();
     this.drawing.set(null);
-    if (move && move.to === move.from && this.neverLeft(move)) {
-      return; // a tap on a Dot, not a curve
+    // A tap on an end, not a curve. (In Brussels Sprouts the nearest other end is a neighbouring
+    // Arm's, so any gesture that stays by its start is one.)
+    if (move && (move.to === move.from || this.crosses().length) && this.neverLeft(move)) {
+      return;
     }
     if (!move || move.to === null) {
       this.thrownAway.set('offTarget');
@@ -255,8 +282,8 @@ export class SproutsBoard {
   }
 
   private neverLeft(move: Move): boolean {
-    const dot = this.board().dots[move.from];
-    return move.path.every(([x, y]) => Math.hypot(x - dot.x, y - dot.y) <= SNAP_RADIUS);
+    const [x0, y0] = this.endAt(move.from);
+    return move.path.every(([x, y]) => Math.hypot(x - x0, y - y0) <= SNAP_RADIUS);
   }
 
   /** A pointer position in board units: the square board sits centred in the svg ("meet"). */

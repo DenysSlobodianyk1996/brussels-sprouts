@@ -61,10 +61,12 @@ export const de: Translations = {
     players: 'Spieler',
     rail: 'Spieler und Spielanleitung',
     topBar: '{{game}} · Zug {{move}}',
+    topBarLeft: '{{game}} · Zug {{move}} · noch {{left}}',
     goesFirst: 'Münzwurf: {{name}} beginnt',
     youGoFirst: 'Münzwurf: Du beginnst',
     thinking: 'Computer denkt nach…',
     hint: 'Heb den Finger über einem Punkt mit freiem Platz.',
+    hintFreeEnd: 'Heb den Finger über einem freien Ende.',
     refusal: {
       full: 'Dieser Punkt ist voll.',
       loopNeedsTwoLives: 'Eine Schleife braucht einen Punkt mit zwei Leben.',
@@ -72,6 +74,9 @@ export const de: Translations = {
       crossesDot: 'Diese Linie läuft durch einen Punkt.',
       crossesCurve: 'Diese Linie kreuzt eine andere.',
       crossesItself: 'Diese Linie kreuzt sich selbst.',
+      notFree: 'Dieser Arm ist schon verbunden.',
+      endsApart: 'Diese Enden liegen in keinem gemeinsamen Gebiet.',
+      crossesCross: 'Diese Linie geht durch ein Kreuz.',
     },
   },
   result: {
@@ -82,6 +87,10 @@ export const de: Translations = {
     youNoMove: 'Du hattest nach Zug {{moves}} keinen Zug mehr.',
     rematch: 'Revanche',
     changeSettings: 'Einstellungen ändern',
+    trickFirst:
+      'Der Trick: Jedes Spiel dauert genau 5n − 2 Züge, wobei n die Zahl der Kreuze am Anfang ist. Hier ist n = {{n}}, also {{moves}} Züge: Der erste Spieler gewinnt immer.',
+    trickSecond:
+      'Der Trick: Jedes Spiel dauert genau 5n − 2 Züge, wobei n die Zahl der Kreuze am Anfang ist. Hier ist n = {{n}}, also {{moves}} Züge: Der zweite Spieler gewinnt immer.',
   },
   history: {
     title: 'Verlauf',

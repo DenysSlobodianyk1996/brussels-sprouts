@@ -61,10 +61,12 @@ export const it: Translations = {
     players: 'Giocatori',
     rail: 'Giocatori e come si gioca',
     topBar: '{{game}} · mossa {{move}}',
+    topBarLeft: '{{game}} · mossa {{move}} · ne restano {{left}}',
     goesFirst: 'Lancio della moneta: inizia {{name}}',
     youGoFirst: 'Lancio della moneta: inizi tu',
     thinking: 'Il computer sta pensando…',
     hint: 'Solleva il dito su un punto che ha ancora spazio.',
+    hintFreeEnd: 'Solleva il dito su un’estremità libera.',
     refusal: {
       full: 'Quel punto è pieno.',
       loopNeedsTwoLives: 'Un cappio richiede un punto con due vite.',
@@ -72,6 +74,9 @@ export const it: Translations = {
       crossesDot: 'Quella linea passa per un punto.',
       crossesCurve: 'Quella linea ne incrocia un’altra.',
       crossesItself: 'Quella linea incrocia sé stessa.',
+      notFree: 'Quel braccio è già collegato.',
+      endsApart: 'Quelle estremità non condividono una regione.',
+      crossesCross: 'Quella linea attraversa una croce.',
     },
   },
   result: {
@@ -82,6 +87,10 @@ export const it: Translations = {
     youNoMove: 'Non avevi più mosse dopo la mossa {{moves}}.',
     rematch: 'Rivincita',
     changeSettings: 'Cambia impostazioni',
+    trickFirst:
+      'Il trucco: ogni partita dura esattamente 5n − 2 mosse, dove n è il numero di croci iniziali. Qui n = {{n}}, quindi {{moves}} mosse: vince sempre il primo giocatore.',
+    trickSecond:
+      'Il trucco: ogni partita dura esattamente 5n − 2 mosse, dove n è il numero di croci iniziali. Qui n = {{n}}, quindi {{moves}} mosse: vince sempre il secondo giocatore.',
   },
   history: {
     title: 'Cronologia',

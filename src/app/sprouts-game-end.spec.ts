@@ -1,5 +1,5 @@
 import { Point } from './engine/sprouts';
-import { COIN_TOSS } from './game-in-progress/sprouts-game';
+import { COIN_TOSS } from './game-in-progress/board-game';
 import { HISTORY_KEY } from './history/game-history';
 import { AppDriver, BootOptions } from '../testing/app-driver';
 import { friendsGame, seedHistory } from '../testing/history-fixtures';

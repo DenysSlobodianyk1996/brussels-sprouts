@@ -61,10 +61,12 @@ export const es: Translations = {
     players: 'Jugadores',
     rail: 'Jugadores y cómo se juega',
     topBar: '{{game}} · jugada {{move}}',
+    topBarLeft: '{{game}} · jugada {{move}} · quedan {{left}}',
     goesFirst: 'A cara o cruz: empieza {{name}}',
     youGoFirst: 'A cara o cruz: empiezas tú',
     thinking: 'El ordenador está pensando…',
     hint: 'Levanta el dedo sobre un punto con sitio libre.',
+    hintFreeEnd: 'Levanta el dedo sobre un extremo libre.',
     refusal: {
       full: 'Ese punto está lleno.',
       loopNeedsTwoLives: 'Un bucle necesita un punto con dos vidas.',
@@ -72,6 +74,9 @@ export const es: Translations = {
       crossesDot: 'Esa línea pasa por un punto.',
       crossesCurve: 'Esa línea cruza otra.',
       crossesItself: 'Esa línea se cruza a sí misma.',
+      notFree: 'Ese brazo ya está unido.',
+      endsApart: 'Esos extremos no comparten ninguna región.',
+      crossesCross: 'Esa línea atraviesa una cruz.',
     },
   },
   result: {
@@ -82,6 +87,10 @@ export const es: Translations = {
     youNoMove: 'No tenías jugadas tras la jugada {{moves}}.',
     rematch: 'Revancha',
     changeSettings: 'Cambiar ajustes',
+    trickFirst:
+      'El truco: cada partida dura exactamente 5n − 2 jugadas, siendo n el número de cruces iniciales. Aquí n = {{n}}, así que {{moves}} jugadas: siempre gana el primer jugador.',
+    trickSecond:
+      'El truco: cada partida dura exactamente 5n − 2 jugadas, siendo n el número de cruces iniciales. Aquí n = {{n}}, así que {{moves}} jugadas: siempre gana el segundo jugador.',
   },
   history: {
     title: 'Historial',
