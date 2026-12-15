@@ -16,17 +16,7 @@ import {
 } from '../app/engine/brussels';
 import { distance, distanceToSegment } from '../app/engine/geometry';
 
-/** A seeded random number generator (mulberry32): the same seed plays the same game. */
-export function seededRandom(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export { seededRandom } from '../app/engine/computer';
 
 /** Plays random legal Moves until the game is over; returns every position, first to last. */
 export function playOut(start: BrusselsBoard, random: () => number): BrusselsBoard[] {
