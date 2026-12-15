@@ -28,8 +28,7 @@ export const fr: Translations = {
     computer: 'Ordinateur',
     difficulty: 'Difficulté',
     easy: 'Facile',
-    strong: 'Fort',
-    perfect: 'Parfait',
+    normal: 'Normal',
     teaser:
       'Aux Choux de Bruxelles, le nombre de croix décide du gagnant. Jouez pour découvrir pourquoi.',
     dots: 'Points',

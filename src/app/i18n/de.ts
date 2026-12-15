@@ -28,8 +28,7 @@ export const de: Translations = {
     computer: 'Computer',
     difficulty: 'Schwierigkeit',
     easy: 'Leicht',
-    strong: 'Stark',
-    perfect: 'Perfekt',
+    normal: 'Normal',
     teaser:
       'Bei Brussels Sprouts entscheidet die Zahl der Kreuze über den Sieg. Spiel und finde heraus, warum.',
     dots: 'Punkte',

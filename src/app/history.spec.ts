@@ -117,6 +117,41 @@ describe('History', () => {
     },
   );
 
+  it.each([
+    ['easy', 'Computer: Easy'],
+    ['normal', 'Computer: Normal'],
+  ] as const)('keeps a Sprouts game against the Computer at %s', async (difficulty, shown) => {
+    seedHistory([
+      finishedGame({
+        players: [
+          { kind: 'person', name: 'Olena', chalk: 'lime' },
+          { kind: 'computer', difficulty },
+        ],
+      }),
+    ]);
+    const app = await AppDriver.boot({ url: '/history' });
+
+    await app.openItem('History', 0);
+    expect(app.shows(shown)).toBe(true);
+  });
+
+  it.each(['strong', 'perfect'])(
+    'leaves out a Sprouts game against the Computer at the old Difficulty %s',
+    async (difficulty) => {
+      seedHistory([
+        finishedGame({
+          players: [
+            { kind: 'person', name: 'Olena', chalk: 'lime' },
+            { kind: 'computer', difficulty },
+          ],
+        } as never),
+      ]);
+      const app = await AppDriver.boot({ url: '/history' });
+
+      expect(app.itemsIn('History')).toHaveLength(0);
+    },
+  );
+
   describe('an opened entry', () => {
     it('shows the final board drawn from the stored form, and the details', async () => {
       seedHistory([finishedGame({ starting: 2, moves: 2, startedBy: 1, winner: 0 })]);
@@ -129,7 +164,7 @@ describe('History', () => {
       expect(app.shows('Dots: 2')).toBe(true);
       expect(app.shows('Moves: 2')).toBe(true);
       expect(app.shows('Computer started')).toBe(true);
-      expect(app.shows('Computer: Strong')).toBe(true);
+      expect(app.shows('Computer: Normal')).toBe(true);
     });
 
     it('a Brussels Sprouts game between Friends shows crosses, and no Difficulty', async () => {

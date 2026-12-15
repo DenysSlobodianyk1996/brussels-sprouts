@@ -28,8 +28,7 @@ export const it: Translations = {
     computer: 'Computer',
     difficulty: 'Difficoltà',
     easy: 'Facile',
-    strong: 'Forte',
-    perfect: 'Perfetto',
+    normal: 'Normale',
     teaser:
       'Nei Cavoletti di Bruxelles il numero di croci decide il vincitore. Gioca per scoprire perché.',
     dots: 'Punti',
