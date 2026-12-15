@@ -55,7 +55,8 @@ export class BoardGame {
   private asked = 0;
 
   /** The Game and players as the screen shows them, fixed for the whole game. */
-  readonly setup: GameSetup = pin(inject(GameBeingPlayed));
+  private readonly playing = inject(GameBeingPlayed);
+  readonly setup: GameSetup = pin(this.playing);
 
   /** The game around the board as it is saved: players, Game and starting marks. */
   private readonly game: Omit<GameInProgressRecord, 'moves' | 'board'> = this.saved ?? {
@@ -86,7 +87,11 @@ export class BoardGame {
       const board = this._board();
       untracked(() => void this.askComputer(board));
     });
-    inject(DestroyRef).onDestroy(() => (this.asked = NaN));
+    effect(() => this.playing.over.set(this.winner() !== null));
+    inject(DestroyRef).onDestroy(() => {
+      this.asked = NaN;
+      this.playing.over.set(false);
+    });
   }
 
   /**

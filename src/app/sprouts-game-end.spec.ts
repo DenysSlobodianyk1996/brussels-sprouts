@@ -2,6 +2,7 @@ import { Point } from './engine/sprouts';
 import { COIN_TOSS } from './game-in-progress/board-game';
 import { HISTORY_KEY } from './history/game-history';
 import { AppDriver, BootOptions } from '../testing/app-driver';
+import { FakePlatform } from '../testing/fake-platform';
 import { friendsGame, seedHistory } from '../testing/history-fixtures';
 
 /** With two starting Dots, A sits at (22, 50) and B at (78, 50) in board units. */
@@ -165,5 +166,27 @@ describe('Sprouts with a Friend: the end of the game', () => {
     expect(app.path).toBe('/new');
     expect(app.valueOf('Player 1')).toBe('Olena');
     expect(app.valueOf('Dots')).toBe('2');
+  });
+  it('after the game ends, Android back just leaves: nothing unfinished to warn about', async () => {
+    const android = new FakePlatform();
+    const app = await friendsPlay({ providers: [android.provider] });
+    await playOut(app);
+
+    await app.pressBack();
+
+    expect(app.hasRole('alertdialog', 'Leave this game?')).toBe(false);
+    expect(app.path).toBe('/');
+    expect(android.exited).toBe(false);
+  });
+
+  it("after the game ends, the menu's Leave game just leaves", async () => {
+    const app = await friendsPlay();
+    await playOut(app);
+
+    await app.tap('Menu');
+    await app.tapIn('menu', 'Menu', 'Leave game');
+
+    expect(app.hasRole('alertdialog', 'Leave this game?')).toBe(false);
+    expect(app.path).toBe('/');
   });
 });

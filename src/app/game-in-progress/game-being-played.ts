@@ -1,4 +1,4 @@
-import { Injectable, computed, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { Chalk, Difficulty, Game, NewGameSettings } from '../settings/new-game-settings';
 import { GameInProgress } from './game-in-progress';
@@ -57,4 +57,10 @@ export class GameBeingPlayed {
 
   /** True against the Computer. */
   readonly vsComputer = computed(() => this.players()[1].chalk === null);
+
+  /**
+   * True while the Game screen shows a finished game (the result sheet): leaving it loses nothing.
+   * The game on the board sets it.
+   */
+  readonly over = signal(false);
 }
