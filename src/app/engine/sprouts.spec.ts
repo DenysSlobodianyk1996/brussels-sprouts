@@ -1,0 +1,108 @@
+import { BOARD_SIZE, Board, Move, play, startSprouts } from './sprouts';
+
+/** Two starting Dots: A at (22, 50) and B at (78, 50). */
+const A = 0;
+const B = 1;
+
+describe('Sprouts', () => {
+  it('S1: the board starts with n Dots, each with three Lives, clear of the edges', () => {
+    for (let n = 2; n <= 6; n++) {
+      const board = startSprouts(n, 0);
+
+      expect(board.dots).toHaveLength(n);
+      for (const dot of board.dots) {
+        expect(dot.lives).toBe(3);
+        expect(dot.x).toBeGreaterThan(BOARD_SIZE * 0.1);
+        expect(dot.x).toBeLessThan(BOARD_SIZE * 0.9);
+        expect(dot.y).toBeGreaterThan(BOARD_SIZE * 0.1);
+        expect(dot.y).toBeLessThan(BOARD_SIZE * 0.9);
+      }
+      expect(board.curves).toEqual([]);
+      expect(board.moves).toBe(0);
+    }
+  });
+
+  it('S2, S3: a Move joins two Dots with Lives, and each end uses one Life', () => {
+    const board = play(startSprouts(2, 0), {
+      from: A,
+      to: B,
+      path: [
+        [22, 50],
+        [50, 50],
+        [78, 50],
+      ],
+    });
+
+    expect(board.dots[A].lives).toBe(2);
+    expect(board.dots[B].lives).toBe(2);
+    expect(board.curves).toHaveLength(1);
+    expect(board.curves[0].player).toBe(0);
+  });
+
+  it('S2, S3: a loop from a Dot back to itself uses two of its Lives', () => {
+    const board = play(startSprouts(2, 0), loopAround(A));
+
+    expect(board.dots[A].lives).toBe(1);
+    expect(board.dots[B].lives).toBe(3);
+  });
+
+  it('S4: the new Dot sits at the middle of the curve and starts with one Life', () => {
+    const board = play(startSprouts(2, 0), {
+      from: A,
+      to: B,
+      path: [
+        [22, 50],
+        [22, 20],
+        [78, 20],
+        [78, 50],
+      ],
+    });
+
+    expect(board.dots).toHaveLength(3);
+    expect(board.dots[2]).toEqual({ x: 50, y: 20, lives: 1 });
+  });
+
+  it('C1: the turn passes to the other player after each Move', () => {
+    let board = startSprouts(3, 1);
+    expect(board.turn).toBe(1);
+
+    board = play(board, straight(board, 0, 1));
+    expect(board.turn).toBe(0);
+    expect(board.moves).toBe(1);
+    expect(board.curves[0].player).toBe(1);
+
+    board = play(board, straight(board, 1, 2));
+    expect(board.turn).toBe(1);
+    expect(board.moves).toBe(2);
+  });
+});
+
+/** A loop leaving `dot` upwards and coming back from below. */
+function loopAround(dot: number): Move {
+  const { x, y } = startSprouts(2, 0).dots[dot];
+  return {
+    from: dot,
+    to: dot,
+    path: [
+      [x, y],
+      [x - 10, y - 10],
+      [x - 15, y],
+      [x - 10, y + 10],
+      [x, y],
+    ],
+  };
+}
+
+/** A straight curve between two Dots. */
+function straight(board: Board, from: number, to: number): Move {
+  const a = board.dots[from];
+  const b = board.dots[to];
+  return {
+    from,
+    to,
+    path: [
+      [a.x, a.y],
+      [b.x, b.y],
+    ],
+  };
+}
