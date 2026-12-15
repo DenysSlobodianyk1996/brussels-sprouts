@@ -44,7 +44,8 @@ describe('Language', () => {
 
     const app = await first.reload();
 
-    expect(app.hasControl('Commencer')).toBe(true);
+    // Welcome has been seen, so the reload opens New game, in French.
+    expect(app.heading).toBe('Nouvelle partie');
     await app.tap('Langue');
     expect(app.isChecked('Français')).toBe(true);
   });
@@ -92,7 +93,7 @@ describe('Language', () => {
 
       const app = await first.reload();
 
-      expect(app.hasControl('Inizia')).toBe(true);
+      expect(app.heading).toBe('Nuova partita');
     });
   });
 });

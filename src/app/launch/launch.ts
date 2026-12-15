@@ -5,7 +5,7 @@ import { GameInProgress } from '../game-in-progress/game-in-progress';
 
 const RETURNING_KEY = 'returningPlayer';
 
-/** Remembers whether the player has pressed Start before, so later launches skip the introduction. */
+/** Remembers whether the player has seen Welcome before, so later launches skip the introduction. */
 @Injectable({ providedIn: 'root' })
 export class ReturningPlayer {
   get isReturning(): boolean {
@@ -28,7 +28,7 @@ export class ReturningPlayer {
 /**
  * Launch rules for Welcome (spec #5): only the navigation that opens the app is redirected, so going
  * back to Welcome from inside the app always shows it. A game in progress opens on Welcome (Resume);
- * otherwise a returning player opens on New game.
+ * otherwise a player who has seen Welcome before opens on New game.
  */
 export const launchGuard: CanActivateFn = () => {
   const router = inject(Router);
