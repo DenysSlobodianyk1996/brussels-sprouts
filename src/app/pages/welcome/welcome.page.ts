@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -6,7 +6,7 @@ import { GameInProgress } from '../../game-in-progress/game-in-progress';
 import { ReturningPlayer } from '../../launch/launch';
 import { NewGameSettings } from '../../settings/new-game-settings';
 import { ChalkBoard } from '../../ui/chalk-board';
-import { HowToPlay } from '../../ui/how-to-play';
+import { HowToPlayTabs } from '../../ui/how-to-play-tabs';
 import { InfoButton } from '../../ui/info-panel';
 import { LanguageButton } from '../../ui/language-button';
 
@@ -16,7 +16,7 @@ import { LanguageButton } from '../../ui/language-button';
  */
 @Component({
   selector: 'app-welcome-page',
-  imports: [ChalkBoard, HowToPlay, InfoButton, LanguageButton, RouterLink, TranslatePipe],
+  imports: [ChalkBoard, HowToPlayTabs, InfoButton, LanguageButton, RouterLink, TranslatePipe],
   template: `
     <main
       class="safe-area relative mx-auto flex min-h-dvh max-w-md flex-col gap-3 pt-[max(var(--space-6),env(safe-area-inset-top))]"
@@ -57,7 +57,7 @@ import { LanguageButton } from '../../ui/language-button';
           {{ 'welcome.title' | translate }}
         </h1>
         <p class="text-body text-chalk-dim">{{ 'welcome.pitch' | translate }}</p>
-        <app-how-to-play game="sprouts" />
+        <app-how-to-play-tabs idPrefix="welcome-tab" [(game)]="howToGame" />
         <a routerLink="/new" class="btn-primary mt-auto" (click)="returning.markReturning()">{{
           'welcome.start' | translate
         }}</a>
@@ -69,6 +69,9 @@ export class WelcomePage {
   protected readonly returning = inject(ReturningPlayer);
   protected readonly inProgress = inject(GameInProgress);
   private readonly selectedGame = inject(NewGameSettings).game;
+
+  /** The How to play tab shown on a first visit: starts on the Game selected for New game. */
+  protected readonly howToGame = linkedSignal(() => this.selectedGame());
 
   /** The info panel opens on the game in progress, else on the Game selected for New game. */
   protected readonly infoGame = computed(

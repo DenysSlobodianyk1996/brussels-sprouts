@@ -500,9 +500,17 @@ export class AppDriver {
     return this.fixture.nativeElement as HTMLElement;
   }
 
+  /** The control with this name, looked up first in the top modal (as a screen reader would). */
   private findControl(name: string): HTMLElement | null {
-    const controls = this.root.querySelectorAll<HTMLElement>('button, a, [role="button"]');
-    return [...controls].find((el) => this.accessibleName(el) === name) ?? null;
+    const modal = [...this.root.querySelectorAll('[aria-modal="true"]')].at(-1);
+    for (const scope of modal ? [modal, this.root] : [this.root]) {
+      const controls = scope.querySelectorAll<HTMLElement>('button, a, [role="button"]');
+      const found = [...controls].find((el) => this.accessibleName(el) === name);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
   }
 
   private accessibleName(el: Element): string {

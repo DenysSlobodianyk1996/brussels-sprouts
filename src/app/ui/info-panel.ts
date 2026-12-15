@@ -1,10 +1,8 @@
 import { Component, Injectable, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Game } from '../settings/new-game-settings';
-import { GameTabs } from './game-tabs';
-import { HowToPlay } from './how-to-play';
+import { HowToPlayTabs } from './how-to-play-tabs';
 import { Overlay, OverlayStack } from './overlay-stack';
 import { Icon } from './icon';
 
@@ -54,7 +52,7 @@ export class InfoButton {
 /** The info panel: slides in from the right with a tab per Game, its How to play and Full rules. */
 @Component({
   selector: 'app-info-panel',
-  imports: [Icon, GameTabs, HowToPlay, Overlay, RouterLink, TranslatePipe],
+  imports: [Icon, HowToPlayTabs, Overlay, TranslatePipe],
   template: `
     @if (overlays.isOpen('info')) {
       <div class="fixed inset-0 z-10 bg-ground/60" aria-hidden="true"></div>
@@ -76,30 +74,12 @@ export class InfoButton {
             <app-icon name="close" />
           </button>
         </div>
-        <app-game-tabs idPrefix="info-tab" panelId="info-tabpanel" [(game)]="game" />
-        <div
-          id="info-tabpanel"
-          role="tabpanel"
-          [attr.aria-labelledby]="'info-tab-' + game()"
-          class="flex flex-col gap-2.5"
-        >
-          @switch (game()) {
-            @case ('sprouts') {
-              <app-how-to-play game="sprouts" />
-            }
-            @case ('brussels') {
-              <app-how-to-play game="brussels" />
-            }
-          }
-          <a
-            routerLink="/rules"
-            [queryParams]="{ game: game() }"
-            class="self-start px-1.5 py-2 text-body text-lime underline-offset-4 hover:text-chalk hover:underline focus-visible:outline-2 focus-visible:outline-chalk"
-            (click)="overlays.close('info')"
-          >
-            {{ 'info.fullRules' | translate }}
-          </a>
-        </div>
+        <app-how-to-play-tabs
+          idPrefix="info-tab"
+          fullRules
+          [(game)]="game"
+          (rulesOpened)="overlays.close('info')"
+        />
       </section>
     }
   `,
