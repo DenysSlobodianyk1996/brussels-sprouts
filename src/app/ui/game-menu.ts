@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { GameBeingPlayed } from '../game-in-progress/game-being-played';
 import { InfoPanelState } from './info-panel';
 import { LanguageList } from './language-list';
+import { LeaveGame } from './leave-dialog';
 import { Overlay, OverlayStack } from './overlay-stack';
 import { Icon } from './icon';
 
@@ -86,7 +87,7 @@ export class GameMenuButton {
             type="button"
             role="menuitem"
             class="menu-item text-error"
-            (click)="overlays.replace('menu', 'leave')"
+            (click)="leaving.ask(null, 'menu')"
           >
             {{ 'gameMenu.leave' | translate }}
           </button>
@@ -100,6 +101,7 @@ export class GameMenu {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
 
+  protected readonly leaving = inject(LeaveGame);
   private readonly playing = inject(GameBeingPlayed);
   private readonly infoPanel = inject(InfoPanelState);
 

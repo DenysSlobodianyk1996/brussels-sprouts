@@ -1,6 +1,7 @@
 import { AppDriver } from '../testing/app-driver';
 import {
   OLENA_VS_TARAS,
+  brusselsBoard,
   seedGameInProgress,
   seedRawGameInProgress,
 } from '../testing/game-in-progress';
@@ -77,8 +78,8 @@ describe('Launch', () => {
         player1: { name: 'Olena', chalk: 'sky' },
         player2: { name: 'Taras', chalk: 'peach' },
         starting: 2,
-        moves: 3,
-        board: null,
+        moves: 2,
+        board: brusselsBoard(2, 2),
       } as const;
 
       async function resumeAfterChangingTheSheet(viewport?: {
@@ -151,13 +152,24 @@ describe('Launch', () => {
         player2: { computer: null },
         starting: 2,
         moves: 0,
-        board: null,
+        board: brusselsBoard(2, 0),
       });
 
       const app = await AppDriver.boot();
 
       expect(app.shows('Brussels Sprouts · You vs Computer · move 1')).toBe(true);
     });
+
+    it.each(['easy', 'normal'] as const)(
+      'accepts a Sprouts game against the Computer at %s',
+      async (difficulty) => {
+        seedGameInProgress({ ...OLENA_VS_TARAS, player2: { computer: difficulty } });
+
+        const app = await AppDriver.boot();
+
+        expect(app.hasControl('Resume')).toBe(true);
+      },
+    );
 
     it('speaks the chosen language on the card', async () => {
       localStorage.setItem('language', 'de');
@@ -171,6 +183,22 @@ describe('Launch', () => {
   });
 
   describe('treats an unreadable game in progress as none', () => {
+    const BRUSSELS = {
+      ...OLENA_VS_TARAS,
+      game: 'brussels',
+      starting: 2,
+      moves: 4,
+      board: brusselsBoard(2, 4),
+    };
+
+    it('but reads a readable Brussels Sprouts game', async () => {
+      seedRawGameInProgress(JSON.stringify(BRUSSELS));
+
+      const app = await AppDriver.boot();
+
+      expect(app.hasControl('Resume')).toBe(true);
+    });
+
     it.each([
       ['broken JSON', '{"game": "sprouts", '],
       ['not an object', '42'],
@@ -191,7 +219,45 @@ describe('Launch', () => {
       ],
       [
         'a Brussels Sprouts Computer with a Difficulty',
-        JSON.stringify({ ...OLENA_VS_TARAS, game: 'brussels', player2: { computer: 'strong' } }),
+        JSON.stringify({ ...OLENA_VS_TARAS, game: 'brussels', player2: { computer: 'normal' } }),
+      ],
+      [
+        'a Sprouts Computer at the old Difficulty strong',
+        JSON.stringify({ ...OLENA_VS_TARAS, player2: { computer: 'strong' } }),
+      ],
+      [
+        'a Sprouts Computer at the old Difficulty perfect',
+        JSON.stringify({ ...OLENA_VS_TARAS, player2: { computer: 'perfect' } }),
+      ],
+      ['a Sprouts game without a board', JSON.stringify({ ...OLENA_VS_TARAS, board: null })],
+      [
+        'a Sprouts board that is not a board',
+        JSON.stringify({ ...OLENA_VS_TARAS, board: { dots: 'many' } }),
+      ],
+      [
+        'a board with more Moves than the record counts',
+        JSON.stringify({ ...OLENA_VS_TARAS, moves: 3 }),
+      ],
+      [
+        'a board with other starting Dots than the record',
+        JSON.stringify({ ...OLENA_VS_TARAS, starting: 4 }),
+      ],
+      ['a Brussels Sprouts game without a board', JSON.stringify({ ...BRUSSELS, board: null })],
+      [
+        'a Brussels Sprouts board that is not a board',
+        JSON.stringify({ ...BRUSSELS, board: { crosses: 'many' } }),
+      ],
+      [
+        'a Brussels Sprouts board with a Sprouts board in it',
+        JSON.stringify({ ...BRUSSELS, board: OLENA_VS_TARAS.board }),
+      ],
+      [
+        'a Brussels Sprouts board with more Moves than the record counts',
+        JSON.stringify({ ...BRUSSELS, moves: 2 }),
+      ],
+      [
+        'a Brussels Sprouts board with other starting Crosses than the record',
+        JSON.stringify({ ...BRUSSELS, starting: 3 }),
       ],
     ])('%s', async (_, raw) => {
       seedRawGameInProgress(raw);

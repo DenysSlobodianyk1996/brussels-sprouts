@@ -3,12 +3,12 @@ import { AppDriver } from '../testing/app-driver';
 describe('New game sheet', () => {
   beforeEach(() => localStorage.clear());
 
-  it('opens on Sprouts against the Computer at strong, with 3 starting dots', async () => {
+  it('opens on Sprouts against the Computer at normal, with 3 starting dots', async () => {
     const app = await AppDriver.boot({ url: '/new' });
 
     expect(app.chosen('Game')).toBe('Sprouts');
     expect(app.chosen('Opponent')).toBe('Computer');
-    expect(app.chosen('Difficulty')).toBe('Strong');
+    expect(app.chosen('Difficulty')).toBe('Normal');
     expect(app.valueOf('Dots')).toBe('3');
   });
 
@@ -16,12 +16,12 @@ describe('New game sheet', () => {
     const teaser =
       'In Brussels Sprouts the number of crosses decides the winner. Play to find out why.';
 
-    it('offers easy, strong and perfect in Sprouts against the Computer', async () => {
+    it('offers easy and normal in Sprouts against the Computer', async () => {
       const app = await AppDriver.boot({ url: '/new' });
 
-      expect(app.available('Difficulty')).toEqual(['Easy', 'Strong', 'Perfect']);
-      await app.choose('Difficulty', 'Perfect');
-      expect(app.chosen('Difficulty')).toBe('Perfect');
+      expect(app.available('Difficulty')).toEqual(['Easy', 'Normal']);
+      await app.choose('Difficulty', 'Easy');
+      expect(app.chosen('Difficulty')).toBe('Easy');
       expect(app.shows(teaser)).toBe(false);
     });
 
@@ -182,13 +182,21 @@ describe('New game sheet', () => {
 
       expect(app.chosen('Game')).toBe('Sprouts');
       expect(app.chosen('Opponent')).toBe('Computer');
-      expect(app.chosen('Difficulty')).toBe('Strong');
+      expect(app.chosen('Difficulty')).toBe('Normal');
       expect(app.valueOf('Dots')).toBe('3');
       expect(app.chosen('Your colour')).toBe('Sprout lime');
       await app.choose('Game', 'Brussels Sprouts');
       expect(app.valueOf('Crosses')).toBe('2');
       await app.choose('Opponent', 'Friend');
       expect(app.chosen('Player 2 colour')).toBe('Chalk pink');
+    });
+
+    it.each(['strong', 'perfect'])('fall back to normal for the old Difficulty %s', async (old) => {
+      localStorage.setItem('difficulty', old);
+
+      const app = await AppDriver.boot({ url: '/new' });
+
+      expect(app.chosen('Difficulty')).toBe('Normal');
     });
 
     it('never come back as two equal colours', async () => {
@@ -251,6 +259,39 @@ describe('New game sheet', () => {
       await app.tap('Play');
 
       expect(app.turn).toEqual({ text: 'Player 1, your move', colour: 'lime' });
+    });
+  });
+  describe('header', () => {
+    it('the Home button leads back to Welcome, even for a returning player', async () => {
+      let app = await AppDriver.boot();
+      await app.tap('Start');
+      app = await app.visit('/');
+      expect(app.path).toBe('/new');
+
+      await app.tap('Home');
+
+      expect(app.path).toBe('/');
+      expect(app.hasControl('Start')).toBe(true);
+    });
+
+    it('the language button opens the language menu', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+
+      await app.tap('Language');
+      await app.tap('Deutsch');
+
+      expect(app.heading).toBe('Neues Spiel');
+      expect(app.hasControl('Startseite')).toBe(true);
+    });
+
+    it('the info button opens How to play on the Game selected on the sheet', async () => {
+      const app = await AppDriver.boot({ url: '/new' });
+      await app.choose('Game', 'Brussels Sprouts');
+
+      await app.tap('How to play');
+
+      expect(app.hasRole('dialog', 'How to play')).toBe(true);
+      expect(app.controlsIn('dialog', 'How to play')).toContain('Each cross has four free arms.');
     });
   });
 });

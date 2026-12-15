@@ -41,6 +41,11 @@
   --motion-fast: 100ms;
   --motion-base: 180ms;
   --motion-slow: 280ms;
+  /* A Curve drawing itself in, once played */
+  --motion-draw: 480ms;
+
+  /* Height of the Game screen's top bar (its round buttons and title) */
+  --bar-height: 44px;
 
   color-scheme: dark;
 }

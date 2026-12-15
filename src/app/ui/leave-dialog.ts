@@ -2,22 +2,37 @@ import { Component, Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { GameBeingPlayed } from '../game-in-progress/game-being-played';
 import { GameInProgress } from '../game-in-progress/game-in-progress';
 import { Overlay, OverlayStack } from './overlay-stack';
 
 /**
- * Leaving a game: always asked first. `ask()` opens the leave confirmation (the game menu's Leave
- * game, Android back on the Game screen); `leave()` is its confirm.
+ * Leaving a game: asked first while it is unfinished. `ask()` opens the leave confirmation (the game
+ * menu's Leave game, Android back on the Game screen), or leaves at once once the game is over;
+ * `leave()` is its confirm.
  */
 @Injectable({ providedIn: 'root' })
 export class LeaveGame {
   private readonly overlays = inject(OverlayStack);
   private readonly inProgress = inject(GameInProgress);
   private readonly router = inject(Router);
+  private readonly playing = inject(GameBeingPlayed);
 
-  /** Opens "Leave this game?" on top. Focus returns to `opener` if the player keeps playing. */
-  ask(opener: HTMLElement | null = null): void {
-    this.overlays.open('leave', opener);
+  /**
+   * Opens "Leave this game?" on top, in place of the game menu when `from` is it. Focus returns to
+   * `opener` if the player keeps playing. A finished game has nothing to lose: it is left at once.
+   */
+  ask(opener: HTMLElement | null = null, from: 'menu' | null = null): void {
+    if (this.playing.over()) {
+      if (from) {
+        this.overlays.close(from);
+      }
+      void this.router.navigateByUrl('/');
+    } else if (from) {
+      this.overlays.replace(from, 'leave');
+    } else {
+      this.overlays.open('leave', opener);
+    }
   }
 
   /** Keep playing: closes the confirmation, the board is as it was. */

@@ -5,6 +5,10 @@ import { Router } from '@angular/router';
 
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
+import { COMPUTER, inlineComputer } from '../app/computer/computer';
+import { seededRandom } from '../app/engine/computer';
+import { BOARD_SIZE, Point } from '../app/engine/sprouts';
+import { COIN_TOSS } from '../app/game-in-progress/board-game';
 import { PlatformAdapter } from '../app/platform/platform-adapter';
 import { FakePlatform } from './fake-platform';
 import { FakeScreen } from './fake-screen';
@@ -16,7 +20,12 @@ export interface BootOptions {
   providers?: Provider[];
   /** The screen size, in CSS pixels; media queries answer for it. Omit for a jsdom page with no media queries. */
   viewport?: Viewport;
+  /** Who wins the coin toss when a game starts: 0 = player 1 (the default here), 1 = player 2. */
+  firstPlayer?: 0 | 1;
 }
+
+/** The screen size a board is laid out in when the boot gives no `viewport`. */
+const DEFAULT_SCREEN: Viewport = { width: 390, height: 844 };
 
 export interface Viewport {
   width: number;
@@ -36,7 +45,13 @@ export class AppDriver {
       FakeScreen.install(options.viewport);
     }
     TestBed.configureTestingModule({
-      providers: [...appConfig.providers, ...(options.providers ?? [])],
+      providers: [
+        ...appConfig.providers,
+        { provide: COIN_TOSS, useValue: () => options.firstPlayer ?? 0 },
+        // jsdom has no Web Worker: the Computer thinks in line, with a seeded random source.
+        { provide: COMPUTER, useValue: inlineComputer(seededRandom(1)) },
+        ...(options.providers ?? []),
+      ],
     });
     const fixture = TestBed.createComponent(App);
     const driver = new AppDriver(fixture);
@@ -140,9 +155,7 @@ export class AppDriver {
    * each curve in drawing order (`dim` for the Computer). Null when there is no such image.
    */
   drawing(name: string): { marks: number; curves: string[] } | null {
-    const image = [...this.root.querySelectorAll('[role="img"]')].find(
-      (el) => this.accessibleName(el) === name,
-    );
+    const image = this.findImage(name);
     if (!image) {
       return null;
     }
@@ -152,6 +165,73 @@ export class AppDriver {
         (curve) => curve.dataset['curve'] ?? '',
       ),
     };
+  }
+
+  /** How many marks the board with this name rings: where a Move may start, or end while drawing. */
+  ringed(name: string): number {
+    return this.findImage(name)?.querySelectorAll('[data-ringed]').length ?? 0;
+  }
+
+  /** The chalk of the line being drawn on the board with this name (`error` when illegal), or null. */
+  preview(name: string): string | null {
+    const line = this.findImage(name)?.querySelector<SVGElement>('[data-preview]');
+    return line?.dataset['preview'] ?? null;
+  }
+
+  /** What live regions currently say to screen readers (status and alert texts), in page order. */
+  get announced(): string[] {
+    return [...this.root.querySelectorAll('[role="status"], [role="alert"], [aria-live]')]
+      .filter((el) => el.getAttribute('aria-live') !== 'off')
+      .map((el) => this.text(el))
+      .filter(Boolean);
+  }
+
+  /**
+   * Draws a curve on the game board, as a finger does: presses at the first point, drags through
+   * the others and lifts at the last. Points are in board units (a BOARD_SIZE square).
+   */
+  async drawCurve(points: readonly Point[]): Promise<void> {
+    await this.startCurve(points);
+    this.pointer('pointerup', points[points.length - 1]);
+    await this.settle();
+  }
+
+  /** Presses at the first point and drags through the others, without lifting the finger. */
+  async startCurve(points: readonly Point[]): Promise<void> {
+    this.pointer('pointerdown', points[0]);
+    for (const point of points.slice(1)) {
+      this.pointer('pointermove', point);
+    }
+    await this.settle();
+  }
+
+  /**
+   * Sends a pointer event to the game board at a point in board units. jsdom has no layout, so
+   * the board is given the screen's size: the square board sits centred in it, as in a browser.
+   */
+  private pointer(type: string, [x, y]: Point): void {
+    const svg = this.findImage('Game board')?.querySelector('svg');
+    if (!svg) {
+      throw new Error(`No game board on ${this.path}`);
+    }
+    const { width, height } = FakeScreen.size ?? DEFAULT_SCREEN;
+    svg.getBoundingClientRect = () => new DOMRect(0, 0, width, height);
+    const scale = Math.min(width, height) / BOARD_SIZE;
+    const left = (width - BOARD_SIZE * scale) / 2;
+    const top = (height - BOARD_SIZE * scale) / 2;
+    const init: PointerEventInit = {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      clientX: left + x * scale,
+      clientY: top + y * scale,
+    };
+    // jsdom may lack PointerEvent; a MouseEvent of the same type reaches the same listeners.
+    svg.dispatchEvent(
+      typeof PointerEvent === 'function'
+        ? new PointerEvent(type, init)
+        : new MouseEvent(type, init),
+    );
   }
 
   /** Whether the control with this accessible name is marked as the current choice. */
@@ -274,6 +354,18 @@ export class AppDriver {
     return { text: this.text(pill), colour: dot?.dataset['chalk'] ?? '' };
   }
 
+  /** The result sheet at the end of a game: its winner line and that line's chalk; null when not shown. */
+  get result(): { winner: string; colour: string } | null {
+    const sheet = [...this.root.querySelectorAll('[role="dialog"]')].find(
+      (el) => this.accessibleName(el) === 'Game over',
+    );
+    const line = sheet?.querySelector<HTMLElement>('[data-winner]');
+    if (!line) {
+      return null;
+    }
+    return { winner: this.text(line), colour: line.dataset['winner'] ?? '' };
+  }
+
   /** The players listed beside the board, in order: name and chalk (`dim` for the Computer). */
   get players(): { name: string; colour: string }[] {
     const list = [...this.root.querySelectorAll('[role="list"], ul')].find(
@@ -362,6 +454,12 @@ export class AppDriver {
     await this.settle();
   }
 
+  private findImage(name: string): Element | undefined {
+    return [...this.root.querySelectorAll('[role="img"]')].find(
+      (el) => this.accessibleName(el) === name,
+    );
+  }
+
   private findGroup(group: string): Element | null {
     return (
       [...this.root.querySelectorAll('[role="radiogroup"]')].find(
@@ -402,9 +500,17 @@ export class AppDriver {
     return this.fixture.nativeElement as HTMLElement;
   }
 
+  /** The control with this name, looked up first in the top modal (as a screen reader would). */
   private findControl(name: string): HTMLElement | null {
-    const controls = this.root.querySelectorAll<HTMLElement>('button, a, [role="button"]');
-    return [...controls].find((el) => this.accessibleName(el) === name) ?? null;
+    const modal = [...this.root.querySelectorAll('[aria-modal="true"]')].at(-1);
+    for (const scope of modal ? [modal, this.root] : [this.root]) {
+      const controls = scope.querySelectorAll<HTMLElement>('button, a, [role="button"]');
+      const found = [...controls].find((el) => this.accessibleName(el) === name);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
   }
 
   private accessibleName(el: Element): string {

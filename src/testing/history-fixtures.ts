@@ -1,14 +1,14 @@
 import { HISTORY_KEY, HistoryEntry } from '../app/history/game-history';
 
 /**
- * A finished Sprouts game of Olena against a strong Computer, which Olena started and won: 2 starting
+ * A finished Sprouts game of Olena against a Computer at normal, which Olena started and won: 2 starting
  * dots, 2 moves. Override any part.
  */
 export function finishedGame(overrides: Partial<HistoryEntry> = {}): HistoryEntry {
   return {
     players: [
       { kind: 'person', name: 'Olena', chalk: 'lime' },
-      { kind: 'computer', difficulty: 'strong' },
+      { kind: 'computer', difficulty: 'normal' },
     ],
     game: 'sprouts',
     starting: 2,

@@ -54,9 +54,8 @@ export interface HistoryEntry {
 }
 
 /**
- * Reads History: the last 20 finished games, newest first. The shell only reads it; the Game
- * feature adds the write side. Unreadable stored history counts as empty, and any malformed entry
- * is left out, so the app always opens.
+ * History: the last 20 finished games, newest first. Unreadable stored history counts as empty,
+ * and any malformed entry is left out, so the app always opens. A finished game is added with `add`.
  */
 @Injectable({ providedIn: 'root' })
 export class GameHistory {
@@ -67,6 +66,16 @@ export class GameHistory {
 
   /** The newest 3, for the New game sheet. */
   readonly recent = computed(() => this._entries().slice(0, RECENT_LIMIT));
+
+  /** Records a finished game as the newest, keeping the newest 20. */
+  add(entry: HistoryEntry): void {
+    this._entries.update((entries) => [entry, ...entries].slice(0, HISTORY_LIMIT));
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(this._entries()));
+    } catch {
+      // Storage unavailable: the game stays in History for this visit only.
+    }
+  }
 }
 
 function readHistory(): readonly HistoryEntry[] {

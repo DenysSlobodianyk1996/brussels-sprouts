@@ -42,7 +42,8 @@ Dark theme only for v1. A light "paper" theme is a later item.
 - Spacing unit 8 px; scale 4, 8, 12, 16, 24, 32, 48.
 - Radius: 10 px inputs, 12 px cards, 24 px sheet top, pill (999 px) buttons and toggles.
 - Touch targets ≥ 44 px (colour swatches: 26 px visual inside a 44 px hit area).
-- Motion: 100 / 180 / 280 ms, `cubic-bezier(0.3, 0, 0.1, 1)`. Curves "draw in" with a stroke-dash animation. Everything respects `prefers-reduced-motion`.
+- Motion: 100 / 180 / 280 ms (`--motion-fast` / `--motion-base` / `--motion-slow`), `cubic-bezier(0.3, 0, 0.1, 1)` (`--ease-chalk`). Curves "draw in" with a stroke-dash animation over 480 ms (`--motion-draw`). Everything respects `prefers-reduced-motion`.
+- Top bar: the Game screen's top bar is `--bar-height` (44 px) tall; the status line sits `--space-3` below it.
 
 ## 3. Screens & structure
 
@@ -50,10 +51,10 @@ Flow: **Welcome → New game sheet → Game → Result sheet**. Pages: `/` Welco
 
 Numbers match the canvas's "All screens" boards.
 
-1. **Welcome, first visit:** title, pitch, How to play (Sprouts), Start; language button top-right.
+1. **Welcome, first visit:** title, pitch, How to play with a tab per Game (starting on the Game selected for New game; no Full rules link), Start; language and info buttons top-right.
 2. **Welcome, returning:** the unfinished game as a card with Resume; New game below.
-3. **New game sheet, two players:** Game toggle (Sprouts / Brussels Sprouts), Opponent toggle (Friend / Computer), names with chalk colours, starting dots/crosses stepper, Play; History accordion at the foot.
-4. **New game sheet, vs computer** (the default opponent): player 2 becomes a fixed "Computer" row. In Sprouts a Difficulty toggle (easy / strong / perfect, default strong) sits under it; in Brussels Sprouts it is hidden and a one-line teaser about the trick shows instead.
+3. **New game sheet, two players:** Game toggle (Sprouts / Brussels Sprouts), Opponent toggle (Friend / Computer), names with chalk colours, starting dots/crosses stepper, Play; History accordion at the foot. A header over the board has Home (back to Welcome) top-left and the language and info buttons top-right; info opens on the Game selected on the sheet.
+4. **New game sheet, vs computer** (the default opponent): player 2 becomes a fixed "Computer" row. In Sprouts a Difficulty toggle (easy / normal, default normal) sits under it; in Brussels Sprouts it is hidden and a one-line teaser about the trick shows instead.
 5. **History open:** last 20 finished games, newest first; an opened entry shows the final board, game, n, moves, who started, date. No clear button.
 6. **Game, your turn:** full-bleed board, top bar (menu, "Sprouts · move 3", info), free dots ringed in `--hint`, turn pill. The first move shows a coin-toss note ("Olena goes first").
 7. **Game, drawing (legal):** dashed line follows the finger in the player's colour; valid targets ringed.
@@ -69,7 +70,7 @@ Numbers match the canvas's "All screens" boards.
 
 ## 4. Components
 
-- **How to play:** animated board stepping through five rules of the selected game (Sprouts: dots and lives, joining, the new dot, no crossing, last mover wins; Brussels Sprouts: the same with crosses and strokes), with the numbered steps listed beside it. Auto-plays; tapping a step takes control. One component, used on Welcome and in the info panel.
+- **How to play:** animated board stepping through five rules of the selected game (Sprouts: dots and lives, joining, the new dot, no crossing, last mover wins; Brussels Sprouts: the same with crosses and strokes), with the numbered steps listed beside it. Auto-plays; tapping a step takes control. One component, used on Welcome and in the info panel, both times under the same Game tabs.
 - **Bottom sheet:** handle, Caveat title, content; drags down to dismiss.
 - **History accordion:** last 20 finished games: players (in their colours) and winner; an opened entry shows the final board, game, n, moves, who started, date and time. No clear button.
 - **Turn pill:** player colour dot + Caveat line.

@@ -20,8 +20,14 @@ export class FakeScreen {
     });
     onTestFinished(() => {
       FakeScreen.lists.clear();
+      FakeScreen.viewport = { width: 0, height: 0 };
       vi.unstubAllGlobals();
     });
+  }
+
+  /** The screen size, or null when no FakeScreen is installed. */
+  static get size(): Viewport | null {
+    return FakeScreen.viewport.width > 0 ? FakeScreen.viewport : null;
   }
 
   static resize(viewport: Viewport): void {

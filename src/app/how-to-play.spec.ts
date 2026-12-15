@@ -19,6 +19,32 @@ describe('How to play', () => {
     expect(app.hasRole('img', 'Starting position')).toBe(true);
   });
 
+  it('Welcome has a tab per Game; the Brussels Sprouts tab shows its own steps', async () => {
+    const app = await AppDriver.boot();
+
+    expect(app.controlsIn('tablist', 'Game')).toEqual(['Sprouts', 'Brussels Sprouts']);
+    expect(app.isSelected('Sprouts')).toBe(true);
+
+    await app.tap('Brussels Sprouts');
+
+    expect(app.isSelected('Brussels Sprouts')).toBe(true);
+    const steps = app.controlsIn('list', 'How to play steps');
+    expect(steps).toContain('Each cross has four free arms.');
+    expect(steps).not.toContain('Each dot takes three lines.');
+    expect(app.hasControl('Full rules')).toBe(false);
+  });
+
+  it("Welcome's tabs start on the Game selected for New game", async () => {
+    const app = await AppDriver.boot({ url: '/new' });
+    await app.choose('Game', 'Brussels Sprouts');
+
+    await app.tap('Home');
+
+    expect(app.path).toBe('/');
+    expect(app.isSelected('Brussels Sprouts')).toBe(true);
+    expect(app.controlsIn('list', 'How to play steps')).toContain('Each cross has four free arms.');
+  });
+
   describe('playing by itself', () => {
     beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
     afterEach(() => vi.useRealTimers());
