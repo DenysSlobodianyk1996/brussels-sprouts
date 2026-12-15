@@ -212,6 +212,19 @@ describe('Launch', () => {
         'a Sprouts Computer at the old Difficulty perfect',
         JSON.stringify({ ...OLENA_VS_TARAS, player2: { computer: 'perfect' } }),
       ],
+      ['a Sprouts game without a board', JSON.stringify({ ...OLENA_VS_TARAS, board: null })],
+      [
+        'a Sprouts board that is not a board',
+        JSON.stringify({ ...OLENA_VS_TARAS, board: { dots: 'many' } }),
+      ],
+      [
+        'a board with more Moves than the record counts',
+        JSON.stringify({ ...OLENA_VS_TARAS, moves: 3 }),
+      ],
+      [
+        'a board with other starting Dots than the record',
+        JSON.stringify({ ...OLENA_VS_TARAS, starting: 4 }),
+      ],
     ])('%s', async (_, raw) => {
       seedRawGameInProgress(raw);
 
