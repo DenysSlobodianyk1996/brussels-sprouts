@@ -16,7 +16,7 @@ import {
   samePoint,
   segmentsOf,
 } from './geometry';
-import { Edge, regions } from './regions';
+import { Edge, faces, regions } from './regions';
 import {
   BOARD_SIZE,
   Curve,
@@ -204,10 +204,23 @@ function curveOf(board: Board, { from, to, path }: Move): Point[] {
 
 /** The Regions of the board (ADR-0004), each as the Dots facing it. */
 function regionsOf(board: Board): number[][] {
+  return regions(board.dots.map(centre), edgesOf(board));
+}
+
+/**
+ * The Regions of the board with their boundaries (ADR-0004): for each Region, a walk round each
+ * connected piece of the drawing facing it, as the Dots it passes in order, once per corner.
+ */
+export function boundariesOf(board: Board): number[][][] {
+  return faces(board.dots.map(centre), edgesOf(board));
+}
+
+/** Every Curve as two edges of the drawing, split at its new Dot. */
+function edgesOf(board: Board): Edge[] {
   const { dots, curves } = board;
   const firstNew = dots.length - curves.length;
   const at = (point: Point) => dots.findIndex((dot) => samePoint(centre(dot), point));
-  const edges: Edge[] = curves.flatMap(({ points }, k) => {
+  return curves.flatMap(({ points }, k) => {
     const middle = firstNew + k;
     const split = points.findIndex((p) => samePoint(p, centre(dots[middle])));
     return [
@@ -215,7 +228,6 @@ function regionsOf(board: Board): number[][] {
       { from: middle, to: at(points[points.length - 1]), points: points.slice(split) },
     ];
   });
-  return regions(dots.map(centre), edges);
 }
 
 /** The Dots facing a Region with `dot`, itself included. */

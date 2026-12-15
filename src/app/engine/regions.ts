@@ -22,8 +22,8 @@ interface HalfEdge {
 }
 
 interface Cycle {
-  /** The marks on this boundary. */
-  readonly marks: Set<number>;
+  /** The marks on this boundary, in the order its walk passes them (a mark once per corner). */
+  readonly marks: number[];
   readonly polygon: Point[];
   readonly area: number;
   readonly component: number;
@@ -34,6 +34,16 @@ interface Cycle {
  * `marks` are the marks' positions; `edges` must not cross (C2).
  */
 export function regions(marks: readonly Point[], edges: readonly Edge[]): number[][] {
+  return faces(marks, edges).map((walks) => [...new Set(walks.flat())].sort((a, b) => a - b));
+}
+
+/**
+ * The Regions of a planar drawing with their boundaries: for each Region, one walk round each
+ * connected piece of the drawing that faces it (a lone mark is a walk of its own), listing the
+ * marks in the order the walk passes them, once per corner, with the Region always on the same
+ * side. `edges` must not cross (C2).
+ */
+export function faces(marks: readonly Point[], edges: readonly Edge[]): number[][][] {
   const halves: HalfEdge[] = edges.flatMap(({ from, to, points }) => {
     const back = [...points].reverse();
     return [
@@ -59,11 +69,11 @@ export function regions(marks: readonly Point[], edges: readonly Edge[]): number
     if (seen.has(start)) {
       return;
     }
-    const cycleMarks = new Set<number>();
+    const cycleMarks: number[] = [];
     const polygon: Point[] = [];
     for (let h = start; !seen.has(h); h = next(h)) {
       seen.add(h);
-      cycleMarks.add(halves[h].origin);
+      cycleMarks.push(halves[h].origin);
       polygon.push(...halves[h].points.slice(0, -1));
     }
     cycles.push({
@@ -76,8 +86,8 @@ export function regions(marks: readonly Point[], edges: readonly Edge[]): number
 
   // Each bounded face is traced once with a positive area; every connected piece of the drawing
   // (and every lone mark) also has an outer boundary, which faces the Region it lies in.
-  const faces = cycles.filter((cycle) => cycle.area > AREA_EPSILON);
-  const result = [...faces.map((face) => new Set(face.marks)), new Set<number>()];
+  const bounded = cycles.filter((cycle) => cycle.area > AREA_EPSILON);
+  const result = [...bounded.map((face) => [face.marks]), [] as number[][]];
   const placed = new Set<number>();
   marks.forEach((mark, i) => {
     const piece = component[i];
@@ -86,16 +96,13 @@ export function regions(marks: readonly Point[], edges: readonly Edge[]): number
     }
     placed.add(piece);
     const outer = cycles.find((c) => c.component === piece && c.area <= AREA_EPSILON);
-    const around = faces
+    const around = bounded
       .map((face, f) => ({ face, f }))
       .filter(({ face }) => face.component !== piece && contains(face.polygon, mark))
       .sort((a, b) => a.face.area - b.face.area)[0];
-    const region = result[around ? around.f : faces.length];
-    for (const m of outer?.marks ?? [i]) {
-      region.add(m);
-    }
+    result[around ? around.f : bounded.length].push(outer?.marks ?? [i]);
   });
-  return result.map((region) => [...region].sort((a, b) => a - b));
+  return result;
 }
 
 /** The direction a polyline leaves its first point in, in radians. */
