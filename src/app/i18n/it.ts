@@ -61,6 +61,18 @@ export const it: Translations = {
     yourTurn: 'Tocca a te',
     players: 'Giocatori',
     rail: 'Giocatori e come si gioca',
+    topBar: '{{game}} · mossa {{move}}',
+    goesFirst: 'Lancio della moneta: inizia {{name}}',
+    youGoFirst: 'Lancio della moneta: inizi tu',
+    thinking: 'Il computer sta pensando…',
+    hint: 'Solleva il dito su un punto che ha ancora spazio.',
+    refusal: {
+      full: 'Quel punto è pieno.',
+      loopNeedsTwoLives: 'Un cappio richiede un punto con due vite.',
+      crossesDot: 'Quella linea passa per un punto.',
+      crossesCurve: 'Quella linea ne incrocia un’altra.',
+      crossesItself: 'Quella linea incrocia sé stessa.',
+    },
   },
   history: {
     title: 'Cronologia',

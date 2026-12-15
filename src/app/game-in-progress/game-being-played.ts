@@ -40,6 +40,11 @@ export class GameBeingPlayed {
     ];
   });
 
+  /** Starting dots (Sprouts) or starting crosses (Brussels Sprouts). */
+  readonly starting = computed(
+    () => this.inProgress.record()?.starting ?? this.settings.starting(),
+  );
+
   /** True against the Computer. */
   readonly vsComputer = computed(() => this.players()[1].chalk === null);
 }

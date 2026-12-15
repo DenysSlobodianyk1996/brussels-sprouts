@@ -61,6 +61,18 @@ export const de: Translations = {
     yourTurn: 'Du bist dran',
     players: 'Spieler',
     rail: 'Spieler und Spielanleitung',
+    topBar: '{{game}} · Zug {{move}}',
+    goesFirst: 'Münzwurf: {{name}} beginnt',
+    youGoFirst: 'Münzwurf: Du beginnst',
+    thinking: 'Computer denkt nach…',
+    hint: 'Heb den Finger über einem Punkt mit freiem Platz.',
+    refusal: {
+      full: 'Dieser Punkt ist voll.',
+      loopNeedsTwoLives: 'Eine Schleife braucht einen Punkt mit zwei Leben.',
+      crossesDot: 'Diese Linie läuft durch einen Punkt.',
+      crossesCurve: 'Diese Linie kreuzt eine andere.',
+      crossesItself: 'Diese Linie kreuzt sich selbst.',
+    },
   },
   history: {
     title: 'Verlauf',

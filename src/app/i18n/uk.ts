@@ -61,6 +61,18 @@ export const uk: Translations = {
     yourTurn: 'Ваш хід',
     players: 'Гравці',
     rail: 'Гравці та як грати',
+    topBar: '{{game}} · хід {{move}}',
+    goesFirst: 'Жереб: першим ходить {{name}}',
+    youGoFirst: 'Жереб: ви ходите першим',
+    thinking: 'Компʼютер думає…',
+    hint: 'Відпустіть палець на точці, де ще є місце.',
+    refusal: {
+      full: 'Ця точка вже заповнена.',
+      loopNeedsTwoLives: 'Для петлі точці потрібні два життя.',
+      crossesDot: 'Ця лінія проходить через точку.',
+      crossesCurve: 'Ця лінія перетинає іншу.',
+      crossesItself: 'Ця лінія перетинає сама себе.',
+    },
   },
   history: {
     title: 'Історія',

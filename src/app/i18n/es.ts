@@ -61,6 +61,18 @@ export const es: Translations = {
     yourTurn: 'Te toca',
     players: 'Jugadores',
     rail: 'Jugadores y cómo se juega',
+    topBar: '{{game}} · jugada {{move}}',
+    goesFirst: 'A cara o cruz: empieza {{name}}',
+    youGoFirst: 'A cara o cruz: empiezas tú',
+    thinking: 'El ordenador está pensando…',
+    hint: 'Levanta el dedo sobre un punto con sitio libre.',
+    refusal: {
+      full: 'Ese punto está lleno.',
+      loopNeedsTwoLives: 'Un bucle necesita un punto con dos vidas.',
+      crossesDot: 'Esa línea pasa por un punto.',
+      crossesCurve: 'Esa línea cruza otra.',
+      crossesItself: 'Esa línea se cruza a sí misma.',
+    },
   },
   history: {
     title: 'Historial',

@@ -61,6 +61,18 @@ export const fr: Translations = {
     yourTurn: 'À vous de jouer',
     players: 'Joueurs',
     rail: 'Joueurs et comment jouer',
+    topBar: '{{game}} · coup {{move}}',
+    goesFirst: 'Pile ou face : {{name}} commence',
+    youGoFirst: 'Pile ou face : vous commencez',
+    thinking: 'L’ordinateur réfléchit…',
+    hint: 'Levez le doigt sur un point qui a encore de la place.',
+    refusal: {
+      full: 'Ce point est plein.',
+      loopNeedsTwoLives: 'Une boucle demande un point avec deux vies.',
+      crossesDot: 'Cette ligne passe par un point.',
+      crossesCurve: 'Cette ligne en croise une autre.',
+      crossesItself: 'Cette ligne se croise elle-même.',
+    },
   },
   history: {
     title: 'Historique',

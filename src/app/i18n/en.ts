@@ -59,6 +59,18 @@ export const en = {
     yourTurn: 'Your move',
     players: 'Players',
     rail: 'Players and How to play',
+    topBar: '{{game}} · move {{move}}',
+    goesFirst: 'Coin toss: {{name}} goes first',
+    youGoFirst: 'Coin toss: you go first',
+    thinking: 'Computer is thinking…',
+    hint: 'Lift your finger on a dot with room left.',
+    refusal: {
+      full: 'That dot is full.',
+      loopNeedsTwoLives: 'A loop needs a dot with two lives left.',
+      crossesDot: 'That line runs through a dot.',
+      crossesCurve: 'That line crosses another one.',
+      crossesItself: 'That line crosses itself.',
+    },
   },
   history: {
     title: 'History',
