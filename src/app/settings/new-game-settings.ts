@@ -6,7 +6,7 @@ export type Game = (typeof GAMES)[number];
 export const OPPONENTS = ['friend', 'computer'] as const;
 export type Opponent = (typeof OPPONENTS)[number];
 
-export const DIFFICULTIES = ['easy', 'strong', 'perfect'] as const;
+export const DIFFICULTIES = ['easy', 'normal'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** The eight player chalks, in the order the swatch row shows them (docs/design.md §2.1). */
@@ -44,7 +44,7 @@ export class NewGameSettings {
   private readonly _game = signal(readOneOf<Game>(KEYS.game, GAMES, 'sprouts'));
   private readonly _opponent = signal(readOneOf<Opponent>(KEYS.opponent, OPPONENTS, 'computer'));
   private readonly _difficulty = signal(
-    readOneOf<Difficulty>(KEYS.difficulty, DIFFICULTIES, 'strong'),
+    readOneOf<Difficulty>(KEYS.difficulty, DIFFICULTIES, 'normal'),
   );
   private readonly _name1 = signal(readName(KEYS.name1));
   private readonly _name2 = signal(readName(KEYS.name2));

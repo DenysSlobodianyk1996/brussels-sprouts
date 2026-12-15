@@ -28,8 +28,7 @@ export const es: Translations = {
     computer: 'Ordenador',
     difficulty: 'Dificultad',
     easy: 'Fácil',
-    strong: 'Fuerte',
-    perfect: 'Perfecto',
+    normal: 'Normal',
     teaser:
       'En Coles de Bruselas el número de cruces decide quién gana. Juega para descubrir por qué.',
     dots: 'Puntos',

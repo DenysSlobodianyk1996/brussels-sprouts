@@ -26,8 +26,7 @@ const OPPONENT_OPTIONS: ChoiceOption[] = [
 ];
 const DIFFICULTY_OPTIONS: ChoiceOption[] = [
   { value: 'easy', key: 'newGame.easy' },
-  { value: 'strong', key: 'newGame.strong' },
-  { value: 'perfect', key: 'newGame.perfect' },
+  { value: 'normal', key: 'newGame.normal' },
 ];
 
 /** The New game sheet over an empty board (design screens 3 and 4). Every choice is remembered. */

@@ -15,7 +15,7 @@ Who player 1 plays against: the **Computer** (default) or a **Friend** on the sa
 _Avoid_: Mode, AI, bot, CPU
 
 **Difficulty**:
-How hard the **Computer** plays in Sprouts: easy, strong (default) or perfect. Brussels Sprouts has none.
+How hard the **Computer** plays in Sprouts: easy (uniformly random legal **Moves**) or normal (default; searches ahead and plays the best **Move** it finds within its time budget). Brussels Sprouts has none.
 _Avoid_: Level, skill
 
 **Player**:

@@ -159,6 +159,17 @@ describe('Launch', () => {
       expect(app.shows('Brussels Sprouts · You vs Computer · move 1')).toBe(true);
     });
 
+    it.each(['easy', 'normal'] as const)(
+      'accepts a Sprouts game against the Computer at %s',
+      async (difficulty) => {
+        seedGameInProgress({ ...OLENA_VS_TARAS, player2: { computer: difficulty } });
+
+        const app = await AppDriver.boot();
+
+        expect(app.hasControl('Resume')).toBe(true);
+      },
+    );
+
     it('speaks the chosen language on the card', async () => {
       localStorage.setItem('language', 'de');
       seedGameInProgress();
@@ -191,7 +202,15 @@ describe('Launch', () => {
       ],
       [
         'a Brussels Sprouts Computer with a Difficulty',
-        JSON.stringify({ ...OLENA_VS_TARAS, game: 'brussels', player2: { computer: 'strong' } }),
+        JSON.stringify({ ...OLENA_VS_TARAS, game: 'brussels', player2: { computer: 'normal' } }),
+      ],
+      [
+        'a Sprouts Computer at the old Difficulty strong',
+        JSON.stringify({ ...OLENA_VS_TARAS, player2: { computer: 'strong' } }),
+      ],
+      [
+        'a Sprouts Computer at the old Difficulty perfect',
+        JSON.stringify({ ...OLENA_VS_TARAS, player2: { computer: 'perfect' } }),
       ],
     ])('%s', async (_, raw) => {
       seedRawGameInProgress(raw);
