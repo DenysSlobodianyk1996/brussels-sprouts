@@ -39,7 +39,7 @@ Both games are played by two players taking turns, on one board, with **Normal p
 ## Consequences for the app
 
 - **A1** Brussels Sprouts may show an exact "moves left" counter (5n − 2 minus moves played). Its result sheet and the full rules reveal the trick (B4); the How to play steps don't spoil it.
-- **A2** The **Computer** is a real opponent only in Sprouts, where it searches ahead. Its **Difficulty** is easy, strong (default) or perfect: perfect always plays a winning move when one exists, strong plays perfectly in the endgame with some randomness early, easy mostly plays random legal moves. In Brussels Sprouts there is no difficulty: it plays any legal move, because skill can't change the result (B4).
+- **A2** The **Computer** is a real opponent only in Sprouts, where it searches ahead. Its **Difficulty** is easy or normal (default): easy plays uniformly random legal moves; normal searches ahead and plays the best move it finds within its time budget (about 2 seconds a move), so it takes a winning move whenever it finds one. In Brussels Sprouts there is no difficulty: it plays any legal move, because skill can't change the result (B4).
 - **A3** Leaving a game asks for confirmation first. Unfinished games are not recorded in history; finished games are, with their final board.
 
 _Sources: S1–S6 and B1–B4 per [`docs/research/brussels-sprouts-rules.md`](../research/brussels-sprouts-rules.md) (Wikipedia, MathWorld, Ji & Propp). The ranges for n (S1, B1) are product choices, not rules of the game._
