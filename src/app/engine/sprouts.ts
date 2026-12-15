@@ -110,7 +110,11 @@ export function refusal(board: Board, move: Move): Refusal | null {
   if (from === to && board.dots[from].lives < 2) {
     return 'loopNeedsTwoLives';
   }
-  return crossing(board, move, curveOf(board, move));
+  const curve = curveOf(board, move);
+  if (to !== null && curve.length < 2) {
+    return 'crossesItself'; // a loop that never left its Dot
+  }
+  return crossing(board, move, curve);
 }
 
 /** C2: what the curve crosses, if anything. Touching counts as crossing. */

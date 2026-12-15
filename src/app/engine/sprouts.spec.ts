@@ -210,6 +210,23 @@ describe('Sprouts', () => {
       ).toBe('crossesDot');
     });
 
+    it('refuses a loop that never goes round anything', () => {
+      const board = startSprouts(2, 0);
+
+      expect(refusal(board, { from: A, to: A, path: [[22, 50]] })).toBe('crossesItself');
+      expect(
+        refusal(board, {
+          from: A,
+          to: A,
+          path: [
+            [22, 50],
+            [10, 50],
+            [22, 50],
+          ],
+        }),
+      ).toBe('crossesItself');
+    });
+
     it('lets curves meet at a Dot they both end on', () => {
       const board = joined();
 
