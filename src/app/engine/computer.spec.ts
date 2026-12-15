@@ -1,5 +1,6 @@
 import { Thinking, computerMove, seededRandom } from './computer';
 import {
+  BOARD_SIZE,
   Board,
   Move,
   PlayerIndex,
@@ -11,6 +12,13 @@ import {
 } from './sprouts';
 import crowded from '../../testing/crowded-sprouts.json';
 
+/** Whether every Curve stays on the visible board. */
+function onBoard(board: Board): boolean {
+  return board.curves.every(({ points }) =>
+    points.every((p) => p.every((v) => v >= 0 && v <= BOARD_SIZE)),
+  );
+}
+
 /** Plays a whole game with the Computer on both sides, checking every Move it returns. */
 function playOut(board: Board, seed: number): Board {
   const random = seededRandom(seed);
@@ -18,6 +26,7 @@ function playOut(board: Board, seed: number): Board {
     const move = computerMove(board, 'easy', random);
     expect(refusal(board, move)).toBeNull();
     board = play(board, move);
+    expect(onBoard(board)).toBe(true);
   }
   return board;
 }
@@ -94,6 +103,7 @@ function normalAgainstEasy(n: number, seat: PlayerIndex, seed: number): PlayerIn
     const move = computerMove(board, difficulty, random, steadyClock(2000));
     expect(refusal(board, move)).toBeNull();
     board = play(board, move);
+    expect(onBoard(board)).toBe(true);
   }
   return winner(board)!;
 }
@@ -173,11 +183,13 @@ describe('The Computer never stalls while a Move is left', () => {
     for (const difficulty of ['easy', 'normal'] as const) {
       const move = computerMove(board, difficulty, seededRandom(35));
       expect(refusal(board, move)).toBeNull();
+      expect(onBoard(play(board, move))).toBe(true);
     }
   });
 
   it('plays to the end the six-Dot games that once stalled', () => {
     for (const seed of [35, 49, 114, 117, 130, 167, 170, 286]) {
+      // playOut checks that every Curve stays on the board.
       const end = playOut(startSprouts(6, 0), seed);
 
       expect(winner(end)).not.toBeNull();

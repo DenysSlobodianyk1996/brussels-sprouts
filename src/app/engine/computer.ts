@@ -25,16 +25,14 @@ export const THINKING: Thinking = { budget: 2000, now: () => Date.now() };
 
 /**
  * How to route, in order: first coarse and roomy, keeping well clear of other Dots so that no
- * narrow pinch is left for later Moves; then finer and closer; then off the edge of the board; last,
- * very fine, for a Dot already squeezed against a Curve.
+ * narrow pinch is left for later Moves; then finer and closer; last, very fine, for a Dot already
+ * squeezed against a Curve. Never off the board (`overflow` 0): the player sees only the board.
  */
 const ROUTINGS: readonly Routing[] = [
   { step: 1, room: 3, overflow: 0 },
   { step: 0.5, room: 1, overflow: 0 },
   { step: 0.5, room: 0, overflow: 0 },
   { step: 0.25, room: 0, overflow: 0 },
-  { step: 0.5, room: 0, overflow: 10 },
-  { step: 0.25, room: 0, overflow: 10 },
   { step: 0.125, room: 0, overflow: 0 },
 ];
 
