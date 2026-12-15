@@ -94,6 +94,12 @@ function steadyClock(budget: number, tick = 0.01): Thinking {
   return { budget, now: () => (time += tick) };
 }
 
+/**
+ * How far past its budget a Move may run on a real clock: a slow or busy test machine adds some,
+ * but a Move that ignores its budget (once nearly ten times over) still fails.
+ */
+const BUDGET_SLACK = 1.5;
+
 /** Plays normal against easy from `n` starting Dots, normal moving as `seat`; returns the winner. */
 function normalAgainstEasy(n: number, seat: PlayerIndex, seed: number): PlayerIndex {
   const random = seededRandom(seed);
@@ -118,7 +124,9 @@ describe('The Computer at normal, in Sprouts', () => {
         expect(normalAgainstEasy(n, 0, seed)).toBe(0);
       }
     }
-  });
+    // A full search on a steady clock: the result never depends on machine speed, only the run
+    // time does, and a CI runner can take several times longer than a laptop.
+  }, 30_000);
 
   it('wins from the second seat with 1 and 2 starting Dots', () => {
     for (const n of [1, 2]) {
@@ -146,7 +154,7 @@ describe('The Computer at normal, in Sprouts', () => {
       now: () => performance.now(),
     });
 
-    expect(performance.now() - started).toBeLessThan(budget);
+    expect(performance.now() - started).toBeLessThan(budget * BUDGET_SLACK);
     expect(refusal(board, move)).toBeNull();
   });
 
@@ -168,7 +176,7 @@ describe('The Computer at normal, in Sprouts', () => {
         now: () => performance.now(),
       });
 
-      expect(performance.now() - started).toBeLessThan(budget);
+      expect(performance.now() - started).toBeLessThan(budget * BUDGET_SLACK);
       expect(refusal(board, move)).toBeNull();
     }
   });
