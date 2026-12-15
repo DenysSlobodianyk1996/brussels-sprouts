@@ -350,6 +350,18 @@ export class AppDriver {
     return { text: this.text(pill), colour: dot?.dataset['chalk'] ?? '' };
   }
 
+  /** The result sheet at the end of a game: its winner line and that line's chalk; null when not shown. */
+  get result(): { winner: string; colour: string } | null {
+    const sheet = [...this.root.querySelectorAll('[role="dialog"]')].find(
+      (el) => this.accessibleName(el) === 'Game over',
+    );
+    const line = sheet?.querySelector<HTMLElement>('[data-winner]');
+    if (!line) {
+      return null;
+    }
+    return { winner: this.text(line), colour: line.dataset['winner'] ?? '' };
+  }
+
   /** The players listed beside the board, in order: name and chalk (`dim` for the Computer). */
   get players(): { name: string; colour: string }[] {
     const list = [...this.root.querySelectorAll('[role="list"], ul')].find(

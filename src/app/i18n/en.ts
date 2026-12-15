@@ -72,6 +72,15 @@ export const en = {
       crossesItself: 'That line crosses itself.',
     },
   },
+  result: {
+    title: 'Game over',
+    wins: '{{name}} wins!',
+    youWin: 'You win!',
+    noMove: '{{name}} had no move left after move {{moves}}.',
+    youNoMove: 'You had no move left after move {{moves}}.',
+    rematch: 'Rematch',
+    changeSettings: 'Change settings',
+  },
   history: {
     title: 'History',
     recent: 'Recent games',

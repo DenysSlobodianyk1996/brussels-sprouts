@@ -74,6 +74,15 @@ export const uk: Translations = {
       crossesItself: 'Ця лінія перетинає сама себе.',
     },
   },
+  result: {
+    title: 'Гру завершено',
+    wins: '{{name}} перемагає!',
+    youWin: 'Ви перемогли!',
+    noMove: '{{name}} не має ходів після ходу {{moves}}.',
+    youNoMove: 'У вас не лишилося ходів після ходу {{moves}}.',
+    rematch: 'Реванш',
+    changeSettings: 'Змінити налаштування',
+  },
   history: {
     title: 'Історія',
     recent: 'Останні ігри',

@@ -74,6 +74,15 @@ export const fr: Translations = {
       crossesItself: 'Cette ligne se croise elle-même.',
     },
   },
+  result: {
+    title: 'Partie terminée',
+    wins: '{{name}} gagne !',
+    youWin: 'Vous gagnez !',
+    noMove: "{{name}} n'avait plus de coup après le coup {{moves}}.",
+    youNoMove: "Vous n'aviez plus de coup après le coup {{moves}}.",
+    rematch: 'Revanche',
+    changeSettings: 'Modifier les réglages',
+  },
   history: {
     title: 'Historique',
     recent: 'Parties récentes',

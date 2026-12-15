@@ -74,6 +74,15 @@ export const de: Translations = {
       crossesItself: 'Diese Linie kreuzt sich selbst.',
     },
   },
+  result: {
+    title: 'Spiel vorbei',
+    wins: '{{name}} gewinnt!',
+    youWin: 'Du gewinnst!',
+    noMove: '{{name}} hatte nach Zug {{moves}} keinen Zug mehr.',
+    youNoMove: 'Du hattest nach Zug {{moves}} keinen Zug mehr.',
+    rematch: 'Revanche',
+    changeSettings: 'Einstellungen ändern',
+  },
   history: {
     title: 'Verlauf',
     recent: 'Letzte Spiele',
