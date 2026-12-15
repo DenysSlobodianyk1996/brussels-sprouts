@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
+import { COMPUTER, inlineComputer } from '../app/computer/computer';
+import { seededRandom } from '../app/engine/computer';
 import { BOARD_SIZE, Point } from '../app/engine/sprouts';
 import { COIN_TOSS } from '../app/game-in-progress/sprouts-game';
 import { PlatformAdapter } from '../app/platform/platform-adapter';
@@ -46,6 +48,8 @@ export class AppDriver {
       providers: [
         ...appConfig.providers,
         { provide: COIN_TOSS, useValue: () => options.firstPlayer ?? 0 },
+        // jsdom has no Web Worker: the Computer thinks in line, with a seeded random source.
+        { provide: COMPUTER, useValue: inlineComputer(seededRandom(1)) },
         ...(options.providers ?? []),
       ],
     });

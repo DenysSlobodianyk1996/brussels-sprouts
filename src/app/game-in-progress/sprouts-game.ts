@@ -1,4 +1,15 @@
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import {
+  DestroyRef,
+  Injectable,
+  InjectionToken,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+
+import { COMPUTER, COMPUTER_PAUSE } from '../computer/computer';
 
 import {
   Board,
@@ -37,7 +48,8 @@ export interface GameSetup {
  * The Sprouts game on the Game screen: the saved game in progress when there is one (Resume), else
  * a new board from the New game settings and the coin toss. It is saved after every Move. When the
  * player to move has none left (C5) the game is over: it goes into History and the game in progress
- * is cleared. Its setup stays, for the result sheet and a Rematch.
+ * is cleared. Its setup stays, for the result sheet and a Rematch. Whenever it is the Computer's
+ * turn, also after Resume, the Computer is asked for its Move, which is played after a short pause.
  */
 @Injectable()
 export class SproutsGame {
@@ -46,6 +58,10 @@ export class SproutsGame {
   private readonly saved = this.inProgress.record();
   private readonly settings = inject(NewGameSettings);
   private readonly coinToss = inject(COIN_TOSS);
+  private readonly computer = inject(COMPUTER);
+  private readonly computerPause = inject(COMPUTER_PAUSE);
+  /** Counts the positions the Computer was asked about, so an answer for an old one is dropped. */
+  private asked = 0;
 
   /** The Game and players as the screen shows them, fixed for the whole game. */
   readonly setup: GameSetup = pin(inject(GameBeingPlayed));
@@ -71,6 +87,14 @@ export class SproutsGame {
   /** The winner once the game is over (C5), else null. */
   readonly winner = computed(() => winner(this._board()));
 
+  constructor() {
+    effect(() => {
+      const board = this._board();
+      untracked(() => void this.askComputer(board));
+    });
+    inject(DestroyRef).onDestroy(() => (this.asked = NaN));
+  }
+
   /**
    * Plays a Move the engine accepts; the caller checks it first. The game is then saved, or, when
    * it is over, recorded in History.
@@ -94,6 +118,22 @@ export class SproutsGame {
     });
   }
 
+  /** When the Computer is to move on `board`, plays its Move after its pause at the least. */
+  private async askComputer(board: Board): Promise<void> {
+    const asked = ++this.asked;
+    if (winner(board) !== null || this.setup.players[board.turn].chalk !== null) {
+      return;
+    }
+    const { game, difficulty } = this.setup;
+    const [move] = await Promise.all([
+      this.computer.move(board, game, difficulty),
+      pause(this.computerPause),
+    ]);
+    if (asked === this.asked) {
+      this.play(move);
+    }
+  }
+
   /** A new game with the same setup and a fresh coin toss. */
   rematch(): void {
     this._board.set(startSprouts(this.game.starting, this.coinToss()));
@@ -115,6 +155,19 @@ export class SproutsGame {
     });
     this.inProgress.clear();
   }
+}
+
+/**
+ * Resolves after `ms`. An interval stopped on its first tick rather than a timeout: the page
+ * driver's clock (`wait`) moves intervals only.
+ */
+function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const id = setInterval(() => {
+      clearInterval(id);
+      resolve();
+    }, ms);
+  });
 }
 
 function pin(playing: GameBeingPlayed): GameSetup {
