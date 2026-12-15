@@ -5,20 +5,36 @@
  */
 
 import { BoardSnapshot } from './board-snapshot';
-import { Point, distance, distanceToSegment, samePoint, segmentsMeet } from './geometry';
+import {
+  Point,
+  crossesItself,
+  distance,
+  distanceToSegment,
+  insertMidpoint,
+  meetsAny,
+  round,
+  samePoint,
+  segmentsOf,
+} from './geometry';
 import { Edge, regions } from './regions';
+import {
+  BOARD_SIZE,
+  Curve,
+  Move,
+  PlayerIndex,
+  Position,
+  Refusal,
+  Rules,
+  SNAP_RADIUS,
+  other,
+} from './rules';
+import { isCoordinate, isObject, isPlayer, readCurves, turnAfter } from './saved';
 
-/** The board is a BOARD_SIZE x BOARD_SIZE square of board units, whatever the screen. */
-export const BOARD_SIZE = 100;
+export { BOARD_SIZE, SNAP_RADIUS } from './rules';
+export type { Curve, Move, PlayerIndex, Point, Refusal } from './rules';
 
 /** A Dot's radius: a curve passing closer than this to a Dot runs through it (C2). */
 export const DOT_RADIUS = 2;
-
-/** How far from a Dot's centre a finger may press or lift and still be on it, in board units. */
-export const SNAP_RADIUS = 7;
-
-export type { Point } from './geometry';
-export type PlayerIndex = 0 | 1;
 
 export interface Dot {
   readonly x: number;
@@ -26,21 +42,9 @@ export interface Dot {
   readonly lives: number;
 }
 
-export interface Curve {
-  readonly player: PlayerIndex;
-  readonly points: readonly Point[];
-}
-
 /** A Sprouts position: immutable; `play` returns the next one. */
-export interface Board {
+export interface Board extends Position {
   readonly dots: readonly Dot[];
-  readonly curves: readonly Curve[];
-  /** Moves played so far. */
-  readonly moves: number;
-  /** Who moved first (C1, the coin toss). */
-  readonly firstPlayer: PlayerIndex;
-  /** Whose Move it is. */
-  readonly turn: PlayerIndex;
 }
 
 /** S1: n Dots, each with three Lives, spread evenly on a circle round the board's centre. */
@@ -58,26 +62,6 @@ export function startSprouts(n: number, firstPlayer: PlayerIndex): Board {
   });
   return { dots, curves: [], moves: 0, firstPlayer, turn: firstPlayer };
 }
-
-/**
- * A Move as drawn: the Dot it starts from, the Dot it ends on (the same one for a loop; null while
- * it is still being drawn), and the pointer's path in board units. The path may start and end
- * anywhere near the two Dots: the engine joins it to their centres.
- */
-export interface Move {
-  readonly from: number;
-  readonly to: number | null;
-  readonly path: readonly Point[];
-}
-
-/** Why a Move is illegal; the UI translates it. */
-export type Refusal =
-  | 'full'
-  | 'loopNeedsTwoLives'
-  | 'differentRegions'
-  | 'crossesDot'
-  | 'crossesCurve'
-  | 'crossesItself';
 
 /** The Dots a Move may start from: those with Lives left (S5). */
 export function starts(board: Board): number[] {
@@ -105,7 +89,7 @@ export function winner(board: Board): PlayerIndex | null {
     const lives = region.map((i) => board.dots[i].lives).filter((l) => l > 0);
     return lives.length >= 2 || lives.some((l) => l >= 2);
   });
-  return room ? null : board.turn === 0 ? 1 : 0;
+  return room ? null : other(board.turn);
 }
 
 /** The board in the form History stores (`BoardSnapshot`): every Dot, every Curve with its player. */
@@ -156,7 +140,7 @@ export function refusal(board: Board, move: Move): Refusal | null {
 
 /** C2: what the curve crosses, if anything. Touching counts as crossing. */
 function crossing(board: Board, move: Move, curve: readonly Point[]): Refusal | null {
-  const segments = curve.slice(1).map((end, i) => [curve[i], end] as const);
+  const segments = segmentsOf(curve);
   const last = segments.length - 1;
   const throughDot = board.dots.some((dot, i) =>
     segments.some(([a, b], k) => {
@@ -168,16 +152,15 @@ function crossing(board: Board, move: Move, curve: readonly Point[]): Refusal | 
   if (throughDot) {
     return 'crossesDot';
   }
-  const others = board.curves.flatMap(({ points }) =>
-    points.slice(1).map((end, i) => [points[i], end] as const),
-  );
-  if (segments.some(([a, b]) => others.some(([c, d]) => segmentsMeet(a, b, c, d)))) {
+  if (
+    meetsAny(
+      segments,
+      board.curves.flatMap(({ points }) => segmentsOf(points)),
+    )
+  ) {
     return 'crossesCurve';
   }
-  const selfCrossing = segments.some(([a, b], i) =>
-    segments.slice(i + 1).some(([c, d]) => segmentsMeet(a, b, c, d)),
-  );
-  return selfCrossing ? 'crossesItself' : null;
+  return crossesItself(curve) ? 'crossesItself' : null;
 }
 
 /** Plays a legal Move: draws the Curve, uses the Lives of its ends and puts a new Dot at its middle. */
@@ -196,7 +179,7 @@ export function play(board: Board, move: Move): Board {
     dots: [...dots, { x: middle[0], y: middle[1], lives: 1 }],
     curves: [...board.curves, { player: board.turn, points }],
     moves: board.moves + 1,
-    turn: board.turn === 0 ? 1 : 0,
+    turn: other(board.turn),
   };
 }
 
@@ -244,30 +227,6 @@ function centre(dot: Dot): Point {
   return [dot.x, dot.y];
 }
 
-/** The point halfway along a polyline, and the polyline with that point added as a vertex. */
-function insertMidpoint(points: readonly Point[]): { point: Point; points: Point[] } {
-  const lengths = points.slice(1).map((p, i) => distance(points[i], p));
-  let remaining = lengths.reduce((sum, l) => sum + l, 0) / 2;
-  for (let i = 0; i < lengths.length; i++) {
-    if (remaining <= lengths[i]) {
-      const t = lengths[i] === 0 ? 0 : remaining / lengths[i];
-      const [ax, ay] = points[i];
-      const [bx, by] = points[i + 1];
-      const point: Point = [round(ax + (bx - ax) * t), round(ay + (by - ay) * t)];
-      const rest = points.slice(i + 1);
-      const before = points.slice(0, i + 1);
-      const duplicate = samePoint(point, before[before.length - 1]) || samePoint(point, rest[0]);
-      return { point, points: duplicate ? [...before, ...rest] : [...before, point, ...rest] };
-    }
-    remaining -= lengths[i];
-  }
-  throw new Error('A curve needs at least two points');
-}
-
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
-}
-
 /**
  * A game in progress as it is saved between visits: plain JSON. The Move count and whose turn it is
  * follow from the Curves and the coin toss, so they are not stored twice.
@@ -291,33 +250,19 @@ export function readSprouts(value: unknown): Board | null {
   if (!isObject(value) || !isPlayer(value['firstPlayer'])) {
     return null;
   }
-  const { dots, curves } = value;
   const firstPlayer = value['firstPlayer'];
-  if (!Array.isArray(dots) || !dots.every(isDot) || !Array.isArray(curves)) {
-    return null;
-  }
-  const moves = curves.length;
-  const inTurn = curves.every(
-    (curve, i) =>
-      isCurve(curve) && curve.player === (i % 2 === 0 ? firstPlayer : other(firstPlayer)),
-  );
-  if (!inTurn || dots.length <= moves) {
+  const { dots } = value;
+  const curves = readCurves(value['curves'], firstPlayer);
+  if (!Array.isArray(dots) || !dots.every(isDot) || !curves || dots.length <= curves.length) {
     return null;
   }
   return {
     dots: dots.map(({ x, y, lives }) => ({ x, y, lives })),
-    curves: curves.map(({ player, points }: Curve) => ({
-      player,
-      points: points.map(([x, y]) => [x, y] as const),
-    })),
-    moves,
+    curves,
+    moves: curves.length,
     firstPlayer,
-    turn: moves % 2 === 0 ? firstPlayer : other(firstPlayer),
+    turn: turnAfter(curves.length, firstPlayer),
   };
-}
-
-function other(player: PlayerIndex): PlayerIndex {
-  return player === 0 ? 1 : 0;
 }
 
 function isDot(value: unknown): value is Dot {
@@ -331,25 +276,17 @@ function isDot(value: unknown): value is Dot {
   );
 }
 
-function isCurve(value: unknown): value is Curve {
-  const points = isObject(value) ? value['points'] : null;
-  return (
-    isObject(value) &&
-    isPlayer(value['player']) &&
-    Array.isArray(points) &&
-    points.length >= 2 &&
-    points.every((p) => Array.isArray(p) && p.length === 2 && p.every(isCoordinate))
-  );
-}
-
-function isPlayer(value: unknown): value is PlayerIndex {
-  return value === 0 || value === 1;
-}
-
-function isCoordinate(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+/** The Sprouts engine behind the app's small Rules interface. */
+export const sprouts: Rules<Board> = {
+  start: startSprouts,
+  starts,
+  targets,
+  endAt: (board, dot) => centre(board.dots[dot]),
+  endNear: (board, point) => dotNear(board, point),
+  refusal,
+  play,
+  winner,
+  snapshot,
+  save: saveSprouts,
+  read: readSprouts,
+};

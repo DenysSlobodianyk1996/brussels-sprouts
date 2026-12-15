@@ -76,3 +76,79 @@ function onSegment(p: Point, a: Point, b: Point): boolean {
     p[1] <= Math.max(a[1], b[1]) + EPSILON
   );
 }
+
+/** A board coordinate rounded to hundredths, so saved boards stay small and exact. */
+export function round(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/** A polyline's segments, in order. */
+export function segmentsOf(points: readonly Point[]): (readonly [Point, Point])[] {
+  return points.slice(1).map((end, i) => [points[i], end] as const);
+}
+
+/** Whether any of `segments` meets any of `others` (touching counts). */
+export function meetsAny(
+  segments: readonly (readonly [Point, Point])[],
+  others: readonly (readonly [Point, Point])[],
+): boolean {
+  return segments.some(([a, b]) => others.some(([c, d]) => segmentsMeet(a, b, c, d)));
+}
+
+/** Whether a polyline crosses or touches itself. */
+export function crossesItself(points: readonly Point[]): boolean {
+  const segments = segmentsOf(points);
+  return segments.some(([a, b], i) =>
+    segments.slice(i + 1).some(([c, d]) => segmentsMeet(a, b, c, d)),
+  );
+}
+
+/**
+ * The point halfway along a polyline, the polyline with that point added as a vertex, and the
+ * index of that vertex in it.
+ */
+export function insertMidpoint(points: readonly Point[]): {
+  point: Point;
+  points: Point[];
+  index: number;
+} {
+  const lengths = points.slice(1).map((p, i) => distance(points[i], p));
+  let remaining = lengths.reduce((sum, l) => sum + l, 0) / 2;
+  for (let i = 0; i < lengths.length; i++) {
+    if (remaining <= lengths[i]) {
+      const t = lengths[i] === 0 ? 0 : remaining / lengths[i];
+      const [ax, ay] = points[i];
+      const [bx, by] = points[i + 1];
+      const point: Point = [round(ax + (bx - ax) * t), round(ay + (by - ay) * t)];
+      const rest = points.slice(i + 1);
+      const before = points.slice(0, i + 1);
+      if (samePoint(point, before[before.length - 1])) {
+        return { point, points: [...before, ...rest], index: i };
+      }
+      if (samePoint(point, rest[0])) {
+        return { point, points: [...before, ...rest], index: i + 1 };
+      }
+      return { point, points: [...before, point, ...rest], index: i + 1 };
+    }
+    remaining -= lengths[i];
+  }
+  throw new Error('A curve needs at least two points');
+}
+
+/**
+ * How far a ray from `origin` along the unit vector `direction` goes before it meets the segment
+ * `a`–`b`, or null when it never does.
+ */
+export function rayHit(origin: Point, direction: Point, a: Point, b: Point): number | null {
+  const [ox, oy] = origin;
+  const [dx, dy] = direction;
+  const [ex, ey] = [b[0] - a[0], b[1] - a[1]];
+  const denominator = dx * ey - dy * ex;
+  const [wx, wy] = [a[0] - ox, a[1] - oy];
+  if (Math.abs(denominator) < EPSILON) {
+    return null; // parallel
+  }
+  const t = (wx * ey - wy * ex) / denominator;
+  const s = (wx * dy - wy * dx) / denominator;
+  return t >= 0 && s >= -EPSILON && s <= 1 + EPSILON ? t : null;
+}
