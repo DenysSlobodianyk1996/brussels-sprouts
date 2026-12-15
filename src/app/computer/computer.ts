@@ -1,7 +1,8 @@
 import { InjectionToken } from '@angular/core';
 
-import { Random, computerMove } from '../engine/computer';
-import { Board, Move } from '../engine/sprouts';
+import { Random } from '../engine/computer';
+import { COMPUTERS } from '../engine/computers';
+import { Move, Position } from '../engine/rules';
 import { Difficulty, Game } from '../settings/new-game-settings';
 import type { ComputerReply, ComputerRequest } from './messages';
 
@@ -12,7 +13,7 @@ import type { ComputerReply, ComputerRequest } from './messages';
  */
 export interface Computer {
   /** A legal Move on `board`; rejects only when there is none (the game is over). */
-  move(board: Board, game: Game, difficulty: Difficulty | null): Promise<Move>;
+  move(board: Position, game: Game, difficulty: Difficulty | null): Promise<Move>;
 }
 
 /** The Computer the app plays against: in a Web Worker where the platform has one. */
@@ -30,7 +31,7 @@ export const COMPUTER_PAUSE = new InjectionToken<number>('computer pause', {
 /** A Computer that thinks on the calling thread, with the given random source (tests seed it). */
 export function inlineComputer(random: Random = Math.random): Computer {
   return {
-    move: async (board, _game, difficulty) => computerMove(board, difficulty, random),
+    move: async (board, game, difficulty) => COMPUTERS[game](board, difficulty, random),
   };
 }
 
@@ -43,7 +44,7 @@ class WorkerComputer implements Computer {
     { resolve: (move: Move) => void; reject: (error: Error) => void }
   >();
 
-  move(board: Board, game: Game, difficulty: Difficulty | null): Promise<Move> {
+  move(board: Position, game: Game, difficulty: Difficulty | null): Promise<Move> {
     const worker = (this.worker ??= this.start());
     const id = this.nextId++;
     return new Promise((resolve, reject) => {

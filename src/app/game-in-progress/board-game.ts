@@ -12,7 +12,6 @@ import {
 import { COMPUTER, COMPUTER_PAUSE } from '../computer/computer';
 import { RULES } from '../engine/games';
 import { Move, PlayerIndex, Position, Rules } from '../engine/rules';
-import { Board } from '../engine/sprouts';
 import { GameHistory, HistoryPlayer } from '../history/game-history';
 import { Difficulty, Game, NewGameSettings } from '../settings/new-game-settings';
 import { GameBeingPlayed, PlayerShown } from './game-being-played';
@@ -39,8 +38,8 @@ export interface GameSetup {
  * The game on the Game screen, Sprouts or Brussels Sprouts: the saved game in progress when there is
  * one (Resume), else a new board from the New game settings and the coin toss. It is saved after
  * every Move. When the player to move has none left (C5) the game is over: it goes into History and
- * the game in progress is cleared. Its setup stays, for the result sheet and a Rematch. In Sprouts,
- * whenever it is the Computer's turn, also after Resume, the Computer is asked for its Move, which
+ * the game in progress is cleared. Its setup stays, for the result sheet and a Rematch. Whenever it
+ * is the Computer's turn, also after Resume, the Computer is asked for its Move, which
  * is played after a short pause.
  */
 @Injectable()
@@ -116,16 +115,12 @@ export class BoardGame {
   /** When the Computer is to move on `board`, plays its Move after its pause at the least. */
   private async askComputer(board: Position): Promise<void> {
     const asked = ++this.asked;
-    if (
-      this.setup.game !== 'sprouts' || // The Computer plays Sprouts only, so far.
-      this.rules.winner(board) !== null ||
-      this.setup.players[board.turn].chalk !== null
-    ) {
+    if (this.rules.winner(board) !== null || this.setup.players[board.turn].chalk !== null) {
       return;
     }
     const { game, difficulty } = this.setup;
     const [move] = await Promise.all([
-      this.computer.move(board as Board, game, difficulty),
+      this.computer.move(board, game, difficulty),
       pause(this.computerPause),
     ]);
     if (asked === this.asked) {
